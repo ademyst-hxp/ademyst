@@ -91,88 +91,101 @@ export async function retrieveCleanPost(
 		post.visibility,
 	);
 
-	const [files, reactionCounts, visits, myLikes, myVisits, flags, tagsAssociations, answers, reports] =
-		await Promise.all([
-			access
-				? db
-						.select()
-						.from(attachments)
-						.where(eq(attachments.postId, post.id))
-						.orderBy(attachments.createdAt)
-				: Promise.resolve([]),
+	const [
+		files,
+		reactionCounts,
+		visits,
+		myLikes,
+		myVisits,
+		flags,
+		tagsAssociations,
+		answers,
+		reports,
+	] = await Promise.all([
+		access
+			? db
+					.select()
+					.from(attachments)
+					.where(eq(attachments.postId, post.id))
+					.orderBy(attachments.createdAt)
+			: Promise.resolve([]),
 
-			db
-				.select({
-					reaction: postReactions.reaction,
-					count: count(),
-				})
-				.from(postReactions)
-				.where(eq(postReactions.postId, post.id))
-				.groupBy(postReactions.reaction),
+		db
+			.select({
+				reaction: postReactions.reaction,
+				count: count(),
+			})
+			.from(postReactions)
+			.where(eq(postReactions.postId, post.id))
+			.groupBy(postReactions.reaction),
 
-			db
-				.select({
-					count: count(),
-				})
-				.from(postVisits)
-				.where(eq(postVisits.postId, post.id))
-				.groupBy(postVisits.timesVisited)
-				.then(([row]) => row?.count ?? 0),
+		db
+			.select({
+				count: count(),
+			})
+			.from(postVisits)
+			.where(eq(postVisits.postId, post.id))
+			.groupBy(postVisits.timesVisited)
+			.then(([row]) => row?.count ?? 0),
 
-			identity
-				? db
-						.select({ id: postReactions.id })
-						.from(postReactions)
-						.where(
-							and(
-								eq(postReactions.postId, post.id),
-								eq(postReactions.profileId, identity.profileId),
-								eq(postReactions.reaction, "like"),
-							),
-						)
-						.limit(1)
-				: Promise.resolve([]),
-
-			identity
-				? db
-						.select({ id: postVisits.id })
-						.from(postVisits)
-						.where(
-							and(
-								eq(postVisits.postId, post.id),
-								eq(postVisits.profileId, identity.profileId),
-							),
-						)
-						.limit(1)
-				: Promise.resolve([]),
-
-			db.select().from(postsFlags).where(eq(postsFlags.postId, post.id)),
-
-			db.select().from(postsHashtags).where(eq(postsHashtags.postId, post.id)).fullJoin(hashtags, eq(postsHashtags.hashtag, hashtags.tag)),
-
-			db
-				.select({
-					count: count(),
-				})
-				.from(posts)
-				.where(eq(posts.parentId, post.id))
-				.then(([row]) => row?.count ?? 0),
-
-			db
-				.select()
-				.from(postReports)
-				.where(
-					and(
-						eq(postReports.reportedPostId, post.id),
-						or(
-							identity
-								? eq(postReports.reporterId, identity.accountId)
-								: undefined,
-							eq(postReports.status, "pending"),
+		identity
+			? db
+					.select({ id: postReactions.id })
+					.from(postReactions)
+					.where(
+						and(
+							eq(postReactions.postId, post.id),
+							eq(postReactions.profileId, identity.profileId),
+							eq(postReactions.reaction, "like"),
 						),
+					)
+					.limit(1)
+			: Promise.resolve([]),
+
+		identity
+			? db
+					.select({ id: postVisits.id })
+					.from(postVisits)
+					.where(
+						and(
+							eq(postVisits.postId, post.id),
+							eq(postVisits.profileId, identity.profileId),
+						),
+					)
+					.limit(1)
+			: Promise.resolve([]),
+
+		db.select().from(postsFlags).where(eq(postsFlags.postId, post.id)),
+
+		db
+			.select()
+			.from(postsHashtags)
+			.where(eq(postsHashtags.postId, post.id))
+			.fullJoin(hashtags, eq(postsHashtags.hashtag, hashtags.tag)),
+
+		db
+			.select({
+				count: count(),
+			})
+			.from(posts)
+			.where(eq(posts.parentId, post.id))
+			.then(([row]) => row?.count ?? 0),
+
+		db
+			.select()
+			.from(postReports)
+			.where(
+				and(
+					eq(postReports.reportedPostId, post.id),
+					or(
+						identity
+							? eq(postReports.reporterId, identity.accountId)
+							: undefined,
+						eq(postReports.status, "pending"),
 					),
 				),
-		]);
+			),
+	]);
 
 	const shouldTruncate = !access;
 
@@ -201,9 +214,9 @@ export async function retrieveCleanPost(
 		} => row.post_hashtags !== null,
 	);
 
-	const tags = validTagAssociations.map(
-		(row) => row.hashtags,
-	).filter((tag): tag is NonNullable<typeof tag> => !!tag);
+	const tags = validTagAssociations
+		.map((row) => row.hashtags)
+		.filter((tag): tag is NonNullable<typeof tag> => !!tag);
 
 	return {
 		id: post.id,
@@ -215,11 +228,7 @@ export async function retrieveCleanPost(
 		updatedAt: post.updatedAt,
 		attachments: shouldTruncate ? [] : convertSeveralAttachments(files),
 
-		tags: await retrieveSeveralCleanHashtags(
-			event,
-			identity,
-			tags,
-		),
+		tags: await retrieveSeveralCleanHashtags(event, identity, tags),
 
 		flags: {
 			...flags.reduce(
@@ -442,105 +451,110 @@ export async function retrieveSeveralCleanPosts(
 		dbPosts.map(async (post) => {
 			const author = authors.get(post.profileId);
 
-		if (!author) {
-			throw new Error("Author not found");
-		}
+			if (!author) {
+				throw new Error("Author not found");
+			}
 
-		const relationship = allRelationships[author.id]!;
+			const relationship = allRelationships[author.id]!;
 
-		const privacy = allPrivacy[author.id]!;
+			const privacy = allPrivacy[author.id]!;
 
-		const access = canAccessEntity(privacy, relationship, post.visibility);
+			const access = canAccessEntity(
+				privacy,
+				relationship,
+				post.visibility,
+			);
 
-		if (!access && giveUpIfNoAccess) {
-			return null;
-		}
+			if (!access && giveUpIfNoAccess) {
+				return null;
+			}
 
-		const reactions = reactionsMap.get(post.id) ?? [];
+			const reactions = reactionsMap.get(post.id) ?? [];
 
-		const flags = flagsMap.get(post.id) ?? [];
+			const flags = flagsMap.get(post.id) ?? [];
 
-		const files = access ? (attachmentsMap.get(post.id) ?? []) : [];
+			const files = access ? (attachmentsMap.get(post.id) ?? []) : [];
 
-		const computedReactions = reactions.reduce(
-			(acc, row) => {
-				acc[row.reaction] = row.count;
+			const computedReactions = reactions.reduce(
+				(acc, row) => {
+					acc[row.reaction] = row.count;
 
-				return acc;
-			},
-			{} as Record<PostReactionType, number>,
-		);
+					return acc;
+				},
+				{} as Record<PostReactionType, number>,
+			);
 
-		const computedFlags = flags.reduce(
-			(acc, flag) => {
-				acc[flag.type] = true;
+			const computedFlags = flags.reduce(
+				(acc, flag) => {
+					acc[flag.type] = true;
 
-				return acc;
-			},
-			{} as Record<PostFlag["type"], boolean>,
-		);
+					return acc;
+				},
+				{} as Record<PostFlag["type"], boolean>,
+			);
 
-		const reports = reportsMap.get(post.id) ?? [];
+			const reports = reportsMap.get(post.id) ?? [];
 
-		const pendingReports = reports.filter(
-			(report) => report.status === "pending",
-		);
+			const pendingReports = reports.filter(
+				(report) => report.status === "pending",
+			);
 
-		const myReports = reports.filter(
-			(report) => report.reporterId === identity?.accountId,
-		);
+			const myReports = reports.filter(
+				(report) => report.reporterId === identity?.accountId,
+			);
 
-		const answers = answersMap.get(post.id) ?? 0;
+			const answers = answersMap.get(post.id) ?? 0;
 
-		const visitsCount = visitsMap.get(post.id) ?? 0;
+			const visitsCount = visitsMap.get(post.id) ?? 0;
 
-		return {
-			id: post.id,
-			profile: author,
-			parentId: post.parentId ?? null,
-			content: access ? post.content : "",
-			visibility: post.visibility,
-			createdAt: post.createdAt,
-			updatedAt: post.updatedAt,
+			return {
+				id: post.id,
+				profile: author,
+				parentId: post.parentId ?? null,
+				content: access ? post.content : "",
+				visibility: post.visibility,
+				createdAt: post.createdAt,
+				updatedAt: post.updatedAt,
 
-			attachments: convertSeveralAttachments(files),
+				attachments: convertSeveralAttachments(files),
 
-			tags: await retrieveSeveralCleanHashtags(
-				event,
-				identity,
-				(hashtagsMap.get(post.id) ?? []).map((row) => row.hashtags),
-			),
-
-			flags: {
-				...computedFlags,
-				reported: pendingReports.length > 3,
-			},
-
-			stats: {
-				reactions: computedReactions,
-				answers,
-				visits: visitsCount,
-				score: calculateRatingScore(
-					post.createdAt,
-					access ? post.content : "",
-					author.level ?? 0,
-					{
-						reactions: computedReactions,
-						answers,
-					},
-					computedFlags,
-					files.filter((file) => file.type === "link").length,
+				tags: await retrieveSeveralCleanHashtags(
+					event,
+					identity,
+					(hashtagsMap.get(post.id) ?? []).map((row) => row.hashtags),
 				),
-			},
 
-			interaction: {
-				liked: likedPostIds.has(post.id),
-				visited: visitedPostIds.has(post.id),
-				reported: myReports.length > 0,
-				saved: false,
-			},
-		};
-	}));
+				flags: {
+					...computedFlags,
+					reported: pendingReports.length > 3,
+				},
+
+				stats: {
+					reactions: computedReactions,
+					answers,
+					visits: visitsCount,
+					score: calculateRatingScore(
+						post.createdAt,
+						access ? post.content : "",
+						author.level ?? 0,
+						{
+							reactions: computedReactions,
+							answers,
+						},
+						computedFlags,
+						files.filter((file) => file.type === "link").length,
+					),
+				},
+
+				interaction: {
+					liked: likedPostIds.has(post.id),
+					visited: visitedPostIds.has(post.id),
+					reported: myReports.length > 0,
+					saved: false,
+				},
+			};
+		}),
+	);
 
 	return result.filter((item): item is NonNullable<typeof item> => !!item);
 }
