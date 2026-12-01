@@ -31,6 +31,7 @@ export type Post = {
 	id: string;
 	profile: Profile;
 	parentId: string | null;
+	quoteId: string | null;
 	content: string;
 	visibility: PostVisibility;
 	createdAt: Date;

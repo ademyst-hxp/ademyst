@@ -21,6 +21,8 @@ export const posts = pgTable(
 			.references(() => profiles.id, { onDelete: "cascade" }),
 
 		parentId: varchar("parent_id", { length: 10 }),
+		quoteId: varchar("quote_id", { length: 10 }),
+
 		content: text("content").notNull(),
 
 		visibility: postVisibilityEnum("visibility")

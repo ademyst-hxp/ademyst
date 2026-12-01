@@ -54,6 +54,7 @@ export const emptyPost: () => Post = () => ({
 	id: "",
 	profile: emptyProfile(),
 	parentId: null,
+	quoteId: null,
 	content: "",
 	visibility: "everyone",
 	createdAt: new Date(),

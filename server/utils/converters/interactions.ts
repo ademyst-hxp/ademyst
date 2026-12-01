@@ -221,7 +221,8 @@ export async function retrieveCleanPost(
 	return {
 		id: post.id,
 		profile,
-		parentId: post.parentId ?? null,
+		parentId: post.parentId,
+		quoteId: post.quoteId,
 		content: shouldTruncate ? "" : post.content,
 		visibility: post.visibility,
 		createdAt: post.createdAt,
@@ -510,7 +511,8 @@ export async function retrieveSeveralCleanPosts(
 			return {
 				id: post.id,
 				profile: author,
-				parentId: post.parentId ?? null,
+				parentId: post.parentId,
+				quoteId: post.quoteId,
 				content: access ? post.content : "",
 				visibility: post.visibility,
 				createdAt: post.createdAt,
