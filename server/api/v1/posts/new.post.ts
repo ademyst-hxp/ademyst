@@ -3,7 +3,7 @@ import { notifications } from "#server/db/schema/inbox";
 import { profiles } from "#server/db/schema/profiles";
 import { posts, postsFlags } from "#server/db/schema/interactions";
 import { follows } from "#server/db/schema/relations";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { generateHexId } from "#server/utils/ids";
 import { normalizeId } from "#server/utils/normalizers/ids";
@@ -57,6 +57,7 @@ const validatePayload = (
 	},
 ): {
 	parentId: string | null;
+	quoteId: string | null;
 	content: string;
 	visibility: PostVisibility;
 	flag_entries: FlagsPayload;
@@ -69,6 +70,7 @@ const validatePayload = (
 	}
 
 	const parentId = normalizeId(payload?.parentId) || null;
+	const quoteId = normalizeId(payload?.quoteId) || null;
 	const content = normalizeOptionalText(payload?.content);
 	const visibility = normalizeVisibility(payload?.visibility) || "everyone";
 
@@ -76,6 +78,13 @@ const validatePayload = (
 		throw createError({
 			statusCode: 400,
 			statusMessage: "Invalid parent post id",
+		});
+	}
+
+	if (payload?.quoteId && !quoteId) {
+		throw createError({
+			statusCode: 400,
+			statusMessage: "Invalid quote post id",
 		});
 	}
 
@@ -95,7 +104,7 @@ const validatePayload = (
 
 	const flag_entries = validateFlagsPayload(payload?.flags);
 
-	return { parentId, content, visibility, flag_entries };
+	return { parentId, quoteId, content, visibility, flag_entries };
 };
 
 export default defineEventHandler(async (event: H3Event) => {
@@ -106,7 +115,7 @@ export default defineEventHandler(async (event: H3Event) => {
 	const body = await readBody(event);
 	const specs = getPostSpecs(identity.profile.level);
 
-	const { parentId, content, visibility, flag_entries } = validatePayload(
+	const { parentId, quoteId, content, visibility, flag_entries } = validatePayload(
 		body,
 		specs,
 	);
@@ -119,6 +128,7 @@ export default defineEventHandler(async (event: H3Event) => {
 			id,
 			profileId: identity.profileId,
 			parentId,
+			quoteId,
 			content,
 			visibility,
 		})
@@ -180,24 +190,39 @@ export default defineEventHandler(async (event: H3Event) => {
 		} // cannot remove
 	}
 
-	// Notify parent post author if the new post is a reply and the author is not the same as the replier
-	if (parentId && createdPost.profileId !== identity.profileId) {
-		const [parentPost] = await db
-			.select({ profileId: posts.profileId, accountId: profiles.accountId })
+	// Notify the authors of referenced posts, except the current author.
+	const referencedPostIds = [
+		...new Set(
+			[parentId, quoteId].filter((postId): postId is string => postId !== null),
+		),
+	];
+	if (referencedPostIds.length > 0) {
+		const referencedPosts = await db
+			.select({
+				id: posts.id,
+				profileId: posts.profileId,
+				accountId: profiles.accountId,
+			})
 			.from(posts)
 			.innerJoin(profiles, eq(profiles.id, posts.profileId))
-			.where(eq(posts.id, parentId))
-			.limit(1);
+			.where(inArray(posts.id, referencedPostIds));
 
-		if (parentPost && parentPost.profileId !== identity.profileId) {
-			await db.insert(notifications).values({
-				accountId: parentPost.accountId,
-				profileId: parentPost.profileId,
+		const notificationsToInsert = referencedPosts
+			.filter(({ profileId }) => profileId !== identity.profileId)
+			.map(({ id: referencedPostId, profileId, accountId }) => ({
+				accountId,
+				profileId,
 				actorId: identity.profileId,
 				postId: createdPost.id,
-				type: "interaction.reply",
+				type:
+					referencedPostId === quoteId
+						? ("interaction.quote" as const)
+						: ("interaction.reply" as const),
 				data: {},
-			});
+			}));
+
+		if (notificationsToInsert.length > 0) {
+			await db.insert(notifications).values(notificationsToInsert);
 		}
 	}
 
