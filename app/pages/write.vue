@@ -107,8 +107,8 @@ useHead({
 });
 
 const route = useRoute();
-const { parent: parentPostId, edit: editPostId } = route.query as {
-	parent?: string;
+const { quote: quotePostId, edit: editPostId } = route.query as {
+	quote?: string;
 	edit?: string;
 };
 
@@ -181,6 +181,24 @@ const loadPostToEdit = async (id: string) => {
 };
 
 if (editPostId) loadPostToEdit(editPostId);
+
+const loadPostToQuote = async (id: string) => {
+	try {
+		const response: any = await $api(`/posts/${id}`);
+
+		if (!response.data) {
+			error.value = "Publication introuvable.";
+			return;
+		}
+
+		preparingPost.value.quoteId = response.data.id;
+	} catch (e: any) {
+		error.value =
+			e.message || "Erreur lors de la récupération de la publication.";
+	}
+};
+
+if (quotePostId) loadPostToQuote(quotePostId);
 
 /* -------------------------------------------------------------------------- */
 /*  Pièces jointes                                                            */
@@ -401,7 +419,10 @@ const handlePublish = async () => {
 		if (editPostId) {
 			await $api(`/posts/${editPostId}/edit`, {
 				method: "PUT",
-				body: preparingPost.value,
+				body: {
+					...preparingPost.value,
+					quoteId: undefined, // ne peut pas être modifié
+				},
 			});
 		} else if (!postId) {
 			// Si le rattachement échoue, un nouvel essai ne recrée pas le post.

@@ -4,6 +4,7 @@ import { convertToLitteralDuration } from "~/utils/date";
 import { groupAttachments } from "~~/shared/utils/attachments";
 
 import type { Post } from "~~/shared/models/interactions";
+import PostCard from "../cards/PostCard.vue";
 
 import {
 	BookmarkIcon,
@@ -52,7 +53,9 @@ const { $api } = useNuxtApp();
 const { $md } = useNuxtApp();
 const { session } = useAuthSession();
 
-const post = ref<Post>(props.data);
+type PostWithQuotedPost = Post & { quotedPost?: Post | null };
+
+const post = ref<PostWithQuotedPost>(props.data);
 
 const { data: parentPost } = useAsyncData(
 	"post-" + post.value.parentId,
@@ -60,6 +63,34 @@ const { data: parentPost } = useAsyncData(
 		if (post.value.parentId) {
 			const response = await $api<{ data: Post }>(
 				"/posts/" + post.value.parentId,
+			);
+			return response.data;
+		}
+		return null;
+	},
+);
+
+const quotedPostId = computed(() => {
+	if (post.value.quotedPost) return null;
+	if (post.value.quoteId) return post.value.quoteId;
+
+	return (
+		post.value.content.match(/https:\/\/[^/\s]+\/posts\/([a-f0-9]+)/)?.[1] ??
+		null
+	);
+});
+
+const { data: quotePost } = useAsyncData(
+	computed(
+		() =>
+			`post-${post.value.id}-quote-${post.value.quotedPost?.id ?? quotedPostId.value ?? ""}`,
+	),
+	async () => {
+		if (post.value.quotedPost) return post.value.quotedPost;
+
+		if (quotedPostId.value) {
+			const response = await $api<{ data: Post }>(
+				"/posts/" + quotedPostId.value,
 			);
 			return response.data;
 		}
@@ -354,6 +385,7 @@ const rendered = computed(() => {
 					"
 				/>
 			</div>
+			<PostCard v-if="quotePost" :data="quotePost" class="-mx-2" />
 			<div
 				class="break-after-all wrap-break-word post-content -mx-2 overflow-x-visible overflow-y-auto"
 				:class="post.parentId ? 'max-h-96' : 'max-h-144'"
