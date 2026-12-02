@@ -264,7 +264,7 @@ export const notifications = pgTable(
 		check(
 			"notifications_subject_refs",
 			sql`case
-				when ${table.type}::text in ('content.post', 'interaction.reply')
+				when ${table.type}::text in ('content.post', 'interaction.reply', 'interaction.quote')
 					then ${table.postId} is not null and ${table.whisperId} is null
 				when ${table.type}::text = 'content.whisper'
 					then ${table.whisperId} is not null and ${table.postId} is null
@@ -280,7 +280,7 @@ export const notifications = pgTable(
 			sql`case
 				when ${table.type}::text in (
 					'content.post', 'content.whisper',
-					'interaction.reaction', 'interaction.reply',
+					'interaction.reaction', 'interaction.reply', 'interaction.quote',
 					'relation.follower', 'relation.request'
 				) then ${table.actorId} is not null
 				else ${table.actorId} is null

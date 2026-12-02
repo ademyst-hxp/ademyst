@@ -44,7 +44,8 @@ export async function retrieveCleanNotifications(
 		switch (row.type) {
 			case "content.post":
 			case "interaction.milestone":
-			case "interaction.reply": {
+			case "interaction.reply":
+			case "interaction.quote": {
 				const post = row.postId
 					? await first(db.select().from(posts).where(eq(posts.id, row.postId)))
 					: null;
@@ -65,6 +66,17 @@ export async function retrieveCleanNotifications(
 						actor: cleanActor,
 						reply: cleanPost,
 						parent: parent ? await retrieveCleanPost(event, identity, parent) : null,
+					} as Notification;
+				}
+				if (row.type === "interaction.quote") {
+					const quoted = post.quoteId
+						? await first(db.select().from(posts).where(eq(posts.id, post.quoteId)))
+						: null;
+					return {
+						...base,
+						actor: cleanActor,
+						quote: cleanPost,
+						quoted: quoted ? await retrieveCleanPost(event, identity, quoted) : null,
 					} as Notification;
 				}
 				if (row.type === "content.post") {
