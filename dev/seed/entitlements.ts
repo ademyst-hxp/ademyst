@@ -9,7 +9,7 @@ import { LEVELS } from "../../shared/consts/labels";
 import postgres from "postgres";
 
 const databaseUrl = process.env.DATABASE_URL;
-console.log("Seeding database with URL:", databaseUrl);
+console.log("Seeding database with reference entitlements.");
 
 if (!databaseUrl) {
 	throw new Error("No database connection found (DATABASE_URL)");

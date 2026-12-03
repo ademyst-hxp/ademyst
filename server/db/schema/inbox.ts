@@ -332,7 +332,7 @@ export const notifications = pgTable(
 		// Reprise des mails en attente ou en échec
 		index("notifications_email_retry_idx")
 			.on(table.createdAt)
-			.where(sql`${table.emailStatus}::text in ('pending', 'failed')`),
+			.where(sql`${table.emailStatus} in ('pending', 'failed')`),
 
 		// Index des FK : sans eux, chaque suppression de post, de profil, de
 		// signalement... parcourt toute la table. Partiels : colonnes clairsemées.
