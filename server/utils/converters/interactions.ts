@@ -97,9 +97,11 @@ export async function retrieveCleanPost(
 		visits,
 		myLikes,
 		myVisits,
+		myQuotes,
 		flags,
 		tagsAssociations,
 		answers,
+		quotes,
 		reports,
 	] = await Promise.all([
 		access
@@ -155,6 +157,19 @@ export async function retrieveCleanPost(
 					.limit(1)
 			: Promise.resolve([]),
 
+		identity
+			? db
+					.select({ id: posts.id })
+					.from(posts)
+					.where(
+						and(
+							eq(posts.quoteId, post.id),
+							eq(posts.profileId, identity.profileId),
+						),
+					)
+					.limit(1)
+			: Promise.resolve([]),
+
 		db.select().from(postsFlags).where(eq(postsFlags.postId, post.id)),
 
 		db
@@ -169,6 +184,14 @@ export async function retrieveCleanPost(
 			})
 			.from(posts)
 			.where(eq(posts.parentId, post.id))
+			.then(([row]) => row?.count ?? 0),
+
+		db
+			.select({
+				count: count(),
+			})
+			.from(posts)
+			.where(eq(posts.quoteId, post.id))
 			.then(([row]) => row?.count ?? 0),
 
 		db
@@ -245,6 +268,7 @@ export async function retrieveCleanPost(
 
 		stats: {
 			reactions: computedReactions,
+			quotes,
 			answers,
 			visits,
 			score: calculateRatingScore(
@@ -273,6 +297,7 @@ export async function retrieveCleanPost(
 		interaction: {
 			liked: myLikes.length > 0,
 			visited: myVisits.length > 0,
+			quoted: myQuotes.length > 0,
 			reported: myReports.length > 0,
 			saved: false,
 		},
@@ -316,9 +341,11 @@ export async function retrieveSeveralCleanPosts(
 		visits,
 		myLikes,
 		myVisits,
+		myQuotes,
 		allFlags,
 		allTagAssociations,
 		answerCounts,
+		quoteCounts,
 		allReports,
 	] = await Promise.all([
 		retrieveSeveralCleanProfiles(event, identity, dbAuthors, {
@@ -376,6 +403,18 @@ export async function retrieveSeveralCleanPosts(
 					)
 			: Promise.resolve([]),
 
+		identity
+			? db
+					.select({ postId: posts.quoteId })
+					.from(posts)
+					.where(
+						and(
+							inArray(posts.quoteId, postIds),
+							eq(posts.profileId, identity.profileId),
+						),
+					)
+			: Promise.resolve([]),
+
 		db.select().from(postsFlags).where(inArray(postsFlags.postId, postIds)),
 
 		await db
@@ -392,6 +431,15 @@ export async function retrieveSeveralCleanPosts(
 			.from(posts)
 			.where(inArray(posts.parentId, postIds))
 			.groupBy(posts.parentId),
+
+		db
+			.select({
+				quoteId: posts.quoteId,
+				count: count(),
+			})
+			.from(posts)
+			.where(inArray(posts.quoteId, postIds))
+			.groupBy(posts.quoteId),
 
 		db
 			.select()
@@ -423,8 +471,8 @@ export async function retrieveSeveralCleanPosts(
 	const visitsMap = new Map(visits.map((row) => [row.postId, row.count]));
 
 	const likedPostIds = new Set(myLikes.map((like) => like.postId));
-
 	const visitedPostIds = new Set(myVisits.map((visit) => visit.postId));
+	const quotedPostIds = new Set(myQuotes.map((quote) => quote.postId));
 
 	const flagsMap = groupBy(allFlags, (flag) => flag.postId);
 
@@ -432,6 +480,10 @@ export async function retrieveSeveralCleanPosts(
 
 	const answersMap = new Map(
 		answerCounts.map((row) => [row.parentId!, row.count]),
+	);
+
+	const quotesMap = new Map(
+		quoteCounts.map((row) => [row.quoteId!, row.count]),
 	);
 
 	const validTagAssociations = allTagAssociations.filter(
@@ -505,8 +557,8 @@ export async function retrieveSeveralCleanPosts(
 			);
 
 			const answers = answersMap.get(post.id) ?? 0;
-
 			const visitsCount = visitsMap.get(post.id) ?? 0;
+			const quotesCount = quotesMap.get(post.id) ?? 0;
 
 			return {
 				id: post.id,
@@ -534,6 +586,7 @@ export async function retrieveSeveralCleanPosts(
 				stats: {
 					reactions: computedReactions,
 					answers,
+					quotes: quotesCount,
 					visits: visitsCount,
 					score: calculateRatingScore(
 						post.createdAt,
@@ -551,6 +604,7 @@ export async function retrieveSeveralCleanPosts(
 				interaction: {
 					liked: likedPostIds.has(post.id),
 					visited: visitedPostIds.has(post.id),
+					quoted: quotedPostIds.has(post.id),
 					reported: myReports.length > 0,
 					saved: false,
 				},

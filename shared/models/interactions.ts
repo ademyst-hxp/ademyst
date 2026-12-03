@@ -43,6 +43,7 @@ export type Post = {
 	};
 	interaction: {
 		liked: boolean;
+		quoted: boolean;
 		visited: boolean;
 		reported: boolean;
 		saved: false;
@@ -50,6 +51,7 @@ export type Post = {
 	stats: {
 		reactions: Record<PostReactionType, number>;
 		answers: number;
+		quotes: number;
 		visits: number;
 		score: number;
 	};

@@ -7,6 +7,7 @@ import type { Post } from "~~/shared/models/interactions";
 import PostCard from "../cards/PostCard.vue";
 
 import {
+	ArrowPathRoundedSquareIcon,
 	BookmarkIcon,
 	ChartBarIcon,
 	ChatBubbleLeftRightIcon,
@@ -181,6 +182,12 @@ const toggleLike = async () => {
 		post.value.stats.reactions.like =
 			(post.value.stats.reactions.like || 0) + 1;
 	}
+};
+
+const goToWrite = () => {
+	if (props.disabled) return;
+
+	navigateTo(`/write?quote=${post.value.id}`)
 };
 
 const actions = computed(() => {
@@ -414,6 +421,17 @@ const rendered = computed(() => {
 				<HeartIcon class="h-6 w-6 cursor-pointer" v-else />
 				<span class="text-lg">{{
 					toLitteral(post.stats.reactions.like || 0)
+				}}</span>
+			</div>
+			<div class="flex items-center gap-1" @click="goToWrite">
+				<ArrowPathRoundedSquareIcon
+					class="h-6 w-6 cursor-pointer"
+					:class="{
+						'text-success': post.interaction.quoted,
+					}"
+				/>
+				<span class="text-lg">{{
+					toLitteral(post.stats.quotes || 0)
 				}}</span>
 			</div>
 			<div
