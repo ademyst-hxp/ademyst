@@ -21,11 +21,15 @@ export const posts = pgTable(
 			.references(() => profiles.id, { onDelete: "cascade" }),
 
 		parentId: varchar("parent_id", { length: 10 }),
+		quoteId: varchar("quote_id", { length: 10 }),
+
 		content: text("content").notNull(),
 
 		visibility: postVisibilityEnum("visibility")
 			.notNull()
 			.default("everyone"),
+
+		curated: boolean("curated").notNull().default(true),
 
 		createdAt: timestamp("created_at").defaultNow().notNull(),
 		updatedAt: timestamp("updated_at"),

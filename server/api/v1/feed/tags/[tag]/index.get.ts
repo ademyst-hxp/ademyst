@@ -1,6 +1,6 @@
 import { useDb } from "#server/db";
 import { posts, postsHashtags, hashtags } from "#server/db/schema/interactions";
-import { eq, count, desc } from "drizzle-orm";
+import { and, eq, count, desc } from "drizzle-orm";
 
 export default defineEventHandler(async (event) => {
 	const db = useDb(event);
@@ -58,8 +58,13 @@ export default defineEventHandler(async (event) => {
 	const candidates = await db
 		.select()
 		.from(postsHashtags)
-		.where(eq(postsHashtags.hashtag, hashtag.tag))
 		.innerJoin(posts, eq(postsHashtags.postId, posts.id))
+		.where(
+			and(
+				eq(postsHashtags.hashtag, hashtag.tag),
+				eq(posts.curated, true),
+			),
+		)
 		.orderBy(desc(posts.createdAt))
 		.limit(limit)
 		.offset(offset);
@@ -78,7 +83,13 @@ export default defineEventHandler(async (event) => {
 	const [hashtagCount] = await db
 		.select({ count: count() })
 		.from(postsHashtags)
-		.where(eq(postsHashtags.hashtag, hashtag.tag));
+		.innerJoin(posts, eq(postsHashtags.postId, posts.id))
+		.where(
+			and(
+				eq(postsHashtags.hashtag, hashtag.tag),
+				eq(posts.curated, true),
+			),
+		);
 
 	return {
 		status: "ok",

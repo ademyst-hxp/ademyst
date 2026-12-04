@@ -1,7 +1,7 @@
 import { useDb } from "#server/db";
 import { posts } from "~~/server/db/schema/interactions";
 import { profiles } from "~~/server/db/schema/profiles";
-import { eq } from "drizzle-orm/sql/expressions/conditions";
+import { and, eq } from "drizzle-orm/sql/expressions/conditions";
 import { desc } from "drizzle-orm/sql/expressions/select";
 
 import { getIdentity } from "#server/utils/auth";
@@ -64,7 +64,12 @@ export default defineEventHandler(async (event: H3Event) => {
 	const dbPosts = await db
 		.select()
 		.from(posts)
-		.where(eq(posts.profileId, profile.id))
+		.where(
+			and(
+				eq(posts.profileId, profile.id),
+				eq(posts.curated, true),
+			),
+		)
 		.orderBy(desc(posts.createdAt))
 		.limit(limit)
 		.offset(offset);

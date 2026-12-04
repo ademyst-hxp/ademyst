@@ -1,7 +1,7 @@
 import { useDb } from "#server/db";
 import { posts } from "#server/db/schema/interactions";
 import { follows } from "#server/db/schema/relations";
-import { eq } from "drizzle-orm/sql/expressions/conditions";
+import { and, eq } from "drizzle-orm/sql/expressions/conditions";
 import { desc } from "drizzle-orm/sql/expressions/select";
 
 import { retrieveSeveralCleanPosts } from "#server/utils/converters/interactions";
@@ -20,8 +20,13 @@ export default defineEventHandler(async (event) => {
 	const rawPosts = await db
 		.select()
 		.from(follows)
-		.where(eq(follows.followerId, identity.profileId))
 		.innerJoin(posts, eq(follows.followingId, posts.profileId))
+		.where(
+			and(
+				eq(follows.followerId, identity.profileId),
+				eq(posts.curated, true),
+			),
+		)
 		.orderBy(desc(posts.createdAt))
 		.limit(limit)
 		.offset(offset);
