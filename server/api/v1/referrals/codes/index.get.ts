@@ -41,7 +41,10 @@ export default defineEventHandler(async (event: H3Event) => {
 	const cleanReferrals = await retrieveSeveralCleanReferralCodes(
 		event,
 		identity,
-		result,
+		result.map((r) => ({
+			...r,
+			code: r.code.toUpperCase(),
+		})),
 	);
 
 	return {

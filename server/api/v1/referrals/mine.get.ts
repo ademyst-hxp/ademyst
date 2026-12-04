@@ -27,7 +27,10 @@ export default defineEventHandler(async (event: H3Event) => {
 	const cleanReferral = await retrieveCleanReferral(
 		event,
 		identity,
-		result,
+		{
+			...result,
+			code: result.code.toUpperCase(),
+		}
 	);
 
 	return {
