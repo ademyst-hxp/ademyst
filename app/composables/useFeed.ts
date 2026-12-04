@@ -1,7 +1,7 @@
 import type { Post, Whisper } from "~~/shared/models/interactions";
 import type { Profile } from "~~/shared/models/profiles";
 
-export type FeedTab = "following" | "suggest" | "hits";
+export type FeedTab = "following" | "suggest";
 
 type PostsResponse = {
 	posts: Post[];
@@ -18,7 +18,6 @@ type PageState = {
 const FEED_ENDPOINTS: Record<FeedTab, string> = {
 	following: "/api/v1/feed/posts/following",
 	suggest: "/api/v1/feed/posts/suggestions",
-	hits: "/api/v1/feed/posts/hits",
 };
 
 // Number of posts requested per page (the API caps it at 100).
@@ -33,7 +32,6 @@ export const useFeed = () => {
 	const users = useState<Profile[]>("users", () => []);
 
 	const suggestions = useState<Post[]>("suggestions", () => []);
-	const hits = useState<Post[]>("hits", () => []);
 	const following = useState<Post[]>("following", () => []);
 
 	const error = useState<string | null>("feedError", () => null);
@@ -47,7 +45,6 @@ export const useFeed = () => {
 	const pages = useState<Record<FeedTab, PageState>>("feedPages", () => ({
 		following: emptyPage(),
 		suggest: emptyPage(),
-		hits: emptyPage(),
 	}));
 
 	// Incremented on every refresh/first load so that a "load more" request
@@ -57,7 +54,6 @@ export const useFeed = () => {
 	const feeds = {
 		following,
 		suggest: suggestions,
-		hits,
 	};
 
 	const fetchPage = (tab: FeedTab, offset: number) =>
@@ -162,7 +158,6 @@ export const useFeed = () => {
 	return {
 		whispers,
 		suggestions,
-		hits,
 		following,
 		users,
 		error,
