@@ -50,7 +50,13 @@ const validatePayload = (
 	specs: {
 		max_length: number;
 	},
-): { content: string | undefined; visibility: PostVisibility | undefined; flag_entries: FlagsPayload } => {
+	profileLevel: number,
+): {
+	content: string | undefined;
+	visibility: PostVisibility | undefined;
+	curated: boolean | undefined;
+	flag_entries: FlagsPayload;
+} => {
 	if (!payload) {
 		throw createError({
 			statusCode: 400,
@@ -60,6 +66,19 @@ const validatePayload = (
 
 	const content = normalizeOptionalText(payload?.content) || undefined;
 	const visibility = normalizeVisibility(payload?.visibility) || undefined;
+	if (payload?.curated !== undefined && typeof payload.curated !== "boolean") {
+		throw createError({
+			statusCode: 400,
+			statusMessage: "Invalid curated value",
+		});
+	}
+
+	if (payload?.curated === true && profileLevel < 3) {
+		throw createError({
+			statusCode: 403,
+			statusMessage: "Your account level does not allow curated posts",
+		});
+	}
 
 	if (content && content.length > specs.max_length) {
 		throw createError({
@@ -70,7 +89,7 @@ const validatePayload = (
 
 	const flag_entries = validateFlagsPayload(payload?.flags);
 
-	return { content, visibility, flag_entries };
+	return { content, visibility, curated: payload?.curated, flag_entries };
 };
 
 export default defineEventHandler(async (event: H3Event) => {
@@ -108,7 +127,11 @@ export default defineEventHandler(async (event: H3Event) => {
 		});
 	}
 
-	const { content, visibility, flag_entries } = validatePayload(body, specs);
+	const { content, visibility, curated, flag_entries } = validatePayload(
+		body,
+		specs,
+		identity.profile.level,
+	);
 
 
 	// Handle flags
@@ -158,6 +181,7 @@ export default defineEventHandler(async (event: H3Event) => {
 		.set({
 			content,
 			visibility,
+			curated,
 			updatedAt,
 		})
 		.where(eq(posts.id, id))

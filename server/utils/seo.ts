@@ -99,6 +99,7 @@ export const postIndexableCondition = (db: {
 }) =>
 	and(
 		inArray(posts.visibility, PUBLIC_VISIBILITIES),
+		eq(posts.curated, true),
 		sql`${effectiveProfileLevel()} >= ${INDEXABLE_POST_MIN_AUTHOR_LEVEL}`,
 		notExists(
 			db

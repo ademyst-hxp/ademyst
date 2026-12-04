@@ -34,6 +34,7 @@ export type Post = {
 	quoteId: string | null;
 	content: string;
 	visibility: PostVisibility;
+	curated: boolean;
 	createdAt: Date;
 	updatedAt: Date | null;
 	attachments: Attachment[];

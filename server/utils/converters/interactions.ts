@@ -248,6 +248,7 @@ export async function retrieveCleanPost(
 		quoteId: post.quoteId,
 		content: shouldTruncate ? "" : post.content,
 		visibility: post.visibility,
+		curated: post.curated,
 		createdAt: post.createdAt,
 		updatedAt: post.updatedAt,
 		attachments: shouldTruncate ? [] : convertSeveralAttachments(files),
@@ -567,11 +568,11 @@ export async function retrieveSeveralCleanPosts(
 				quoteId: post.quoteId,
 				content: access ? post.content : "",
 				visibility: post.visibility,
+				curated: post.curated,
 				createdAt: post.createdAt,
 				updatedAt: post.updatedAt,
 
 				attachments: convertSeveralAttachments(files),
-
 				tags: await retrieveSeveralCleanHashtags(
 					event,
 					identity,

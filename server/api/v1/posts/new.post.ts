@@ -55,11 +55,13 @@ const validatePayload = (
 	specs: {
 		max_length: number;
 	},
+	profileLevel: number,
 ): {
 	parentId: string | null;
 	quoteId: string | null;
 	content: string;
 	visibility: PostVisibility;
+	curated: boolean;
 	flag_entries: FlagsPayload;
 } => {
 	if (!payload) {
@@ -88,6 +90,22 @@ const validatePayload = (
 		});
 	}
 
+	if (payload?.curated !== undefined && typeof payload.curated !== "boolean") {
+		throw createError({
+			statusCode: 400,
+			statusMessage: "Invalid curated value",
+		});
+	}
+
+	const curated = payload?.curated ?? (parentId === null && profileLevel >= 3);
+
+	if (curated && profileLevel < 3) {
+		throw createError({
+			statusCode: 403,
+			statusMessage: "Your account level does not allow curated posts",
+		});
+	}
+
 	if (!content) {
 		throw createError({
 			statusCode: 400,
@@ -104,7 +122,7 @@ const validatePayload = (
 
 	const flag_entries = validateFlagsPayload(payload?.flags);
 
-	return { parentId, quoteId, content, visibility, flag_entries };
+	return { parentId, quoteId, content, visibility, curated, flag_entries };
 };
 
 export default defineEventHandler(async (event: H3Event) => {
@@ -115,10 +133,8 @@ export default defineEventHandler(async (event: H3Event) => {
 	const body = await readBody(event);
 	const specs = getPostSpecs(identity.profile.level);
 
-	const { parentId, quoteId, content, visibility, flag_entries } = validatePayload(
-		body,
-		specs,
-	);
+	const { parentId, quoteId, content, visibility, curated, flag_entries } =
+		validatePayload(body, specs, identity.profile.level);
 
 	const id = generateHexId();
 
@@ -131,6 +147,7 @@ export default defineEventHandler(async (event: H3Event) => {
 			quoteId,
 			content,
 			visibility,
+			curated,
 		})
 		.returning();
 
@@ -227,7 +244,7 @@ export default defineEventHandler(async (event: H3Event) => {
 	}
 
 	// Notify followers of the author if the post is public (not "me" or "friends")
-	if (visibility !== "me" && visibility !== "friends") {
+	if (curated && visibility !== "me" && visibility !== "friends") {
 		const followers = await db
 			.select({ profileId: follows.followerId, accountId: profiles.accountId })
 			.from(follows)

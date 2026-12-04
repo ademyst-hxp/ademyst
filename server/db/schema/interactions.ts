@@ -29,6 +29,8 @@ export const posts = pgTable(
 			.notNull()
 			.default("everyone"),
 
+		curated: boolean("curated").notNull().default(true),
+
 		createdAt: timestamp("created_at").defaultNow().notNull(),
 		updatedAt: timestamp("updated_at"),
 	},

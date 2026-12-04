@@ -57,6 +57,7 @@ export const emptyPost: () => Post = () => ({
 	quoteId: null,
 	content: "",
 	visibility: "everyone",
+	curated: true,
 	createdAt: new Date(),
 	updatedAt: null,
 	attachments: [],
