@@ -6,10 +6,19 @@ import { retrieveCleanReferralCode } from "~~/server/utils/converters/referrals"
 
 import type { H3Event } from "h3";
 
+function normalizeCode(value: unknown): string | null {
+	if (typeof value !== "string") return null;
+
+	const code = value.trim().toUpperCase();
+	if (!code || !/^[A-Fa-f0-9]{6,10}$/u.test(code)) return null;
+
+	return code;
+}
+
 export default defineEventHandler(async (event: H3Event) => {
 	const db = useDb(event);
 
-	const code = event.context.params?.code;
+	const code = normalizeCode(event.context.params?.code);
 
 	if (!code) {
 		throw createError({

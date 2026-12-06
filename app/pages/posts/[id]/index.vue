@@ -200,7 +200,11 @@ const handlePublish = async () => {
 		</template>
 	</Teleport>
 
-	<section v-if="session" id="compose" class="flex flex-col gap-4 overflow-visible">
+	<section
+		v-if="session"
+		id="compose"
+		class="flex flex-col gap-4 overflow-visible"
+	>
 		<h2 class="text-xl font-bold font-title text-center">
 			Répondre à la publication
 		</h2>
@@ -225,6 +229,15 @@ const handlePublish = async () => {
 		</template>
 		<div class="flex flex-col gap-2 px-8">
 			<Input v-model="isPrev" label="Prévisualiser" type="checkbox" />
+			<Input
+				type="checkbox"
+				v-if="(session?.profile?.level ?? 0) >= 3"
+				v-model="preparingPost.curated"
+				label="Mettre en avant cette publication"
+			/>
+			<p v-else class="text-sm text-muted text-center">
+				Cette publication ne peut pas être mise en avant.
+			</p>
 		</div>
 		<div class="flex justify-center items-center gap-2">
 			<Button
@@ -247,7 +260,12 @@ const handlePublish = async () => {
 		</div>
 	</section>
 	<section class="flex flex-col gap-4" v-if="answers.length > 0">
-		<PostBox v-for="answer in answers" :key="answer.id" :data="answer" :triggerPostVisit="!!session" />
+		<PostBox
+			v-for="answer in answers"
+			:key="answer.id"
+			:data="answer"
+			:triggerPostVisit="!!session"
+		/>
 	</section>
 
 	<!-- Pagination sentinel -->

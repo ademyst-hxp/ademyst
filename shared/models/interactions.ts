@@ -31,8 +31,10 @@ export type Post = {
 	id: string;
 	profile: Profile;
 	parentId: string | null;
+	quoteId: string | null;
 	content: string;
 	visibility: PostVisibility;
+	curated: boolean;
 	createdAt: Date;
 	updatedAt: Date | null;
 	attachments: Attachment[];
@@ -42,6 +44,7 @@ export type Post = {
 	};
 	interaction: {
 		liked: boolean;
+		quoted: boolean;
 		visited: boolean;
 		reported: boolean;
 		saved: false;
@@ -49,6 +52,7 @@ export type Post = {
 	stats: {
 		reactions: Record<PostReactionType, number>;
 		answers: number;
+		quotes: number;
 		visits: number;
 		score: number;
 	};

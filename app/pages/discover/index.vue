@@ -13,6 +13,7 @@ import {
 	NoSymbolIcon,
 	PaperAirplaneIcon,
 	PlusCircleIcon,
+	TrophyIcon,
 	UserIcon,
 } from "@heroicons/vue/24/outline";
 
@@ -33,7 +34,6 @@ const { session, refresh: refreshSession } = useAuthSession();
 const {
 	whispers,
 	suggestions,
-	hits,
 	following,
 	users,
 	loading,
@@ -56,11 +56,6 @@ const emptyMessages: Record<FeedTab, { title: string; message: string }> = {
 		title: "Aucune publication trouvée",
 		message:
 			"Aucune suggestion de publication n'est disponible pour le moment.",
-	},
-	hits: {
-		title: "Aucune publication trouvée",
-		message:
-			"La communauté est un peu timide ces temps-ci. Revenez plus tard pour voir les publications les plus populaires.",
 	},
 };
 
@@ -216,9 +211,17 @@ watch(
 			:tabs="[
 				{ name: 'Abonnements', value: 'following' },
 				{ name: 'Suggestions', value: 'suggest' },
-				{ name: 'Hits', value: 'hits' },
 			]"
 		/>
+		<div class="flex justify-center">
+			<RouterLink
+				to="/top/posts"
+				class="flex items-center gap-1 text-muted hover:text-primary"
+			>
+				<TrophyIcon class="w-5 h-5" />
+				Classements
+			</RouterLink>
+		</div>
 	</Teleport>
 
 	<section class="flex flex-col gap-2">
@@ -275,7 +278,7 @@ watch(
 				<div class="flex gap-4 h-96 overflow-x-auto scrollbar-none">
 					<ProfileBox
 						v-for="user in users"
-						:key="'hits-suggestion-' + user.id"
+						:key="'suggestion-profile-' + user.id"
 						:data="user"
 						class="cursor-pointer shrink-0"
 						@click.self="
@@ -317,7 +320,7 @@ watch(
 				<div class="flex gap-4 h-96 overflow-x-auto scrollbar-none">
 					<ProfileBox
 						v-for="user in users"
-						:key="'hits-suggestion-' + user.id"
+						:key="'suggestion-profile-' + user.id"
 						:data="user"
 						class="cursor-pointer shrink-0"
 						@click.self="
@@ -354,7 +357,7 @@ watch(
 				<div class="flex gap-4 h-96 overflow-x-auto scrollbar-none">
 					<ProfileBox
 						v-for="user in users"
-						:key="'hits-suggestion-' + user.id"
+						:key="'suggestion-profile-' + user.id"
 						:data="user"
 						class="cursor-pointer shrink-0"
 						@click.self="
@@ -397,7 +400,7 @@ watch(
 				<div class="flex gap-4 h-96 overflow-x-auto scrollbar-none">
 					<ProfileBox
 						v-for="user in users"
-						:key="'hits-suggestion-' + user.id"
+						:key="'suggestion-profile-' + user.id"
 						:data="user"
 						class="cursor-pointer shrink-0"
 						@click.self="
@@ -410,21 +413,6 @@ watch(
 				</div>
 			</div>
 		</template>
-	</section>
-
-	<section class="flex flex-col gap-2 overflow-visible" v-if="tab === 'hits'">
-		<EmptyData
-			v-if="hits.length === 0 && !loading"
-			:title="emptyMessages[tab].title"
-			:message="emptyMessages[tab].message"
-		/>
-		<PostBox
-			v-else
-			v-for="post in hits"
-			:key="'hits-' + post.id"
-			:data="post"
-			triggerPostVisit
-		/>
 	</section>
 
 	<!-- Pagination sentinel -->

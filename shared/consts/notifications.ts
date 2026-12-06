@@ -186,6 +186,7 @@ export const NOTIFICATION_TYPE_META: Record<NotificationType, TypeMeta> = {
 	"interaction.reaction": meta("interactions", "info", "never"),
 	"interaction.milestone": meta("interactions", "success"),
 	"interaction.reply": meta("interactions", "info"),
+	"interaction.quote": meta("interactions", "info"),
 
 	"relation.follower": meta("relations", "info"),
 	"relation.request": meta("relations", "info"),

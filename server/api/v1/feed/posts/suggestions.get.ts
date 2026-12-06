@@ -1,5 +1,6 @@
 import { useDb } from "#server/db";
 import { posts } from "#server/db/schema/interactions";
+import { eq } from "drizzle-orm";
 import { desc } from "drizzle-orm/sql/expressions/select";
 
 import { retrieveSeveralCleanPosts } from "#server/utils/converters/interactions";
@@ -18,6 +19,7 @@ export default defineEventHandler(async (event) => {
 	const rawPosts = await db
 		.select()
 		.from(posts)
+		.where(eq(posts.curated, true))
 		.orderBy(desc(posts.createdAt))
 		.limit(limit)
 		.offset(offset);

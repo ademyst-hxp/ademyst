@@ -32,7 +32,7 @@ import WarningBox from "~/components/boxes/Warning.vue";
 /*  Constantes                                                                */
 /* -------------------------------------------------------------------------- */
 
-type Tab = "write" | "preview";
+type Tab = "write" | "visibility" | "preview";
 type Visibility = Post["visibility"];
 type EditableFlag = "NFE" | "AI" | "joke" | "suicide";
 
@@ -42,6 +42,7 @@ const PAGE_DESCRIPTION =
 
 const TABS: { name: string; value: Tab }[] = [
 	{ name: "Écrire", value: "write" },
+	{ name: "Visibilité", value: "visibility" },
 	{ name: "Aperçu", value: "preview" },
 ];
 
@@ -107,8 +108,8 @@ useHead({
 });
 
 const route = useRoute();
-const { parent: parentPostId, edit: editPostId } = route.query as {
-	parent?: string;
+const { quote: quotePostId, edit: editPostId } = route.query as {
+	quote?: string;
 	edit?: string;
 };
 
@@ -181,6 +182,24 @@ const loadPostToEdit = async (id: string) => {
 };
 
 if (editPostId) loadPostToEdit(editPostId);
+
+const loadPostToQuote = async (id: string) => {
+	try {
+		const response: any = await $api(`/posts/${id}`);
+
+		if (!response.data) {
+			error.value = "Publication introuvable.";
+			return;
+		}
+
+		preparingPost.value.quoteId = response.data.id;
+	} catch (e: any) {
+		error.value =
+			e.message || "Erreur lors de la récupération de la publication.";
+	}
+};
+
+if (quotePostId) loadPostToQuote(quotePostId);
 
 /* -------------------------------------------------------------------------- */
 /*  Pièces jointes                                                            */
@@ -401,7 +420,10 @@ const handlePublish = async () => {
 		if (editPostId) {
 			await $api(`/posts/${editPostId}/edit`, {
 				method: "PUT",
-				body: preparingPost.value,
+				body: {
+					...preparingPost.value,
+					quoteId: undefined, // ne peut pas être modifié
+				},
 			});
 		} else if (!postId) {
 			// Si le rattachement échoue, un nouvel essai ne recrée pas le post.
@@ -430,7 +452,9 @@ const handlePublish = async () => {
 	<!-- En-tête : titre + onglets -->
 	<Teleport to="#header">
 		<h1 class="text-2xl font-bold font-title text-center">
-			{{ isEditing ? "Modifier la publication" : "Écrire une publication" }}
+			{{
+				isEditing ? "Modifier la publication" : "Écrire une publication"
+			}}
 		</h1>
 		<TabBar class="mx-auto mt-4" :tabs="TABS" v-model="tab" />
 	</Teleport>
@@ -469,6 +493,19 @@ const handlePublish = async () => {
 				:maxlength="limit"
 				rich
 			/>
+
+			<!-- Mise en avant -->
+			<div class="flex flex-col gap-1">
+				<Input
+					type="checkbox"
+					v-if="(session?.profile?.level ?? 0) >= 3"
+					v-model="preparingPost.curated"
+					label="Mettre en avant cette publication"
+				/>
+				<p v-else class="text-sm text-muted text-center">
+					Cette publication ne peut pas être mise en avant.
+				</p>
+			</div>
 
 			<!-- Pièces jointes (uniquement s'il y en a) -->
 			<section v-if="hasAttachments" class="flex flex-col gap-3">
@@ -521,7 +558,9 @@ const handlePublish = async () => {
 								class="text-xs text-left truncate text-muted hover:underline"
 								@click="editingAltId = media.id"
 							>
-								{{ media.altText || "+ Ajouter une description" }}
+								{{
+									media.altText || "+ Ajouter une description"
+								}}
 							</button>
 						</div>
 
@@ -543,7 +582,9 @@ const handlePublish = async () => {
 						class="flex items-center gap-3 rounded-xl border border-surface-border px-3 py-2"
 					>
 						<SocialIcon
-							:icon="link.linkType ?? getLinkInfo(link.link).hostname"
+							:icon="
+								link.linkType ?? getLinkInfo(link.link).hostname
+							"
 							class="w-5 h-5 shrink-0"
 						/>
 						<div class="min-w-0 grow">
@@ -694,15 +735,92 @@ const handlePublish = async () => {
 			</div>
 		</template>
 
+		<template v-else-if="tab === 'visibility'">
+			<section class="flex flex-col gap-4">
+				<h2 class="text-2xl font-bold font-title">
+					Visibilité de la publication
+				</h2>
+				<p class="text-sm text-muted">
+					Choisissez qui pourra voir votre publication. Vous pourrez
+					changer d'avis dans le futur.
+				</p>
+
+				<!-- Visibilité -->
+				<div class="flex flex-col gap-1">
+					<InlineSelect
+						label="Visibilité"
+						v-model="preparingPost.visibility"
+						:options="visibilityFullOptions"
+						class="max-md:hidden"
+					/>
+					<InlineSelect
+						label="Visibilité"
+						v-model="preparingPost.visibility"
+						:options="visibilityIconOptions"
+						class="md:hidden"
+					/>
+				</div>
+
+				<InfoBox :title="`Visibilité: ${visibilityLabel}`">
+					{{ VISIBILITY_DESCRIPTIONS[preparingPost.visibility] }}
+					Vous pourrez la modifier après la publication.
+				</InfoBox>
+			</section>
+
+			<section class="flex flex-col gap-4">
+				<h2 class="text-2xl font-bold font-title">
+					Mettre en avant la publication
+				</h2>
+
+				<!-- Mise en avant -->
+				<div class="flex flex-col gap-1">
+					<Input
+						type="checkbox"
+						v-if="(session?.profile?.level ?? 0) >= 3"
+						v-model="preparingPost.curated"
+						label="Mettre en avant cette publication"
+					/>
+					<p v-else class="text-sm text-muted text-center">
+						Cette publication ne peut pas être mise en avant.
+					</p>
+				</div>
+
+				<h3 class="text-lg font-semibold font-title">Espaces où votre publication sera affichée</h3>
+				<template v-if="preparingPost.curated">
+					<ul class="list-disc list-inside">
+						<li>Réponses aux publications</li>
+						<li>Résultats de recherche et page de hashtag</li>
+						<li>Classement Hits</li>
+						<li>Feeds Discover (Suggestions, Abonnements)</li>
+						<li>Votre page de profil</li>
+						<li>Moteurs de recherche*</li>
+					</ul>
+					<p class="text-sm text-muted">
+						*L'indexation par les moteurs de recherche ne présente pas de garantie. Si elle est référencée et que vous souhaitez la déréférencer, vous devrez contacter directement les moteurs de recherche ou l'équipe Ademyst.
+					</p>
+				</template>
+				<template v-else>
+					<ul class="list-disc list-inside">
+						<li>Réponses aux publications</li>
+						<li>Résultats de recherche et page de hashtag</li>
+						<li>Classement Hits</li>
+						<li class="line-through opacity-50">Feeds Discover (Suggestions, Abonnements)</li>
+						<li class="line-through opacity-50">Votre page de profil</li>
+						<li class="line-through opacity-50">Moteurs de recherche*</li>
+					</ul>
+				</template>
+			</section>
+		</template>
+
 		<!-- ================================================================ -->
 		<!--  Aperçu                                                          -->
 		<!-- ================================================================ -->
 		<template v-else>
 			<PostBox :data="preparingPost" disabled class="-mx-4" />
 
-			<InfoBox :title="`Visibilité : ${visibilityLabel}`">
+			<InfoBox :title="`Visibilité: ${visibilityLabel}`">
 				{{ VISIBILITY_DESCRIPTIONS[preparingPost.visibility] }}
-				Vous pourrez la modifier après la publication.
+				Vous pourrez la modifier dans le futur.
 			</InfoBox>
 
 			<WarningBox v-if="error" title="Une erreur est survenue">

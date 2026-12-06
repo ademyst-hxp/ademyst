@@ -20,8 +20,9 @@
  *   2. TypeScript signale alors, dans ce fichier, les 3 maps incomplètes
  *      (NotificationDataMap, NotificationRefsMap, NotificationPayloadMap)
  *      puis, dans shared/consts/notifications.ts, NOTIFICATION_TYPE_META ;
- *   3. ajouter la valeur d'enum côté base (voir .local/PR_NOTIFS/README.md :
- *      ALTER TYPE ... ADD VALUE) ;
+ *   3. ajouter la valeur d'enum côté base (le setup DB ajoute
+ *      `interaction.quote` ; pour les autres types, voir
+ *      .local/PR_NOTIFS/README.md : ALTER TYPE ... ADD VALUE) ;
  *   4. si le type référence une nouvelle ressource, ajouter la colonne FK.
  * ==========================================================================
  */
@@ -61,6 +62,7 @@ export const NOTIFICATION_TYPES = [
 	"interaction.reaction",
 	"interaction.milestone",
 	"interaction.reply",
+	"interaction.quote",
 
 	// relations
 	"relation.follower",
@@ -211,7 +213,7 @@ export type NotificationDataMap = Complete<{
 		count: number;
 	};
 	"interaction.reply": NoData;
-
+	"interaction.quote": NoData;
 	"relation.follower": NoData;
 	"relation.request": NoData;
 
@@ -297,6 +299,7 @@ export type NotificationRefsMap = Complete<{
 
 	"interaction.reaction": ActorRef & SubjectRef;
 	"interaction.milestone": SubjectRef;
+	"interaction.quote": ActorRef & { postId: string };
 	"interaction.reply": ActorRef & { postId: string };
 
 	"relation.follower": ActorRef;
@@ -421,6 +424,7 @@ export type NotificationPayloadMap = Complete<{
 	"interaction.reaction": { actor: Profile; subject: InteractionSubject };
 	"interaction.milestone": { subject: InteractionSubject };
 	"interaction.reply": { actor: Profile; reply: Post; parent: Post | null };
+	"interaction.quote": { actor: Profile; quote: Post; quoted: Post | null };
 
 	"relation.follower": { actor: Profile };
 	"relation.request": { actor: Profile };

@@ -8,7 +8,7 @@ import type { H3Event } from "h3";
 const TYPES = ["all", "content", "interactions", "relations", "rewards", "moderation", "security", "account", "account-security", "announcements"] as const;
 const CATEGORY_TYPES = {
 	content: ["content.post", "content.whisper"],
-	interactions: ["interaction.reaction", "interaction.milestone", "interaction.reply"],
+	interactions: ["interaction.reaction", "interaction.milestone", "interaction.reply", "interaction.quote"],
 	relations: ["relation.follower", "relation.request"],
 	rewards: ["badge.granted", "badge.expired", "badge.revoked", "level.granted", "level.expired", "level.revoked"],
 	moderation: ["report.received", "report.rejected", "report.actioned", "report.downgraded", "sanction.issued", "sanction.updated", "sanction.lifted", "sanction.expired"],

@@ -108,6 +108,7 @@ export const NOTIFICATION_ICONS: Record<NotificationType, Component> = {
 	"interaction.reaction": HeartIcon,
 	"interaction.milestone": StarIcon,
 	"interaction.reply": ChatBubbleLeftRightIcon,
+	"interaction.quote": ChatBubbleLeftRightIcon,
 
 	"relation.follower": UserPlusIcon,
 	"relation.request": ClockIcon,
@@ -178,6 +179,8 @@ export const getNotificationTitle = (notification: Notification): string => {
 			} a atteint ${notification.data.threshold} réactions`;
 		case "interaction.reply":
 			return `${who} a répondu à votre publication`;
+		case "interaction.quote":
+			return `${who} a cité votre publication`;
 		case "relation.follower":
 			return `${who} vous suit désormais`;
 		case "relation.request":
@@ -359,6 +362,10 @@ export const getNotificationPreview = (
 			return notification.reply
 				? { kind: "post", post: notification.reply }
 				: null;
+		case "interaction.quote":
+			return notification.quote
+				? { kind: "post", post: notification.quote }
+				: null;
 		case "interaction.reaction":
 		case "interaction.milestone": {
 			const subject = notification.subject;
@@ -422,6 +429,8 @@ export const getNotificationLink = (
 				: null;
 		case "interaction.reply":
 			return notification.reply ? `/posts/${notification.reply.id}` : null;
+		case "interaction.quote":
+			return notification.quote ? `/posts/${notification.quote.id}` : null;
 		case "interaction.reaction":
 		case "interaction.milestone": {
 			const subject = notification.subject;

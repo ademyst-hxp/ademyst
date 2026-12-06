@@ -10,7 +10,7 @@ export default defineEventHandler(async (event: H3Event) => {
 
 	const identity = await requireAuth(event);
 
-	const code = generateHexId();
+	const code = generateHexId().toUpperCase();
 
 	const [result] = await db
 		.insert(referralCodes)

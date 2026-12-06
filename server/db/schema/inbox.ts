@@ -264,7 +264,7 @@ export const notifications = pgTable(
 		check(
 			"notifications_subject_refs",
 			sql`case
-				when ${table.type}::text in ('content.post', 'interaction.reply')
+				when ${table.type}::text in ('content.post', 'interaction.reply', 'interaction.quote')
 					then ${table.postId} is not null and ${table.whisperId} is null
 				when ${table.type}::text = 'content.whisper'
 					then ${table.whisperId} is not null and ${table.postId} is null
@@ -280,7 +280,7 @@ export const notifications = pgTable(
 			sql`case
 				when ${table.type}::text in (
 					'content.post', 'content.whisper',
-					'interaction.reaction', 'interaction.reply',
+					'interaction.reaction', 'interaction.reply', 'interaction.quote',
 					'relation.follower', 'relation.request'
 				) then ${table.actorId} is not null
 				else ${table.actorId} is null
@@ -332,7 +332,7 @@ export const notifications = pgTable(
 		// Reprise des mails en attente ou en échec
 		index("notifications_email_retry_idx")
 			.on(table.createdAt)
-			.where(sql`${table.emailStatus}::text in ('pending', 'failed')`),
+			.where(sql`${table.emailStatus} in ('pending', 'failed')`),
 
 		// Index des FK : sans eux, chaque suppression de post, de profil, de
 		// signalement... parcourt toute la table. Partiels : colonnes clairsemées.
