@@ -1,4 +1,5 @@
 import * as accountsSchema from "~~/server/db/schema/accounts";
+import * as blogSchema from "~~/server/db/schema/blog";
 import * as interactionsSchema from "~~/server/db/schema/interactions";
 import * as profilesSchema from "~~/server/db/schema/profiles";
 import * as relationsSchema from "~~/server/db/schema/relations";
@@ -10,6 +11,7 @@ import postgres from "postgres";
 
 const schema = {
 	...accountsSchema,
+	...blogSchema,
 	...profilesSchema,
 	...interactionsSchema,
 	...relationsSchema,

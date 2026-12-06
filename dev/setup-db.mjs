@@ -40,4 +40,6 @@ if (result.error) {
 	throw result.error;
 }
 
-process.exitCode = result.status ?? 1;
+if (result.status !== 0) {
+	process.exitCode = result.status ?? 1;
+}
