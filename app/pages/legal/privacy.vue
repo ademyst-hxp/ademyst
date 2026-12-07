@@ -152,7 +152,7 @@ const retentions: Retention[] = [
 			>
 				<p class="font-bold">Loan JEAN</p>
 				<div>
-					<p class="text-surface-text-muted">contact@ejnalo.me</p>
+					<p class="text-surface-text-muted">contact@ejnalo.com</p>
 				</div>
 			</div>
 
@@ -510,7 +510,7 @@ const retentions: Retention[] = [
 
 			<p>
 				Pour exercer vos droits :
-				<strong>contact@ejnalo.me</strong>
+				<strong>contact@ejnalo.com</strong>
 			</p>
 
 			<h2 class="font-title">13. Réclamation auprès de la CNIL</h2>
@@ -544,7 +544,7 @@ const retentions: Retention[] = [
 
 				<div class="-space-y-1 m-0!">
 					<span class="block font-semibold">Loan JEAN</span>
-					<span class="block text-surface-text-muted">contact@ejnalo.me</span>
+					<span class="block text-surface-text-muted">contact@ejnalo.com</span>
 				</div>
 			</div>
 		</div>

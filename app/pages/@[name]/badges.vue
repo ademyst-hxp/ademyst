@@ -91,8 +91,8 @@ useHead({
 		{
 			property: "og:url",
 			content: profile.value
-				? `https://ademyst.ejnalo.me/@${profile.value.name}/badges`
-				: "https://ademyst.ejnalo.me/",
+				? `https://ademyst.ejnalo.com/@${profile.value.name}/badges`
+				: "https://ademyst.ejnalo.com/",
 		},
 		{
 			property: "og:type",

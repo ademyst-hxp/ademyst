@@ -256,8 +256,8 @@ useHead({
 		{
 			property: "og:url",
 			content: profile.value
-				? `https://ademyst.ejnalo.me/@${profile.value.name}`
-				: "https://ademyst.ejnalo.me/",
+				? `https://ademyst.ejnalo.com/@${profile.value.name}`
+				: "https://ademyst.ejnalo.com/",
 		},
 		{
 			property: "og:type",
@@ -373,7 +373,7 @@ const profileMenuOptions = computed<
 			icon: ShareIcon,
 			handler: () => {
 				navigator.clipboard.writeText(
-					`https://ademyst.ejnalo.me/@${profile.value?.name}`,
+					`https://ademyst.ejnalo.com/@${profile.value?.name}`,
 				);
 				alert("Lien copié dans le presse-papiers !");
 			},

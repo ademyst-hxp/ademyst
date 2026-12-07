@@ -65,7 +65,7 @@ useHead({
 				<p class="font-bold text-lg">Loan JEAN</p>
 				<div>
 					<p class="text-surface-text-muted">Éditeur personne physique</p>
-					<p class="text-surface-text-muted">E-mail: contact@ejnalo.me</p>
+					<p class="text-surface-text-muted">E-mail: contact@ejnalo.com</p>
 				</div>
 			</div>
 
