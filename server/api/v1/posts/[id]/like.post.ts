@@ -5,6 +5,7 @@ import { profiles } from "#server/db/schema/profiles";
 import { and, eq } from "drizzle-orm";
 
 import { normalizeId } from "#server/utils/normalizers/ids";
+import { notificationTypeIs } from "#server/utils/helpers/notification-types";
 import { requireAuth } from "~~/server/utils/middleware/auth";
 
 import { createError } from "h3";
@@ -60,7 +61,7 @@ export default defineEventHandler(async (event: H3Event) => {
 				and(
 					eq(notifications.postId, postId),
 					eq(notifications.actorId, identity.profileId),
-					eq(notifications.type, "interaction.reaction"),
+					notificationTypeIs("interaction.reaction"),
 				),
 			);
 

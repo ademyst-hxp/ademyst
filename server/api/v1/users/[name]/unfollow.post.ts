@@ -5,6 +5,7 @@ import { follows, friendships, requests } from "~~/server/db/schema/relations";
 import { and, eq } from "drizzle-orm/sql/expressions/conditions";
 
 import { getRelationshipStatus } from "~~/server/utils/helpers/privacy";
+import { notificationTypeIs } from "~~/server/utils/helpers/notification-types";
 import { requireAuth } from "~~/server/utils/middleware/auth";
 
 import type { H3Event } from "h3";
@@ -72,7 +73,7 @@ export default defineEventHandler(async (event: H3Event) => {
 						notifications.actorId,
 						identity.profileId as string,
 					),
-					eq(notifications.type, "relation.request"),
+					notificationTypeIs("relation.request"),
 				),
 			);
 		anyAction = true;

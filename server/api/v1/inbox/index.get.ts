@@ -1,7 +1,8 @@
 import { useDb } from "#server/db";
 import { notifications } from "#server/db/schema/inbox";
+import { notificationTypeIn } from "#server/utils/helpers/notification-types";
 import { retrieveCleanNotifications } from "~~/server/utils/converters/inbox";
-import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, desc, eq, isNull, or } from "drizzle-orm";
 import { queryBoolean, queryEnum, queryPagination } from "~~/server/utils/helpers/filters";
 import type { H3Event } from "h3";
 
@@ -32,7 +33,7 @@ export default defineEventHandler(async (event: H3Event) => {
 		eq(notifications.accountId, identity.accountId),
 		or(isNull(notifications.profileId), eq(notifications.profileId, identity.profileId)),
 		unreadOnly ? isNull(notifications.readAt) : undefined,
-		type !== "all" ? inArray(notifications.type, CATEGORY_TYPES[type]) : undefined,
+		type !== "all" ? notificationTypeIn(CATEGORY_TYPES[type]) : undefined,
 	)).orderBy(desc(notifications.createdAt), desc(notifications.id)).limit(offset + limit + 1);
 
 	const page = rows.slice(offset, offset + limit);
