@@ -127,18 +127,6 @@ export const linkTypes: readonly LinkType[] = [
 		],
 	},
 
-	/* --------------------------------- Beam -------------------------------- */
-	{
-		id: "beam_profile",
-		platform: "beam",
-		kind: "profile",
-		name: "Profil Beam",
-		icon: "https://beam.ejnalo.me/favicon.ico",
-		domains: ["beam.ejnalo.me"],
-		slugType: "name",
-		sources: [{ path: /^\/@([A-Za-z0-9_.-]+)\/?$/i }],
-	},
-
 	/* ------------------------------- Instagram ----------------------------- */
 	{
 		id: "instagram_profile",

@@ -10,7 +10,7 @@ export async function sendResetPasswordEmail(
 	ipAddress: string,
 ) {
 	await resend.emails.send({
-		from: "Ademyst <no-reply@beam.ejnalo.me>",
+		from: "Ademyst <no-reply@ademyst.ejnalo.com>",
 		to: email,
 		subject: "Ademyst - Réinitialisation de votre mot de passe",
 
@@ -34,7 +34,7 @@ export async function sendPasswordChangedEmail(
 	ipAddress: string,
 ) {
 	await resend.emails.send({
-		from: "Ademyst <no-reply@beam.ejnalo.me>",
+		from: "Ademyst <no-reply@ademyst.ejnalo.com>",
 		to: email,
 		subject: "Ademyst - Modification de votre mot de passe",
 
@@ -59,7 +59,7 @@ export async function sendEmailConfirmation(
 	ipAddress: string,
 ) {
 	await resend.emails.send({
-		from: "Ademyst <no-reply@beam.ejnalo.me>",
+		from: "Ademyst <no-reply@ademyst.ejnalo.com>",
 		to: email,
 		subject: "Ademyst - Confirmation de votre adresse e-mail",
 
@@ -83,7 +83,7 @@ export async function sendEmailModified(
 	ipAddress: string,
 ) {
 	await resend.emails.send({
-		from: "Ademyst <no-reply@beam.ejnalo.me>",
+		from: "Ademyst <no-reply@ademyst.ejnalo.com>",
 		to: email,
 		subject: "Ademyst - Modification de votre adresse e-mail",
 
