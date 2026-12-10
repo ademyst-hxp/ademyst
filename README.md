@@ -55,12 +55,17 @@ Collez la valeur obtenue dans `JWT_SECRET`. Ne partagez pas le fichier `.env` et
 
 ```bash
 npm run db:push
-node --env-file=.env --import=tsx ./dev/seed/entitlements.ts
+npm run db:seed
 ```
 
-La première commande active `pg_trgm` si nécessaire, met à jour l'enum des notifications sur les bases existantes, puis pousse le schéma Drizzle. Le rôle PostgreSQL utilisé par `DIRECT_URL` doit pouvoir créer l'extension. La commande Drizzle utilise `--force` : sur une base existante, elle peut supprimer ou recréer des éléments lorsque des changements de type ne peuvent pas être convertis automatiquement. Faites une sauvegarde avant de l'utiliser sur une base contenant des données importantes.
+`db:push` active `pg_trgm` si nécessaire, met à jour l'enum des notifications sur les bases existantes et pousse le schéma Drizzle. Le rôle PostgreSQL utilisé par `DIRECT_URL` doit pouvoir créer l'extension. La commande Drizzle utilise `--force` : sur une base existante, elle peut supprimer ou recréer des éléments lorsque des changements de type ne peuvent pas être convertis automatiquement. Faites une sauvegarde avant de l'utiliser sur une base contenant des données importantes.
 
-La seconde commande initialise les niveaux et les badges de référence nécessaires notamment à la création des profils.
+`db:seed` exécute les scripts de `dev/seed/` (équivalent à `sh dev/seed.sh`) :
+
+- `entitlements.ts` initialise les niveaux et les badges de référence nécessaires notamment à la création des profils ;
+- `blog.ts` crée les sections racines `blog`, `press` et `help` (sans elles, `/blog`, `/press` et `/help` répondent 404) ainsi que quelques contenus d'exemple. Le script est idempotent et ne modifie jamais ce qui existe déjà. Pour ne créer que les sections racines, par exemple en production : `node --env-file=.env --import=tsx ./dev/seed/blog.ts --roots-only`.
+
+Les éditeurs de niveau 6 ou supérieur peuvent gérer les sections et pages du blog depuis `/blog/editor`. Le seed crée une page d'index pour chacune des trois sections racines. Toute section peut définir son propre index ; sans index publié, le site affiche sa page de section par défaut.
 
 ### Lancer l'application
 
@@ -98,6 +103,7 @@ Les variables `CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_API_TOKEN` servent à l'aut
 | `npm run dev:cf` | Construit l'application puis lance Wrangler en local. |
 | `npm run preview:cf` | Prévisualise le Worker Cloudflare déjà construit par `npm run build`. |
 | `npm run db:push` | Active les prérequis PostgreSQL puis pousse le schéma Drizzle. |
+| `npm run db:seed` | Initialise les données de référence (niveaux, badges, sections du blog). |
 | `npm run deploy` | Construit puis déploie l'application sur Cloudflare. |
 | `npm run deploy:staging` | Construit puis déploie l'environnement Cloudflare `staging`. |
 | `npm run deploy:cron` | Déploie le Worker de tâches planifiées. |
