@@ -28,6 +28,7 @@ import {
 import { attachments } from "~~/server/db/schema/drive";
 
 import { referrals, referralCodes } from "~~/server/db/schema/referrals";
+import { follows } from "~~/server/db/schema/relations";
 
 import { getWhisperHue } from "~~/shared/consts/whispers";
 import { calculateRatingScore } from "~~/shared/utils/interactions";
@@ -42,11 +43,11 @@ import type {
 /*
  * Règles communes à toutes les quêtes
  *
- *  - Une quête ne se valide que PENDANT son jour : un déclenchement n'est pris
- *    en compte que si la date du jour (UTC) est celle de la quête.
  *  - "Le jour D" = [D 00:00 UTC, D+1 00:00 UTC). Les colonnes `timestamp` de
  *    la base sont en UTC : on compare toujours avec une plage, jamais avec un
  *    `eq` sur minuit (qui ne correspond à aucune ligne).
+ *  - Un trigger valide la quête du jour et resynchronise les jours précédents
+ *    dont l'action peut être vérifiée dans les données conservées en base.
  *  - La visibilité d'une publication ou d'une pensée n'a aucun impact.
  *  - Un trigger ne doit jamais faire échouer l'action de l'utilisateur :
  *    les endpoints passent par triggerQuests(), qui attrape les erreurs.
@@ -152,6 +153,12 @@ async function getWhispersOfDay(db: Db, profile: Profile["id"], day: number) {
 
 const CHRISTMAS_WORDS = /no[ëe]l|christmas|🎄|🎅|🤶|⛄|☃|❄|🎁|🦌/i;
 
+// Quêtes dont le critère peut être recalculé depuis les données en base.
+const RECHECKABLE_QUEST_DAYS: Quest["id"][] = [
+	1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+	24, 25,
+];
+
 async function isCompleted(
 	db: Db,
 	day: Quest["id"],
@@ -161,6 +168,18 @@ async function isCompleted(
 		// 1 : 2 publications
 		case 1: {
 			return (await countPostsOfDay(db, profile, day)) >= 2;
+		}
+
+		// 2 : répondre à une publication
+		case 2: {
+			return (
+				(await countPostsOfDay(
+					db,
+					profile,
+					day,
+					isNotNull(posts.parentId),
+				)) >= 1
+			);
 		}
 
 		// 7 : 1 publication d'au moins 300 caractères
@@ -294,6 +313,11 @@ async function isCompleted(
 			);
 		}
 
+		// 4 : partager une pensée
+		case 4: {
+			return (await getWhispersOfDay(db, profile, day)).length >= 1;
+		}
+
 		// 17 : deux pensées de couleurs différentes
 		case 17: {
 			const rows = await getWhispersOfDay(db, profile, day);
@@ -314,6 +338,22 @@ async function isCompleted(
 			return rows.some(
 				(whisper) => getWhisperHue(whisper.color) === "gold",
 			);
+		}
+
+		// 23 : suivre un nouveau profil
+		case 23: {
+			const [row] = await db
+				.select({ n: count() })
+				.from(follows)
+				.where(
+					and(
+						eq(follows.followerId, profile),
+						gte(follows.createdAt, dayStart(day)),
+						lt(follows.createdAt, dayEnd(day)),
+					),
+				);
+
+			return (row?.n ?? 0) >= 1;
 		}
 
 		// 25 : une pensée de Noël (contenu festif)
@@ -413,17 +453,23 @@ async function isCompleted(
 		/*
 		 * Quêtes validées par l'action elle-même : l'appel du trigger
 		 * (depuis l'endpoint concerné) EST la preuve, rien à recompter.
-		 *   2  répondre à une publication      (posts/new, parentId renseigné)
-		 *   4  partager une pensée             (whispers/new)
 		 *   6  mettre à jour son profil        (profile, liens, avatar)
 		 *   9  visiter le profil de @ghost     (users/[name])
 		 *   13 consulter les stats d'un post   (posts/[id], context=statistics)
 		 *   14 jour de grève                   (auth/me, simple connexion)
-		 *   23 suivre un nouveau profil        (users/[name]/follow)
 		 */
 		default:
 			return true;
 	}
+}
+
+async function checkAndValidateQuest(
+	db: Db,
+	day: Quest["id"],
+	profile: Profile["id"],
+): Promise<void> {
+	if (await isCompleted(db, day, profile))
+		await validateQuest(db, day, profile);
 }
 
 /**
@@ -439,14 +485,14 @@ export async function triggerQuestUpdate(
 
 	const db = useDb(event);
 
-	if (await isCompleted(db, day, profile))
-		await validateQuest(db, day, profile);
+	await checkAndValidateQuest(db, day, profile);
 }
 
 /**
  * Point d'entrée des endpoints : `days` liste les quêtes que l'action peut
- * faire avancer ; seule celle du jour est évaluée. Ne lève jamais d'erreur :
- * un souci de quête ne doit pas casser une publication ou un like.
+ * faire avancer. À chaque déclenchement, resynchronise aussi les quêtes dont
+ * le critère est recalculable depuis les données du jour concerné. Ne lève
+ * jamais d'erreur : un souci de quête ne doit pas casser l'action utilisateur.
  *
  * À appeler APRÈS la transaction de l'endpoint (une seule connexion par requête).
  */
@@ -460,7 +506,38 @@ export async function triggerQuests(
 	if (today === null || !days.includes(today)) return;
 
 	try {
-		await triggerQuestUpdate(event, today, profile);
+		const db = useDb(event);
+		const completions = await db
+			.select({ questId: questCompletions.questId })
+			.from(questCompletions)
+			.where(eq(questCompletions.profileId, profile));
+		const completedDays = new Set(
+			completions.map((completion) => completion.questId),
+		);
+		const daysToCheck = new Set<Quest["id"]>([
+			today,
+			...RECHECKABLE_QUEST_DAYS,
+		]);
+
+		for (const day of daysToCheck) {
+			if (day > today || completedDays.has(day)) continue;
+
+			try {
+				await checkAndValidateQuest(db, day, profile);
+			} catch (error) {
+				console.error(
+					JSON.stringify({
+						event: "christmas.trigger.failed",
+						day,
+						profile,
+						error:
+							error instanceof Error
+								? error.message
+								: String(error),
+					}),
+				);
+			}
+		}
 	} catch (error) {
 		console.error(
 			JSON.stringify({
@@ -498,7 +575,7 @@ export const questTarget = (day: Quest["id"]): number =>
 
 // Validées par l'action elle-même (cf. isCompleted) : rien à mesurer en base,
 // la progression est 0 tant que la complétion n'est pas enregistrée.
-const ACTION_QUESTS = new Set([2, 4, 6, 9, 13, 14, 23]);
+const ACTION_QUESTS = new Set([6, 9, 13, 14]);
 
 async function measureQuest(
 	db: Db,
@@ -511,6 +588,14 @@ async function measureQuest(
 		case 16:
 		case 22:
 			return countPostsOfDay(db, profile, day);
+
+		case 2:
+			return countPostsOfDay(
+				db,
+				profile,
+				day,
+				isNotNull(posts.parentId),
+			);
 
 		case 7:
 			return countPostsOfDay(
@@ -618,6 +703,9 @@ async function measureQuest(
 				: 0;
 		}
 
+		case 4:
+			return (await getWhispersOfDay(db, profile, day)).length;
+
 		case 17: {
 			const rows = await getWhispersOfDay(db, profile, day);
 
@@ -639,6 +727,21 @@ async function measureQuest(
 		// Hit beam : score calculé, pas de compteur intermédiaire à afficher.
 		case 20:
 			return (await isCompleted(db, day, profile)) ? 1 : 0;
+
+		case 23: {
+			const [row] = await db
+				.select({ n: count() })
+				.from(follows)
+				.where(
+					and(
+						eq(follows.followerId, profile),
+						gte(follows.createdAt, dayStart(day)),
+						lt(follows.createdAt, dayEnd(day)),
+					),
+				);
+
+			return row?.n ?? 0;
+		}
 
 		default:
 			return 0;
