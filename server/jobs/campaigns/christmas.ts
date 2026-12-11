@@ -490,9 +490,10 @@ export async function triggerQuestUpdate(
 
 /**
  * Point d'entrée des endpoints : `days` liste les quêtes que l'action peut
- * faire avancer. À chaque déclenchement, resynchronise aussi les quêtes dont
- * le critère est recalculable depuis les données du jour concerné. Ne lève
- * jamais d'erreur : un souci de quête ne doit pas casser l'action utilisateur.
+ * faire avancer. À chaque déclenchement pendant la campagne, resynchronise les
+ * quêtes dont le critère est recalculable ; seule la quête du jour est aussi
+ * vérifiée si elle correspond à l'action. Ne lève jamais d'erreur : un souci
+ * de quête ne doit pas casser l'action utilisateur.
  *
  * À appeler APRÈS la transaction de l'endpoint (une seule connexion par requête).
  */
@@ -503,7 +504,7 @@ export async function triggerQuests(
 ): Promise<void> {
 	const today = currentQuestDay();
 
-	if (today === null || !days.includes(today)) return;
+	if (today === null || days.length === 0) return;
 
 	try {
 		const db = useDb(event);
@@ -515,7 +516,7 @@ export async function triggerQuests(
 			completions.map((completion) => completion.questId),
 		);
 		const daysToCheck = new Set<Quest["id"]>([
-			today,
+			...(days.includes(today) ? [today] : []),
 			...RECHECKABLE_QUEST_DAYS,
 		]);
 
