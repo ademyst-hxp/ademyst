@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Notification } from "#shared/models/inbox";
 import Box from "~/components/base/Box.vue";
-import PostCard from "~/components/cards/PostCard.vue";
-import WhisperCard from "~/components/interactions/Whisper.vue";
+import PostCard from "~/components/elements/posts/PostCard.vue";
+import WhisperCard from "~/components/elements/whispers/Whisper.vue";
 import { getNotificationPreview } from "~/utils/notifications";
 
 const props = defineProps<{
@@ -54,7 +54,10 @@ const preview = computed(() => getNotificationPreview(props.data));
 				class="line-clamp-4 text-sm"
 				v-html="$md.render(preview.body)"
 			/>
-			<p v-if="preview.hasAction" class="text-sm font-medium text-primary">
+			<p
+				v-if="preview.hasAction"
+				class="text-sm font-medium text-primary"
+			>
 				{{ preview.actionLabel || "En savoir plus" }}
 			</p>
 		</Box>

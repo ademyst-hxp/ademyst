@@ -2,8 +2,8 @@
 import type { Notification } from "#shared/models/inbox";
 import { NOTIFICATION_CATEGORY_META } from "~~/shared/consts/notifications";
 import Box from "~/components/base/Box.vue";
-import NotificationIcon from "~/components/notifications/NotificationIcon.vue";
-import NotificationPreview from "~/components/notifications/NotificationPreview.vue";
+import NotificationIcon from "./NotificationIcon.vue";
+import NotificationPreview from "./NotificationPreview.vue";
 import { convertToLitteralDuration } from "~/utils/date";
 import {
 	getNotificationActor,

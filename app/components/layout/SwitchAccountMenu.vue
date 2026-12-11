@@ -3,7 +3,7 @@ import { UserPlusIcon } from "@heroicons/vue/24/outline";
 
 import Box from "../base/Box.vue";
 import Popup from "../base/Popup.vue";
-import Avatar from "../profile/Avatar.vue";
+import Avatar from "../elements/profile/Avatar.vue";
 
 const { sessions, activeSession, switchSession } = useAuthSession();
 

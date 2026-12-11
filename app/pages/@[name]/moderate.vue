@@ -9,10 +9,10 @@ import { LEVELS } from "~~/shared/consts/labels";
 import { BuildingOffice2Icon, MapPinIcon } from "@heroicons/vue/24/solid";
 
 import Box from "~/components/base/Box.vue";
-import FilterSelect from "~/components/base/FilterSelect.vue";
-import ProfileReportView from "~/components/moderation/ProfileReport.vue";
-import SanctionView from "~/components/moderation/Sanction.vue";
-import BadgeInfo from "~/components/profile/BadgeInfo.vue";
+import FilterSelect from "~/components/forms/FilterSelect.vue";
+import ProfileReportView from "~/components/elements/moderation/ProfileReport.vue";
+import SanctionView from "~/components/elements/moderation/Sanction.vue";
+import BadgeInfo from "~/components/elements/profile/BadgeInfo.vue";
 
 type ProfileResponse = {
 	status: "ok";
@@ -254,12 +254,18 @@ const focusedBadge = ref<Badge | null>(null);
 		<section class="flex flex-col gap-2">
 			<ul>
 				<li>
-					<RouterLink :to="`/@${profile?.name}`" class="text-primary font-medium hover:underline">
+					<RouterLink
+						:to="`/@${profile?.name}`"
+						class="text-primary font-medium hover:underline"
+					>
 						Voir le profil
 					</RouterLink>
 				</li>
 				<li>
-					<RouterLink :to="`/@${profile?.name}/subscription`" class="text-primary font-medium hover:underline">
+					<RouterLink
+						:to="`/@${profile?.name}/subscription`"
+						class="text-primary font-medium hover:underline"
+					>
 						Gérer les abonnements
 					</RouterLink>
 				</li>
@@ -332,14 +338,13 @@ const focusedBadge = ref<Badge | null>(null);
 		<EmptyData
 			v-if="!visibleReports.length && !filteredReportsPending"
 			title="Aucun signalement trouvé"
-			:message="reportStatus
-				? 'Aucun signalement avec ce statut pour cet utilisateur.'
-				: 'Cet utilisateur n\'a pas été signalé.'"
+			:message="
+				reportStatus
+					? 'Aucun signalement avec ce statut pour cet utilisateur.'
+					: 'Cet utilisateur n\'a pas été signalé.'
+			"
 		/>
-		<div
-			v-else
-			class="flex flex-col gap-2"
-		>
+		<div v-else class="flex flex-col gap-2">
 			<ProfileReportView
 				v-for="report in visibleReports"
 				:key="report.id"
@@ -376,10 +381,7 @@ const focusedBadge = ref<Badge | null>(null);
 			title="Aucune sanction trouvée"
 			message="Cet utilisateur n'a pas de sanctions."
 		/>
-		<div
-			v-else
-			class="flex flex-col gap-2"
-		>
+		<div v-else class="flex flex-col gap-2">
 			<SanctionView
 				v-for="sanction in visibleSanctions.filter(
 					(s) => s.type != 'warning',

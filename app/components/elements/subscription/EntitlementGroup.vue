@@ -7,7 +7,7 @@ import type { EntitlementForm } from "~/composables/useEntitlements";
 
 import { PlusIcon } from "@heroicons/vue/24/outline";
 
-import Box from "../base/Box.vue";
+import Box from "../../base/Box.vue";
 
 type Entitlement = LevelEntitlement | BadgeEntitlement;
 

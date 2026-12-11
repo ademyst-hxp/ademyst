@@ -17,8 +17,8 @@ import {
 import { buildBlogTree, formatBlogDate, getPageUrl } from "~/utils/blog";
 
 import Box from "~/components/base/Box.vue";
-import StatusLabel from "~/components/blog/StatusLabel.vue";
-import Warning from "~/components/boxes/Warning.vue";
+import StatusLabel from "~/components/elements/blog/StatusLabel.vue";
+import Warning from "~/components/banners/Warning.vue";
 import Button from "~/components/Button.vue";
 import EmptyData from "~/components/layout/EmptyData.vue";
 import TabBar from "~/components/TabBar.vue";
@@ -53,7 +53,8 @@ const rootTabs = BLOG_ROOTS.map((item) => ({
 const rootSection = computed(
 	() =>
 		sections.value.find(
-			(section) => section.parentId === null && section.slug === root.value,
+			(section) =>
+				section.parentId === null && section.slug === root.value,
 		) ?? null,
 );
 
@@ -125,12 +126,9 @@ const selectRoot = (value: string) =>
 		/>
 	</div>
 
-	<Warning
-		v-else-if="!rootSection"
-		title="Section racine introuvable"
-	>
-		La section « {{ root }} » n'existe pas dans la base de données.
-		Lancez le seed du blog (<code>npm run db:seed</code>) pour la créer.
+	<Warning v-else-if="!rootSection" title="Section racine introuvable">
+		La section « {{ root }} » n'existe pas dans la base de données. Lancez
+		le seed du blog (<code>npm run db:seed</code>) pour la créer.
 	</Warning>
 
 	<template v-else>
@@ -166,7 +164,11 @@ const selectRoot = (value: string) =>
 		<Box layout="vertical-divide" scale="sm" class="overflow-hidden">
 			<template
 				v-for="row in rows"
-				:key="row.type === 'section' ? `s-${row.section.id}` : `p-${row.page.id}`"
+				:key="
+					row.type === 'section'
+						? `s-${row.section.id}`
+						: `p-${row.page.id}`
+				"
 			>
 				<!-- Section -->
 				<div
@@ -236,7 +238,8 @@ const selectRoot = (value: string) =>
 								</span>
 							</p>
 							<p class="truncate text-xs text-surface-text-muted">
-								Modifiée le {{ formatBlogDate(row.page.updatedAt) }}
+								Modifiée le
+								{{ formatBlogDate(row.page.updatedAt) }}
 							</p>
 						</div>
 						<StatusLabel :published="!!row.page.publishedAt" />

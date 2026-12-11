@@ -5,7 +5,7 @@ import type { ListPage } from "~/composables/usePaginatedList";
 import { ArrowPathIcon } from "@heroicons/vue/24/outline";
 
 import EmptyData from "~/components/layout/EmptyData.vue";
-import ProfileBox from "~/components/profile/ProfileBox.vue";
+import ProfileBox from "~/components/elements/profile/ProfileBox.vue";
 
 definePageMeta({
 	title: "Ademyst: Classement des profils",
@@ -49,17 +49,13 @@ const fetchPage = async (offset: number): Promise<ListPage<Profile>> => {
 const { items, hasNext, loadingMore, reset, loadMore } =
 	usePaginatedList<Profile>(fetchPage);
 
-const { data, pending, error } = await useAsyncData(
-	"top-users",
-	() => fetchPage(0),
+const { data, pending, error } = await useAsyncData("top-users", () =>
+	fetchPage(0),
 );
 
 watch(data, (page) => reset(page), { immediate: true });
 
-const { sentinel, recheck } = useScrollSentinel(
-	loadMore,
-	() => hasNext.value,
-);
+const { sentinel, recheck } = useScrollSentinel(loadMore, () => hasNext.value);
 
 watch(pending, (value) => {
 	if (!value) nextTick(recheck);
@@ -91,10 +87,7 @@ watch(pending, (value) => {
 			title="Aucun profil trouvé"
 			message="Les profils les plus suivis apparaîtront ici."
 		/>
-		<section
-			v-else
-			class="grid grid-cols-1 sm:grid-cols-2 gap-4"
-		>
+		<section v-else class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 			<div
 				v-for="profile in items"
 				:key="profile.id"

@@ -6,10 +6,10 @@ import { EyeIcon, EyeSlashIcon } from "@heroicons/vue/24/solid";
 import type { TextareaAction, TextareaToolId } from "~/utils/textarea";
 import { describeAccept } from "~/utils/fileAccept";
 
-import CharCounter from "~/components/base/CharCounter.vue";
-import FieldWrapper from "~/components/base/FieldWrapper.vue";
-import InputFile from "~/components/base/InputFile.vue";
-import RichTextarea from "~/components/base/Textarea.vue";
+import CharCounter from "~/components/forms/CharCounter.vue";
+import FieldWrapper from "~/components/forms/FieldWrapper.vue";
+import InputFile from "~/components/forms/InputFile.vue";
+import RichTextarea from "~/components/forms/Textarea.vue";
 
 type InputValue = string | number | boolean | Date | File | null;
 

@@ -3,7 +3,7 @@ import { ArrowDownTrayIcon } from "@heroicons/vue/24/outline";
 
 import Box from "~/components/base/Box.vue";
 import Button from "~/components/Button.vue";
-import Avatar from "~/components/profile/Avatar.vue";
+import Avatar from "~/components/elements/profile/Avatar.vue";
 
 const { refresh, session } = useAuthSession();
 
@@ -59,9 +59,9 @@ useHead({
 		<h2 class="text-xl font-semibold font-title">Exporter mes données</h2>
 		<p class="text-surface-text-muted text-sm">
 			Avant de supprimer votre compte, vous pouvez récupérer une copie des
-			données collectées sur vous. Elle s'ouvre dans un nouvel onglet, pour
-			que vous puissiez ensuite revenir ici et supprimer votre compte de
-			manière définitive.
+			données collectées sur vous. Elle s'ouvre dans un nouvel onglet,
+			pour que vous puissiez ensuite revenir ici et supprimer votre compte
+			de manière définitive.
 		</p>
 		<Button
 			:icon="ArrowDownTrayIcon"

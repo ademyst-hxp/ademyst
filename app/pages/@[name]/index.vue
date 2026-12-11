@@ -6,7 +6,7 @@ import type { ProfileReport } from "~~/shared/models/reports";
 import type { Badge } from "~~/shared/models/shop";
 
 import EmptyData from "@/components/layout/EmptyData.vue";
-import SocialIcon from "@/components/profile/SocialIcon.vue";
+import SocialIcon from "~/components/elements/profile/SocialIcon.vue";
 import {
 	ArrowPathIcon,
 	AtSymbolIcon,
@@ -24,9 +24,9 @@ import {
 	ShieldCheckIcon,
 } from "@heroicons/vue/24/outline";
 
-import PostView from "@/components/interactions/Post.vue";
-import ProfileReportBox from "@/components/moderation/ProfileReport.vue";
-import BadgeInfo from "@/components/profile/BadgeInfo.vue";
+import PostView from "~/components/elements/posts/Post.vue";
+import ProfileReportBox from "~/components/elements/moderation/ProfileReport.vue";
+import BadgeInfo from "~/components/elements/profile/BadgeInfo.vue";
 
 type ProfileResponse = {
 	status: "ok";
@@ -472,7 +472,10 @@ const focusedBadge = ref<Badge | null>(null);
 					class="bg-muted rounded-full h-3 w-24 animate-pulse"
 				/>
 
-				<span v-else class="text-surface-text-muted text-lg font-semibold">
+				<span
+					v-else
+					class="text-surface-text-muted text-lg font-semibold"
+				>
 					{{ `@${profile?.name ?? "ghost"}` }}
 				</span>
 
@@ -507,7 +510,6 @@ const focusedBadge = ref<Badge | null>(null);
 				<span class="text-surface-text-muted">Abonnés</span>
 			</div>
 		</section>
-
 
 		<section v-if="profile" class="flex flex-wrap gap-2 items-center">
 			<Button
@@ -555,12 +557,16 @@ const focusedBadge = ref<Badge | null>(null);
 		>
 			<ul class="flex flex-col">
 				<li v-if="profile.pronouns" class="flex items-center gap-1">
-					<IdentificationIcon class="w-5 h-5 text-surface-text-muted" />
+					<IdentificationIcon
+						class="w-5 h-5 text-surface-text-muted"
+					/>
 					{{ profile.pronouns }}
 				</li>
 
 				<li v-if="profile.corporation" class="flex items-center gap-1">
-					<BuildingOffice2Icon class="w-5 h-5 text-surface-text-muted" />
+					<BuildingOffice2Icon
+						class="w-5 h-5 text-surface-text-muted"
+					/>
 					{{ profile.corporation }}
 				</li>
 
@@ -574,7 +580,9 @@ const focusedBadge = ref<Badge | null>(null);
 					class="flex items-center gap-1"
 				>
 					<ShieldCheckIcon class="w-5 h-5 text-surface-text-muted" />
-					<div class="flex items-center gap-0.5 bg-surface text-surface-text border border-surface-border rounded-full p-1">
+					<div
+						class="flex items-center gap-0.5 bg-surface text-surface-text border border-surface-border rounded-full p-1"
+					>
 						<img
 							:key="badge.id"
 							v-for="badge in profile?.badges.slice(0, 3)"
@@ -598,7 +606,9 @@ const focusedBadge = ref<Badge | null>(null);
 			v-if="profile?.bio || (profile?.links && profile?.links.length > 0)"
 			class="flex flex-col gap-2"
 		>
-			<p v-if="profile?.bio" class="text-surface-text-muted">{{ profile.bio }}</p>
+			<p v-if="profile?.bio" class="text-surface-text-muted">
+				{{ profile.bio }}
+			</p>
 
 			<ul class="flex flex-col items-start gap-1">
 				<a
@@ -621,7 +631,12 @@ const focusedBadge = ref<Badge | null>(null);
 	</section>
 
 	<section v-if="tab === 'posts'" class="space-y-2">
-		<PostView v-for="post in posts" :key="post.id" :data="post" triggerPostVisit />
+		<PostView
+			v-for="post in posts"
+			:key="post.id"
+			:data="post"
+			triggerPostVisit
+		/>
 
 		<EmptyData
 			v-if="!posts.length && !pending"

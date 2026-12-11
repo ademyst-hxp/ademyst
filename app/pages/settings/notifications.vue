@@ -20,9 +20,9 @@ import type { Account } from "~~/shared/models/accounts";
 
 import Actions from "~/components/base/Actions.vue";
 import Box from "~/components/base/Box.vue";
-import Info from "~/components/boxes/Info.vue";
-import WarningBox from "~/components/boxes/Warning.vue";
-import SettingRow from "~/components/notifications/SettingRow.vue";
+import Info from "~/components/banners/Info.vue";
+import WarningBox from "~/components/banners/Warning.vue";
+import SettingRow from "~/components/elements/notifications/SettingRow.vue";
 import { NOTIFICATION_CATEGORY_ICONS } from "~/utils/notifications";
 
 const { session, refresh: refreshSession } = useAuthSession();
@@ -45,7 +45,8 @@ useHead({
 	meta: [
 		{
 			name: "description",
-			content: "Choisissez les notifications que vous recevez par e-mail.",
+			content:
+				"Choisissez les notifications que vous recevez par e-mail.",
 		},
 	],
 });
@@ -104,7 +105,9 @@ const saved = ref<EmailSettingsPayload>(toPayload(defaultNotificationSettings));
 const { error: loadError, refresh: reload } = await useAsyncData(
 	"settings-notifications",
 	async () => {
-		const response = await $api<SettingsResponse>("/settings/notifications");
+		const response = await $api<SettingsResponse>(
+			"/settings/notifications",
+		);
 		saved.value = toPayload(response.settings);
 		payload.value = { ...saved.value };
 		return response.settings;
@@ -119,7 +122,8 @@ const { data: account } = await useAsyncData("settings-account", async () => {
 const dirty = computed(() =>
 	optionalCategories.some(
 		(category) =>
-			payload.value[settingOf(category)] !== saved.value[settingOf(category)],
+			payload.value[settingOf(category)] !==
+			saved.value[settingOf(category)],
 	),
 );
 
@@ -127,18 +131,19 @@ const dirty = computed(() =>
 /*  Actions                                                                   */
 /* -------------------------------------------------------------------------- */
 
-const status = ref<{ kind: "success" | "error"; message: string } | null>(
-	null,
-);
+const status = ref<{ kind: "success" | "error"; message: string } | null>(null);
 
 const saveSettings = async () => {
 	status.value = null;
 
 	try {
-		const response = await $api<SettingsResponse>("/settings/notifications", {
-			method: "PUT",
-			body: payload.value,
-		});
+		const response = await $api<SettingsResponse>(
+			"/settings/notifications",
+			{
+				method: "PUT",
+				body: payload.value,
+			},
+		);
 		saved.value = toPayload(response.settings);
 		payload.value = { ...saved.value };
 		status.value = { kind: "success", message: "Réglages enregistrés." };
@@ -210,7 +215,10 @@ watch(dirty, (isDirty) => {
 			<h2 class="text-xl font-semibold font-title">E-mails</h2>
 			<p class="text-muted">
 				Toutes les notifications apparaissent toujours dans votre
-				<RouterLink to="/inbox" class="font-semibold text-primary hover:underline">
+				<RouterLink
+					to="/inbox"
+					class="font-semibold text-primary hover:underline"
+				>
 					boîte de réception</RouterLink
 				>. Choisissez ici celles qui vous sont aussi envoyées par
 				e-mail<template v-if="account?.email">
@@ -225,7 +233,9 @@ watch(dirty, (isDirty) => {
 					v-model="payload[settingOf(category)]"
 					:icon="NOTIFICATION_CATEGORY_ICONS[category]"
 					:label="NOTIFICATION_CATEGORY_META[category].label"
-					:description="NOTIFICATION_CATEGORY_META[category].description"
+					:description="
+						NOTIFICATION_CATEGORY_META[category].description
+					"
 					:note="NOTES[category]"
 				/>
 			</Box>
@@ -247,7 +257,9 @@ watch(dirty, (isDirty) => {
 					v-if="status"
 					class="text-sm font-medium"
 					:class="
-						status.kind === 'success' ? 'text-success-darkened' : 'text-danger'
+						status.kind === 'success'
+							? 'text-success-darkened'
+							: 'text-danger'
 					"
 					role="status"
 				>
@@ -272,7 +284,9 @@ watch(dirty, (isDirty) => {
 					locked
 					:icon="NOTIFICATION_CATEGORY_ICONS[category]"
 					:label="NOTIFICATION_CATEGORY_META[category].label"
-					:description="NOTIFICATION_CATEGORY_META[category].description"
+					:description="
+						NOTIFICATION_CATEGORY_META[category].description
+					"
 				/>
 			</Box>
 		</section>

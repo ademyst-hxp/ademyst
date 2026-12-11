@@ -5,7 +5,7 @@ import type { ListPage } from "~/composables/usePaginatedList";
 import { ArrowPathIcon } from "@heroicons/vue/24/outline";
 
 import EmptyData from "~/components/layout/EmptyData.vue";
-import PostBox from "~/components/interactions/Post.vue";
+import PostBox from "~/components/elements/posts/Post.vue";
 
 definePageMeta({
 	title: "Ademyst: Classements des publications",
@@ -18,7 +18,8 @@ useHead({
 	meta: [
 		{
 			name: "description",
-			content: "Découvrez les publications les plus populaires sur Ademyst.",
+			content:
+				"Découvrez les publications les plus populaires sur Ademyst.",
 		},
 		{
 			name: "robots",
@@ -49,17 +50,13 @@ const fetchPage = async (offset: number): Promise<ListPage<Post>> => {
 const { items, hasNext, loadingMore, reset, loadMore } =
 	usePaginatedList<Post>(fetchPage);
 
-const { data, pending, error } = await useAsyncData(
-	"top-posts",
-	() => fetchPage(0),
+const { data, pending, error } = await useAsyncData("top-posts", () =>
+	fetchPage(0),
 );
 
 watch(data, (page) => reset(page), { immediate: true });
 
-const { sentinel, recheck } = useScrollSentinel(
-	loadMore,
-	() => hasNext.value,
-);
+const { sentinel, recheck } = useScrollSentinel(loadMore, () => hasNext.value);
 
 watch(pending, (value) => {
 	if (!value) nextTick(recheck);

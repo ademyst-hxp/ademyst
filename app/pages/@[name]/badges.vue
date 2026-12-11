@@ -4,7 +4,7 @@ import type { Badge } from "~~/shared/models/shop";
 
 import Box from "@/components/base/Box.vue";
 import EmptyData from "@/components/layout/EmptyData.vue";
-import BadgeInfo from "@/components/profile/BadgeInfo.vue";
+import BadgeInfo from "~/components/elements/profile/BadgeInfo.vue";
 
 type ProfileResponse = {
 	status: "ok";

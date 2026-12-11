@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { useAvatarSize, type AvatarSize } from "./avatar-size";
 import Ring from "./Ring.vue";
 
 const props = withDefaults(
 	defineProps<{
 		src?: string;
 		color?: string[] | string | null;
-		size?: "sm" | "md" | "lg" | "xl" | number;
+		size?: AvatarSize;
 	}>(),
 	{
 		src: "/images/default_avatar.png",
@@ -14,23 +15,9 @@ const props = withDefaults(
 	},
 );
 
-const spacing = useState<number>("spacing") || ref<number>(3);
+const { resolveAvatarSize } = useAvatarSize();
 
-const sizes = {
-	xs: 6 * spacing.value,
-	sm: 8 * spacing.value,
-	md: 12 * spacing.value,
-	lg: 16 * spacing.value,
-	xl: 24 * spacing.value,
-} as const;
-
-const globalSize = computed<number>(() => {
-	if (typeof props.size === "number") {
-		return props.size;
-	}
-
-	return sizes[props.size ?? "md"];
-});
+const globalSize = computed<number>(() => resolveAvatarSize(props.size));
 
 const globalGradient = computed<string[]>(() => {
 	if (props.color == null) {

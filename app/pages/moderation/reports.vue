@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { ReportsTab } from "~/composables/useModeration";
 
-import PostReportBox from "~/components/moderation/PostReport.vue";
-import ProfileReportBox from "~/components/moderation/ProfileReport.vue";
+import PostReportBox from "~/components/elements/moderation/PostReport.vue";
+import ProfileReportBox from "~/components/elements/moderation/ProfileReport.vue";
 
 import EmptyData from "~/components/layout/EmptyData.vue";
 

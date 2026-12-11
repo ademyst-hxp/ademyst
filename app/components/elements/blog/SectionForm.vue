@@ -15,9 +15,9 @@ import {
 } from "~/utils/blog";
 
 import Box from "~/components/base/Box.vue";
-import FilterSelect from "~/components/base/FilterSelect.vue";
-import Info from "~/components/boxes/Info.vue";
-import Warning from "~/components/boxes/Warning.vue";
+import FilterSelect from "~/components/forms/FilterSelect.vue";
+import Info from "~/components/banners/Info.vue";
+import Warning from "~/components/banners/Warning.vue";
 import Button from "~/components/Button.vue";
 import Dialog from "~/components/Dialog.vue";
 import EmptyData from "~/components/layout/EmptyData.vue";
@@ -38,10 +38,14 @@ const pages = computed(() => editor.value?.pages ?? []);
 
 const isNew = !props.sectionId;
 const existing = computed(
-	() => sections.value.find((section) => section.id === props.sectionId) ?? null,
+	() =>
+		sections.value.find((section) => section.id === props.sectionId) ??
+		null,
 );
 const notFound = computed(() => !isNew && !existing.value);
-const isRoot = computed(() => !!existing.value && existing.value.parentId === null);
+const isRoot = computed(
+	() => !!existing.value && existing.value.parentId === null,
+);
 
 /* -------------------------------------------------------------------------- */
 /*  État du formulaire                                                        */
@@ -68,7 +72,9 @@ const form = reactive({
 	title: existing.value?.title ?? "",
 	slug: existing.value?.slug ?? "",
 	description: existing.value?.description ?? "",
-	parentId: existing.value ? (existing.value.parentId ?? "") : defaultParentId(),
+	parentId: existing.value
+		? (existing.value.parentId ?? "")
+		: defaultParentId(),
 	sortOrder: existing.value?.sortOrder ?? 0,
 });
 
@@ -116,9 +122,7 @@ const parentUrl = computed(() =>
 );
 
 const sectionUrl = computed(() =>
-	isRoot.value
-		? `/${form.slug}`
-		: `${parentUrl.value}/${form.slug || "…"}`,
+	isRoot.value ? `/${form.slug}` : `${parentUrl.value}/${form.slug || "…"}`,
 );
 
 const rootSlug = computed(() => {
@@ -297,8 +301,8 @@ onBeforeUnmount(() =>
 		<Info v-else-if="notice" :title="notice" />
 
 		<Info v-if="isRoot" title="Section racine">
-			Son adresse est fixe : elle correspond à une rubrique du site.
-			Vous pouvez en modifier le titre et la description.
+			Son adresse est fixe : elle correspond à une rubrique du site. Vous
+			pouvez en modifier le titre et la description.
 		</Info>
 
 		<Box>
@@ -319,8 +323,8 @@ onBeforeUnmount(() =>
 			>
 				<template #indications>
 					<p class="text-muted">
-						Affichée sous le titre de la section et dans la liste
-						de ses parents.
+						Affichée sous le titre de la section et dans la liste de
+						ses parents.
 					</p>
 				</template>
 			</Input>
@@ -352,11 +356,12 @@ onBeforeUnmount(() =>
 			>
 				<template #indications>
 					<p class="break-all text-muted">
-						Adresse de la section : <strong>{{ sectionUrl }}</strong>
+						Adresse de la section :
+						<strong>{{ sectionUrl }}</strong>
 					</p>
 					<p v-if="!slugIsValid && form.slug" class="text-danger">
-						Utilisez uniquement des minuscules, des chiffres et
-						des tirets.
+						Utilisez uniquement des minuscules, des chiffres et des
+						tirets.
 					</p>
 					<button
 						v-if="!isRoot && !slugFollowsTitle && form.title"
@@ -404,10 +409,7 @@ onBeforeUnmount(() =>
 			/>
 		</Box>
 
-		<p
-			v-if="!isNew && !isRoot && !isEmpty"
-			class="px-8 text-sm text-muted"
-		>
+		<p v-if="!isNew && !isRoot && !isEmpty" class="px-8 text-sm text-muted">
 			Pour supprimer cette section, déplacez ou supprimez d'abord son
 			contenu ({{ contents.pages }}
 			{{ contents.pages > 1 ? "pages" : "page" }},

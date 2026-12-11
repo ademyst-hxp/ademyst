@@ -3,11 +3,11 @@ import type { Post } from "~~/shared/models/interactions";
 import type { PostReport } from "~~/shared/models/reports";
 
 import Box from "~/components/base/Box.vue";
-import FilterSelect from "~/components/base/FilterSelect.vue";
+import FilterSelect from "~/components/forms/FilterSelect.vue";
 import EmptyData from "~/components/layout/EmptyData.vue";
 
-import PostBox from "~/components/interactions/Post.vue";
-import PostReportView from "~/components/moderation/PostReport.vue";
+import PostBox from "~/components/elements/posts/Post.vue";
+import PostReportView from "~/components/elements/moderation/PostReport.vue";
 
 const error = ref<string | null>(null);
 

@@ -13,7 +13,7 @@ import {
 
 import Actions from "~/components/base/Actions.vue";
 import Box from "~/components/base/Box.vue";
-import BadgeInfo from "~/components/profile/BadgeInfo.vue";
+import BadgeInfo from "~/components/elements/profile/BadgeInfo.vue";
 
 const { session, refresh: refreshSession } = useAuthSession();
 await refreshSession();

@@ -3,7 +3,7 @@ import type { ProfileReport } from "~~/shared/models/reports";
 
 import { ArrowPathIcon, HandThumbUpIcon, ScaleIcon, ShieldCheckIcon, TrashIcon } from "@heroicons/vue/24/outline";
 
-import Box from "../base/Box.vue";
+import Box from "../../base/Box.vue";
 
 const props = withDefaults(
 	defineProps<{

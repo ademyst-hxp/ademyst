@@ -6,14 +6,14 @@ import {
 	ShieldCheckIcon,
 	XMarkIcon,
 } from "@heroicons/vue/24/outline";
-import SocialIcon from "~/components/profile/SocialIcon.vue";
+import SocialIcon from "~/components/elements/profile/SocialIcon.vue";
 
 import Actions from "~/components/base/Actions.vue";
 import Box from "~/components/base/Box.vue";
 import Popup from "~/components/base/Popup.vue";
 
-import Avatar from "~/components/profile/Avatar.vue";
-import ProfileBox from "~/components/profile/ProfileBox.vue";
+import Avatar from "~/components/elements/profile/Avatar.vue";
+import ProfileBox from "~/components/elements/profile/ProfileBox.vue";
 
 import type { Profile } from "~~/shared/models/profiles";
 

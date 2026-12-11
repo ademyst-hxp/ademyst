@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SectionForm from "~/components/blog/SectionForm.vue";
+import SectionForm from "~/components/elements/blog/SectionForm.vue";
 
 definePageMeta({
 	title: "Nouvelle section | Ademyst",

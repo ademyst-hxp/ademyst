@@ -22,10 +22,10 @@ import {
 } from "~/utils/blog";
 
 import Box from "~/components/base/Box.vue";
-import FilterSelect from "~/components/base/FilterSelect.vue";
-import Info from "~/components/boxes/Info.vue";
-import Warning from "~/components/boxes/Warning.vue";
-import StatusLabel from "~/components/blog/StatusLabel.vue";
+import FilterSelect from "~/components/forms/FilterSelect.vue";
+import Info from "~/components/banners/Info.vue";
+import Warning from "~/components/banners/Warning.vue";
+import StatusLabel from "~/components/elements/blog/StatusLabel.vue";
 import Button from "~/components/Button.vue";
 import Dialog from "~/components/Dialog.vue";
 import EmptyData from "~/components/layout/EmptyData.vue";
@@ -127,21 +127,20 @@ const rootSlug = computed(() => getRootSlug(form.sectionId, sections.value));
 
 const backUrl = computed(() => `/blog/editor?root=${rootSlug.value}`);
 
-const pageUrl = computed(
-	() =>
-		form.isIndex
-			? getSectionUrl(form.sectionId, sections.value)
-			: `${getSectionUrl(form.sectionId, sections.value)}/${form.slug || "…"}`,
+const pageUrl = computed(() =>
+	form.isIndex
+		? getSectionUrl(form.sectionId, sections.value)
+		: `${getSectionUrl(form.sectionId, sections.value)}/${form.slug || "…"}`,
 );
 
 const publicUrl = computed(() =>
 	!isNew
 		? getPageUrl(
-			{
-				sectionId: form.sectionId,
-				slug: form.slug,
-				isIndex: form.isIndex,
-			},
+				{
+					sectionId: form.sectionId,
+					slug: form.slug,
+					isIndex: form.isIndex,
+				},
 				sections.value,
 			)
 		: null,
@@ -448,17 +447,15 @@ onBeforeUnmount(() =>
 			<label
 				class="flex items-start gap-3 rounded-xl border border-surface-border p-4"
 			>
-				<input
-					v-model="form.isIndex"
-					type="checkbox"
-					class="mt-1"
-				/>
+				<input v-model="form.isIndex" type="checkbox" class="mt-1" />
 				<span class="flex flex-col gap-1">
 					<span class="font-medium">Page d'index de la section</span>
 					<span class="text-sm text-muted">
 						À sa publication, son contenu s'affichera directement à
-						<strong>{{ getSectionUrl(form.sectionId, sections) }}</strong>.
-						Une seule page d'index par section.
+						<strong>{{
+							getSectionUrl(form.sectionId, sections)
+						}}</strong
+						>. Une seule page d'index par section.
 					</span>
 				</span>
 			</label>
@@ -477,8 +474,8 @@ onBeforeUnmount(() =>
 						Adresse de la page : <strong>{{ pageUrl }}</strong>
 					</p>
 					<p v-if="!slugIsValid && form.slug" class="text-danger">
-						Utilisez uniquement des minuscules, des chiffres et
-						des tirets.
+						Utilisez uniquement des minuscules, des chiffres et des
+						tirets.
 					</p>
 					<button
 						v-if="!slugFollowsTitle && form.title"
@@ -498,9 +495,9 @@ onBeforeUnmount(() =>
 			>
 				<template #indications>
 					<p class="text-muted">
-						Avec 0, les pages les plus récentes passent en
-						premier. Un nombre plus petit place la page plus haut
-						dans la liste.
+						Avec 0, les pages les plus récentes passent en premier.
+						Un nombre plus petit place la page plus haut dans la
+						liste.
 					</p>
 				</template>
 			</Input>
@@ -513,7 +510,11 @@ onBeforeUnmount(() =>
 				:handler="saveAndPublish"
 			/>
 			<Button
-				:label="isPublished ? 'Repasser en brouillon' : 'Enregistrer le brouillon'"
+				:label="
+					isPublished
+						? 'Repasser en brouillon'
+						: 'Enregistrer le brouillon'
+				"
 				variant="secondary"
 				:disabled="saving || !canSaveDraft"
 				:handler="saveAsDraft"

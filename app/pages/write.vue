@@ -20,13 +20,13 @@ import {
 } from "~~/shared/utils/attachments";
 import { getPostSpecs } from "~~/shared/utils/interactions";
 
-import AttachmentBanner from "~/components/interactions/AttachmentBanner.vue";
-import Media from "~/components/interactions/Media.vue";
-import PostBox from "~/components/interactions/Post.vue";
-import SocialIcon from "~/components/profile/SocialIcon.vue";
+import AttachmentBanner from "~/components/elements/posts/AttachmentBanner.vue";
+import Media from "~/components/elements/posts/Media.vue";
+import PostBox from "~/components/elements/posts/Post.vue";
+import SocialIcon from "~/components/elements/profile/SocialIcon.vue";
 
-import InfoBox from "~/components/boxes/Info.vue";
-import WarningBox from "~/components/boxes/Warning.vue";
+import InfoBox from "~/components/banners/Info.vue";
+import WarningBox from "~/components/banners/Warning.vue";
 
 /* -------------------------------------------------------------------------- */
 /*  Constantes                                                                */
@@ -785,7 +785,9 @@ const handlePublish = async () => {
 					</p>
 				</div>
 
-				<h3 class="text-lg font-semibold font-title">Espaces où votre publication sera affichée</h3>
+				<h3 class="text-lg font-semibold font-title">
+					Espaces où votre publication sera affichée
+				</h3>
 				<template v-if="preparingPost.curated">
 					<ul class="list-disc list-inside">
 						<li>Réponses aux publications</li>
@@ -796,7 +798,11 @@ const handlePublish = async () => {
 						<li>Moteurs de recherche*</li>
 					</ul>
 					<p class="text-sm text-muted">
-						*L'indexation par les moteurs de recherche ne présente pas de garantie. Si elle est référencée et que vous souhaitez la déréférencer, vous devrez contacter directement les moteurs de recherche ou l'équipe Ademyst.
+						*L'indexation par les moteurs de recherche ne présente
+						pas de garantie. Si elle est référencée et que vous
+						souhaitez la déréférencer, vous devrez contacter
+						directement les moteurs de recherche ou l'équipe
+						Ademyst.
 					</p>
 				</template>
 				<template v-else>
@@ -804,9 +810,15 @@ const handlePublish = async () => {
 						<li>Réponses aux publications</li>
 						<li>Résultats de recherche et page de hashtag</li>
 						<li>Classement Hits</li>
-						<li class="line-through opacity-50">Feeds Discover (Suggestions, Abonnements)</li>
-						<li class="line-through opacity-50">Votre page de profil</li>
-						<li class="line-through opacity-50">Moteurs de recherche*</li>
+						<li class="line-through opacity-50">
+							Feeds Discover (Suggestions, Abonnements)
+						</li>
+						<li class="line-through opacity-50">
+							Votre page de profil
+						</li>
+						<li class="line-through opacity-50">
+							Moteurs de recherche*
+						</li>
 					</ul>
 				</template>
 			</section>

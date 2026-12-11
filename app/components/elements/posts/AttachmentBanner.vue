@@ -10,7 +10,7 @@ import { getLinkInfo } from "~~/shared/utils/attachments";
 import type { Attachment } from "~~/shared/models/drive";
 
 import SocialIcon from "../profile/SocialIcon.vue";
-import Box from "../base/Box.vue";
+import Box from "../../base/Box.vue";
 
 // Bannière des Attachments hors média (lien, audio, fichier non pris en charge),
 // affichée sous la publication comme les bannières des flags.
@@ -67,7 +67,9 @@ const title = computed(() => {
 				class="flex min-w-0 flex-col hover:underline"
 			>
 				<span class="truncate text-sm font-semibold">{{ title }}</span>
-				<span class="break-all text-xs text-surface-text-muted">{{ data.link }}</span>
+				<span class="break-all text-xs text-surface-text-muted">{{
+					data.link
+				}}</span>
 			</a>
 		</div>
 

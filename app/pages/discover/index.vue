@@ -21,9 +21,9 @@ import Popup from "~/components/base/Popup.vue";
 import EmptyData from "~/components/layout/EmptyData.vue";
 
 import Button from "~/components/Button.vue";
-import PostBox from "~/components/interactions/Post.vue";
-import WhisperBox from "~/components/interactions/Whisper.vue";
-import ProfileBox from "~/components/profile/ProfileBox.vue";
+import PostBox from "~/components/elements/posts/Post.vue";
+import WhisperBox from "~/components/elements/whispers/Whisper.vue";
+import ProfileBox from "~/components/elements/profile/ProfileBox.vue";
 
 import WhisperFeatherIcon from "~/assets/whispers-feather.svg";
 
@@ -273,10 +273,7 @@ watch(
 				:title="emptyMessages['following'].title"
 				:message="emptyMessages['following'].message"
 			/>
-			<div
-				v-if="users.length"
-				class="flex flex-col gap-2 py-4"
-			>
+			<div v-if="users.length" class="flex flex-col gap-2 py-4">
 				<h2 class="text-2xl font-bold font-title px-8">
 					Profils à suivre
 				</h2>
@@ -352,10 +349,7 @@ watch(
 				:title="emptyMessages[tab].title"
 				:message="emptyMessages[tab].message"
 			/>
-			<div
-				v-if="users.length"
-				class="flex flex-col gap-2 py-4"
-			>
+			<div v-if="users.length" class="flex flex-col gap-2 py-4">
 				<h2 class="text-2xl font-bold font-title px-8">
 					Profils à suivre
 				</h2>

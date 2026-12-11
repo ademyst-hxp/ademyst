@@ -29,13 +29,13 @@ import type {
 } from "~~/shared/models/search";
 
 import Box from "~/components/base/Box.vue";
-import Info from "~/components/boxes/Info.vue";
-import Warning from "~/components/boxes/Warning.vue";
+import Info from "~/components/banners/Info.vue";
+import Warning from "~/components/banners/Warning.vue";
 import Button from "~/components/Button.vue";
 import InlineSelect from "~/components/InlineSelect.vue";
 import Input from "~/components/Input.vue";
-import PostBox from "~/components/interactions/Post.vue";
-import SearchFilters from "~/components/search/SearchFilters.vue";
+import PostBox from "~/components/elements/posts/Post.vue";
+import SearchFilters from "~/components/forms/search/SearchFilters.vue";
 
 definePageMeta({
 	title: "Ademyst: Recherche",
@@ -290,14 +290,23 @@ const errorMessage = computed(() => {
 
 	<!-- Résultats -->
 	<section v-else class="flex flex-col gap-2 overflow-visible">
-		<PostBox v-for="post in items" :key="'search-' + post.id" :data="post" />
+		<PostBox
+			v-for="post in items"
+			:key="'search-' + post.id"
+			:data="post"
+		/>
 	</section>
 
 	<!-- Pagination sentinel -->
 	<div ref="sentinel" class="flex justify-center py-6 text-muted">
 		<ArrowPathIcon v-if="loadingMore" class="w-6 h-6 animate-spin" />
 		<p
-			v-else-if="hasSearch && status === 'success' && items.length > 0 && !hasNext"
+			v-else-if="
+				hasSearch &&
+				status === 'success' &&
+				items.length > 0 &&
+				!hasNext
+			"
 			class="text-sm"
 		>
 			Fin des résultats.

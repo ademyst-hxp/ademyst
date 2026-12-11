@@ -6,8 +6,8 @@ import type { Hashtag, Post } from "~~/shared/models/interactions";
 
 import Button from "~/components/Button.vue";
 import Box from "~/components/base/Box.vue";
-import PostBox from "~/components/interactions/Post.vue";
-import Warning from "~/components/boxes/Warning.vue";
+import PostBox from "~/components/elements/posts/Post.vue";
+import Warning from "~/components/banners/Warning.vue";
 
 const route = useRoute();
 const { $api } = useNuxtApp();

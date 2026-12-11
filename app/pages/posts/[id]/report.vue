@@ -4,8 +4,8 @@ import type { PostReport } from "~~/shared/models/reports";
 
 import { FlagIcon } from "@heroicons/vue/24/outline";
 
-import PostBox from "~/components/interactions/Post.vue";
-import PostReportBox from "~/components/moderation/PostReport.vue";
+import PostBox from "~/components/elements/posts/Post.vue";
+import PostReportBox from "~/components/elements/moderation/PostReport.vue";
 
 const error = ref<string | null>(null);
 

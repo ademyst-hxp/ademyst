@@ -3,8 +3,8 @@ import type { PostReport } from "~~/shared/models/reports";
 
 import { ArrowPathIcon, HandThumbUpIcon, ScaleIcon, ShieldCheckIcon, TrashIcon } from "@heroicons/vue/24/outline";
 
-import Box from "../base/Box.vue";
-import PostCard from "../cards/PostCard.vue";
+import Box from "../../base/Box.vue";
+import PostCard from "../posts/PostCard.vue";
 
 const props = withDefaults(
 	defineProps<{

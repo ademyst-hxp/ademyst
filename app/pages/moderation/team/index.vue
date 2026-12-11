@@ -7,7 +7,7 @@ import Table from "~/components/base/Table.vue";
 import Box from "~/components/base/Box.vue";
 import EmptyData from "~/components/layout/EmptyData.vue";
 
-import ProfileRow from "~/components/profile/ProfileRow.vue";
+import ProfileRow from "~/components/elements/profile/ProfileRow.vue";
 
 definePageMeta({
 	title: "Ademyst: Équipe de modération",

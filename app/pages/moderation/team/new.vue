@@ -2,7 +2,7 @@
 import type { Profile } from "~~/shared/models/profiles";
 
 import Box from "~/components/base/Box.vue";
-import ProfileRow from "~/components/profile/ProfileRow.vue";
+import ProfileRow from "~/components/elements/profile/ProfileRow.vue";
 
 definePageMeta({
 	title: "Ademyst: Gérer un membre de l'équipe",
@@ -159,11 +159,7 @@ const submit = async () => {
 
 				<p v-if="error" class="text-danger">{{ error }}</p>
 
-				<Button
-					label="Enregistrer"
-					size="medium"
-					:handler="submit"
-				/>
+				<Button label="Enregistrer" size="medium" :handler="submit" />
 			</form>
 		</Box>
 

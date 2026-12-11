@@ -16,8 +16,8 @@ import {
 } from "@heroicons/vue/24/outline";
 
 import Actions from "~/components/base/Actions.vue";
-import DataExports from "~/components/account/DataExports.vue";
-import Info from "~/components/boxes/Info.vue";
+import DataExports from "~/components/elements/account/DataExports.vue";
+import Info from "~/components/banners/Info.vue";
 
 const { session, refresh: refreshSession } = useAuthSession();
 await refreshSession();
@@ -158,22 +158,22 @@ const saveSettings = async () => {
 				<InlineSelect
 					label="Visibilité du profil*"
 					v-model="payload.profileVisibility"
-					:options="VISIBILITY_OPTIONS.filter(({ value }) =>
-						['everyone', 'followers'].includes(
-							value,
-						),
-					)"
+					:options="
+						VISIBILITY_OPTIONS.filter(({ value }) =>
+							['everyone', 'followers'].includes(value),
+						)
+					"
 					scale="small"
 					class="max-md:hidden"
 				/>
 				<InlineSelect
 					label="Visibilité du profil*"
 					v-model="payload.profileVisibility"
-					:options="VISIBILITY_OPTIONS.filter(({ value }) =>
-						['everyone', 'followers'].includes(
-							value,
-						),
-					).map(({ value, icon }) => ({ value, icon }))"
+					:options="
+						VISIBILITY_OPTIONS.filter(({ value }) =>
+							['everyone', 'followers'].includes(value),
+						).map(({ value, icon }) => ({ value, icon }))
+					"
 					scale="small"
 					class="md:hidden"
 				/>
@@ -185,21 +185,25 @@ const saveSettings = async () => {
 				</strong>
 				<InlineSelect
 					v-model="payload.birthdayVisibility"
-					:options="VISIBILITY_OPTIONS.filter(({ value }) =>
-						['everyone', 'followers', 'friends', 'me'].includes(
-							value,
-						),
-					)"
+					:options="
+						VISIBILITY_OPTIONS.filter(({ value }) =>
+							['everyone', 'followers', 'friends', 'me'].includes(
+								value,
+							),
+						)
+					"
 					scale="small"
 					class="max-md:hidden"
 				/>
 				<InlineSelect
 					v-model="payload.birthdayVisibility"
-					:options="VISIBILITY_OPTIONS.filter(({ value }) =>
-						['everyone', 'followers', 'friends', 'me'].includes(
-							value,
-						),
-					).map(({ value, icon }) => ({ value, icon }))"
+					:options="
+						VISIBILITY_OPTIONS.filter(({ value }) =>
+							['everyone', 'followers', 'friends', 'me'].includes(
+								value,
+							),
+						).map(({ value, icon }) => ({ value, icon }))
+					"
 					scale="small"
 					class="md:hidden"
 				/>

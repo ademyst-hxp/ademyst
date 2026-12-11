@@ -11,7 +11,7 @@ import { ratioToCss } from "~~/shared/utils/attachments";
 
 import type { Attachment, MediaRatio } from "~~/shared/models/drive";
 
-import Popup from "../base/Popup.vue";
+import Popup from "../../base/Popup.vue";
 
 const props = withDefaults(
 	defineProps<{

@@ -9,8 +9,8 @@ import { ExclamationCircleIcon } from "@heroicons/vue/24/outline";
 
 import Box from "~/components/base/Box.vue";
 import Table from "~/components/base/Table.vue";
-import InfoBox from "~/components/boxes/Info.vue";
-import PostBox from "~/components/interactions/Post.vue";
+import InfoBox from "~/components/banners/Info.vue";
+import PostBox from "~/components/elements/posts/Post.vue";
 
 const error = ref<string | null>(null);
 
@@ -300,9 +300,9 @@ const getGradeLabel = (level: number | null): string => {
 						<th class="col-span-2">Liens</th>
 						<td>
 							{{
-								post?.attachments
-									.filter((file) => file.type === "link")
-									.length || 0
+								post?.attachments.filter(
+									(file) => file.type === "link",
+								).length || 0
 							}}
 						</td>
 						<td>

@@ -4,7 +4,7 @@ import {
 	DocumentArrowDownIcon,
 } from "@heroicons/vue/24/outline";
 
-import Info from "~/components/boxes/Info.vue";
+import Info from "~/components/banners/Info.vue";
 import Button from "~/components/Button.vue";
 
 import type { DataExport, DataExportStatus } from "~~/shared/models/exports";
@@ -40,7 +40,8 @@ const nextAvailableAt = computed(() =>
 );
 
 const canRequest = computed(
-	() => !nextAvailableAt.value || nextAvailableAt.value.getTime() <= Date.now(),
+	() =>
+		!nextAvailableAt.value || nextAvailableAt.value.getTime() <= Date.now(),
 );
 
 const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
@@ -167,7 +168,8 @@ const downloadExport = async (item: DataExport) => {
 							· {{ formatBytes(item.size) }}
 						</template>
 						<template v-if="item.status === 'ready'">
-							· Disponible jusqu'au {{ formatDate(item.expiresAt) }}
+							· Disponible jusqu'au
+							{{ formatDate(item.expiresAt) }}
 						</template>
 					</span>
 				</div>

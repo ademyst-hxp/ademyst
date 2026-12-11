@@ -11,7 +11,7 @@ import {
 	UserGroupIcon,
 } from "@heroicons/vue/24/outline";
 
-import PostBox from "~/components/interactions/Post.vue";
+import PostBox from "~/components/elements/posts/Post.vue";
 import Menu from "~/components/Menu.vue";
 
 const error = ref<string | null>(null);

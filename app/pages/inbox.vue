@@ -8,9 +8,9 @@ import type {
 	NotificationFilter,
 } from "~~/shared/models/inbox";
 
-import WarningBox from "~/components/boxes/Warning.vue";
+import WarningBox from "~/components/banners/Warning.vue";
 import EmptyData from "~/components/layout/EmptyData.vue";
-import NotificationBox from "~/components/notifications/Notification.vue";
+import NotificationBox from "~/components/elements/notifications/Notification.vue";
 import {
 	getNotificationLink,
 	groupNotificationsByDay,
@@ -48,9 +48,7 @@ const {
 	refresh: refreshFirstPage,
 } = await useAsyncData("inbox", () => fetchPage(0));
 
-const notifications = ref<Notification[]>(
-	firstPage.value?.notifications ?? [],
-);
+const notifications = ref<Notification[]>(firstPage.value?.notifications ?? []);
 const nextOffset = ref(firstPage.value?.next ?? 0);
 const hasNext = ref(firstPage.value?.hasNext ?? false);
 const loadingMore = ref(false);

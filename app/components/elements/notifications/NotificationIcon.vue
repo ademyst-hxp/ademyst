@@ -2,7 +2,7 @@
 import type { Component } from "vue";
 
 import type { Profile } from "~~/shared/models/profiles";
-import Avatar from "~/components/profile/Avatar.vue";
+import Avatar from "~/components/elements/profile/Avatar.vue";
 
 defineProps<{
 	actor: Profile | null;

@@ -4,7 +4,7 @@ import { convertToLitteralDuration } from "~/utils/date";
 import { groupAttachments } from "~~/shared/utils/attachments";
 
 import type { Post } from "~~/shared/models/interactions";
-import PostCard from "../cards/PostCard.vue";
+import PostCard from "./PostCard.vue";
 
 import {
 	ArrowPathRoundedSquareIcon,
@@ -28,9 +28,9 @@ import {
 	ExclamationTriangleIcon,
 } from "@heroicons/vue/24/solid";
 
-import Box from "../base/Box.vue";
-import Popup from "../base/Popup.vue";
-import Warning from "../boxes/Warning.vue";
+import Box from "../../base/Box.vue";
+import Popup from "../../base/Popup.vue";
+import Warning from "../../banners/Warning.vue";
 
 import FlagLabel from "./labels/FlagLabel.vue";
 import AttachmentBanner from "./AttachmentBanner.vue";
@@ -76,8 +76,9 @@ const quotedPostId = computed(() => {
 	if (post.value.quoteId) return post.value.quoteId;
 
 	return (
-		post.value.content.match(/https:\/\/[^/\s]+\/posts\/([a-f0-9]+)/)?.[1] ??
-		null
+		post.value.content.match(
+			/https:\/\/[^/\s]+\/posts\/([a-f0-9]+)/,
+		)?.[1] ?? null
 	);
 });
 
@@ -129,12 +130,19 @@ onMounted(() => {
 			try {
 				await sendPostVisit();
 
-				setTimeout(() => {
-					visited.value = false;
-					post.value.stats.visits = (post.value.stats.visits || 0) + 1;
-				}, 1000 * 60 * 5); // 5 minutes
+				setTimeout(
+					() => {
+						visited.value = false;
+						post.value.stats.visits =
+							(post.value.stats.visits || 0) + 1;
+					},
+					1000 * 60 * 5,
+				); // 5 minutes
 			} catch (err) {
-				console.error("Erreur lors de l'enregistrement de la visite:", err);
+				console.error(
+					"Erreur lors de l'enregistrement de la visite:",
+					err,
+				);
 				visited.value = false; // on autorise une nouvelle tentative
 			}
 		},
@@ -187,7 +195,7 @@ const toggleLike = async () => {
 const goToWrite = () => {
 	if (props.disabled) return;
 
-	navigateTo(`/write?quote=${post.value.id}`)
+	navigateTo(`/write?quote=${post.value.id}`);
 };
 
 const actions = computed(() => {
@@ -289,7 +297,12 @@ const rendered = computed(() => {
 });
 </script>
 <template>
-	<Box ref="postElement" :key="'post-' + post.id" :id="'post-' + post.id" class="shrink-0">
+	<Box
+		ref="postElement"
+		:key="'post-' + post.id"
+		:id="'post-' + post.id"
+		class="shrink-0"
+	>
 		<div class="flex items-center gap-2">
 			<ProfileRow :data="post.profile" />
 			<div class="grow" />

@@ -27,8 +27,8 @@ import {
 	type TextSelection,
 } from "~/utils/textEdit";
 
-import CharCounter from "~/components/base/CharCounter.vue";
-import FieldWrapper from "~/components/base/FieldWrapper.vue";
+import CharCounter from "~/components/forms/CharCounter.vue";
+import FieldWrapper from "~/components/forms/FieldWrapper.vue";
 
 const props = withDefaults(
 	defineProps<{
@@ -252,7 +252,10 @@ defineExpose({ focus: () => textareaEl.value?.focus() });
 	>
 		<div
 			class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-input text-input-text outline-2 transition"
-			:class="[containerClass, disabled && 'cursor-not-allowed opacity-50']"
+			:class="[
+				containerClass,
+				disabled && 'cursor-not-allowed opacity-50',
+			]"
 		>
 			<!-- Haut : mise en forme + compteur -->
 			<div

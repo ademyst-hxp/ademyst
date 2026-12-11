@@ -8,7 +8,7 @@ import type { EntitlementForm } from "~/composables/useEntitlements";
 
 import { LEVELS } from "~~/shared/consts/labels";
 
-import EntitlementGroup from "~/components/subscription/EntitlementGroup.vue";
+import EntitlementGroup from "~/components/elements/subscription/EntitlementGroup.vue";
 
 type ProfileResponse = {
 	status: "ok";
@@ -190,12 +190,18 @@ useHead({
 		<section class="flex flex-col gap-2">
 			<ul>
 				<li>
-					<RouterLink :to="`/@${profile?.name}`" class="text-primary font-medium hover:underline">
+					<RouterLink
+						:to="`/@${profile?.name}`"
+						class="text-primary font-medium hover:underline"
+					>
 						Voir le profil
 					</RouterLink>
 				</li>
 				<li>
-					<RouterLink :to="`/@${profile?.name}/moderate`" class="text-primary font-medium hover:underline">
+					<RouterLink
+						:to="`/@${profile?.name}/moderate`"
+						class="text-primary font-medium hover:underline"
+					>
 						Modérer
 					</RouterLink>
 				</li>
@@ -235,7 +241,10 @@ useHead({
 			:revoke="revokeLevel"
 		/>
 		<h3 class="px-8 text-2xl font-bold">Badges de certification</h3>
-		<div v-if="verifiedItems.length > 0" class="grid grid-cols-1 gap-2 md:grid-cols-2">
+		<div
+			v-if="verifiedItems.length > 0"
+			class="grid grid-cols-1 gap-2 md:grid-cols-2"
+		>
 			<EntitlementGroup
 				v-for="badge in VERIFIED_BADGES"
 				:key="badge.id"

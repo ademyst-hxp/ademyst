@@ -2,12 +2,23 @@
 import type { Account } from "~~/shared/models/accounts";
 import type { InboxCounts } from "~~/shared/models/inbox";
 
-import { ArrowRightEndOnRectangleIcon, Cog6ToothIcon, UserIcon } from "@heroicons/vue/24/outline";
-import { BellIcon, Cog6ToothIcon as Cog6ToothSolidIcon, FireIcon, MagnifyingGlassIcon, PaperAirplaneIcon, UserPlusIcon } from "@heroicons/vue/24/outline";
+import {
+	ArrowRightEndOnRectangleIcon,
+	Cog6ToothIcon,
+	UserIcon,
+} from "@heroicons/vue/24/outline";
+import {
+	BellIcon,
+	Cog6ToothIcon as Cog6ToothSolidIcon,
+	FireIcon,
+	MagnifyingGlassIcon,
+	PaperAirplaneIcon,
+	UserPlusIcon,
+} from "@heroicons/vue/24/outline";
 import Icon from "~/assets/icon.svg";
 
 import Menu from "../Menu.vue";
-import Avatar from "../profile/Avatar.vue";
+import Avatar from "../elements/profile/Avatar.vue";
 import SwitchAccountMenu from "./SwitchAccountMenu.vue";
 
 const { refresh, logout, session } = useAuthSession();
@@ -69,7 +80,9 @@ const path = computed(() => useRoute().path);
 					class="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-white"
 					:aria-label="`${notifications.unread} notifications non lues`"
 				>
-					{{ notifications.unread > 99 ? "99+" : notifications.unread }}
+					{{
+						notifications.unread > 99 ? "99+" : notifications.unread
+					}}
 				</span>
 				<div
 					v-else-if="hasWarnings"
@@ -184,7 +197,9 @@ const path = computed(() => useRoute().path);
 					class="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-white"
 					:aria-label="`${notifications.unread} notifications non lues`"
 				>
-					{{ notifications.unread > 99 ? "99+" : notifications.unread }}
+					{{
+						notifications.unread > 99 ? "99+" : notifications.unread
+					}}
 				</span>
 				<div
 					v-else-if="hasWarnings"

@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import type { Sanction } from "~~/shared/models/sanctions";
 
-import Card from "../base/Card.vue";
+import Box from "../../base/Box.vue";
 
-const props = defineProps<{
-	data: Sanction;
-}>();
+const props = withDefaults(
+	defineProps<{
+		data: Sanction;
+		editable?: boolean;
+	}>(),
+	{
+		editable: false,
+	},
+);
 
 const label = computed(() => {
 	switch (props.data.type) {
@@ -23,7 +29,7 @@ const label = computed(() => {
 });
 </script>
 <template>
-	<Card :key="'sanction-' + data.id" class="shrink-0">
+	<Box :key="'sanction-' + data.id" class="shrink-0">
 		<div class="flex flex-col justify-center -space-y-1">
 			<h3 class="text-xl font-bold font-title">
 				{{ label }} - {{ data.reason }}
@@ -68,5 +74,5 @@ const label = computed(() => {
 				}}</b>
 			</p>
 		</div>
-	</Card>
+	</Box>
 </template>

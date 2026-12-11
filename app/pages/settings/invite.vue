@@ -2,11 +2,15 @@
 import type { Referral } from "~~/shared/models/referrals";
 import type { ReferralCode } from "~~/shared/models/referrals";
 
-import { ChevronLeftIcon, ChevronRightIcon, UsersIcon } from "@heroicons/vue/24/outline";
+import {
+	ChevronLeftIcon,
+	ChevronRightIcon,
+	UsersIcon,
+} from "@heroicons/vue/24/outline";
 
 import Box from "~/components/base/Box.vue";
-import Info from "~/components/boxes/Info.vue";
-import ProfileRow from "~/components/profile/ProfileRow.vue";
+import Info from "~/components/banners/Info.vue";
+import ProfileRow from "~/components/elements/profile/ProfileRow.vue";
 
 const { session, refresh: refreshSession } = useAuthSession();
 await refreshSession();
