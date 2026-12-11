@@ -5,7 +5,7 @@ import type { Relationship } from "~~/shared/models/profiles";
 import type { ProfileReport } from "~~/shared/models/reports";
 import type { Badge } from "~~/shared/models/shop";
 
-import EmptyData from "@/components/layout/EmptyData.vue";
+import EmptyData from "@/components/page/EmptyData.vue";
 import SocialIcon from "~/components/elements/profile/SocialIcon.vue";
 import {
 	ArrowPathIcon,

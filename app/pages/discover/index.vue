@@ -18,7 +18,7 @@ import {
 } from "@heroicons/vue/24/outline";
 
 import Popup from "~/components/base/Popup.vue";
-import EmptyData from "~/components/layout/EmptyData.vue";
+import EmptyData from "~/components/page/EmptyData.vue";
 
 import Button from "~/components/Button.vue";
 import PostBox from "~/components/elements/posts/Post.vue";

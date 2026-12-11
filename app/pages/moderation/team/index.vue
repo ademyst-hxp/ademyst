@@ -5,7 +5,7 @@ import { ArrowPathIcon, PlusIcon } from "@heroicons/vue/24/outline";
 
 import Table from "~/components/base/Table.vue";
 import Box from "~/components/base/Box.vue";
-import EmptyData from "~/components/layout/EmptyData.vue";
+import EmptyData from "~/components/page/EmptyData.vue";
 
 import ProfileRow from "~/components/elements/profile/ProfileRow.vue";
 

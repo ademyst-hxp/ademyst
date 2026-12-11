@@ -4,7 +4,7 @@ import type { PostReport } from "~~/shared/models/reports";
 
 import Box from "~/components/base/Box.vue";
 import FilterSelect from "~/components/forms/FilterSelect.vue";
-import EmptyData from "~/components/layout/EmptyData.vue";
+import EmptyData from "~/components/page/EmptyData.vue";
 
 import PostBox from "~/components/elements/posts/Post.vue";
 import PostReportView from "~/components/elements/moderation/PostReport.vue";

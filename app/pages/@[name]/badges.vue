@@ -3,7 +3,7 @@ import type { Profile } from "~~/shared/models/profiles";
 import type { Badge } from "~~/shared/models/shop";
 
 import Box from "@/components/base/Box.vue";
-import EmptyData from "@/components/layout/EmptyData.vue";
+import EmptyData from "@/components/page/EmptyData.vue";
 import BadgeInfo from "~/components/elements/profile/BadgeInfo.vue";
 
 type ProfileResponse = {

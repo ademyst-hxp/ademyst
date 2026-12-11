@@ -20,7 +20,7 @@ import Box from "~/components/base/Box.vue";
 import StatusLabel from "~/components/elements/blog/StatusLabel.vue";
 import Warning from "~/components/banners/Warning.vue";
 import Button from "~/components/Button.vue";
-import EmptyData from "~/components/layout/EmptyData.vue";
+import EmptyData from "~/components/page/EmptyData.vue";
 import TabBar from "~/components/TabBar.vue";
 
 definePageMeta({

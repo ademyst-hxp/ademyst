@@ -4,7 +4,7 @@ import type { ReportsTab } from "~/composables/useModeration";
 import PostReportBox from "~/components/elements/moderation/PostReport.vue";
 import ProfileReportBox from "~/components/elements/moderation/ProfileReport.vue";
 
-import EmptyData from "~/components/layout/EmptyData.vue";
+import EmptyData from "~/components/page/EmptyData.vue";
 
 import { ArrowPathIcon } from "@heroicons/vue/24/outline";
 

@@ -28,7 +28,7 @@ import Warning from "~/components/banners/Warning.vue";
 import StatusLabel from "~/components/elements/blog/StatusLabel.vue";
 import Button from "~/components/Button.vue";
 import Dialog from "~/components/Dialog.vue";
-import EmptyData from "~/components/layout/EmptyData.vue";
+import EmptyData from "~/components/page/EmptyData.vue";
 import InlineSelect from "~/components/InlineSelect.vue";
 import Input from "~/components/Input.vue";
 

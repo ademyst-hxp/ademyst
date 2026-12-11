@@ -9,7 +9,7 @@ import type {
 } from "~~/shared/models/inbox";
 
 import WarningBox from "~/components/banners/Warning.vue";
-import EmptyData from "~/components/layout/EmptyData.vue";
+import EmptyData from "~/components/page/EmptyData.vue";
 import NotificationBox from "~/components/elements/notifications/Notification.vue";
 import {
 	getNotificationLink,

@@ -4,7 +4,7 @@ import type { ListPage } from "~/composables/usePaginatedList";
 
 import { ArrowPathIcon } from "@heroicons/vue/24/outline";
 
-import EmptyData from "~/components/layout/EmptyData.vue";
+import EmptyData from "~/components/page/EmptyData.vue";
 import PostBox from "~/components/elements/posts/Post.vue";
 
 definePageMeta({

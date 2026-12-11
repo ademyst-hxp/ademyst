@@ -16,7 +16,7 @@ import { formatBlogDate } from "~/utils/blog";
 
 import Box from "~/components/base/Box.vue";
 import Button from "~/components/Button.vue";
-import EmptyData from "~/components/layout/EmptyData.vue";
+import EmptyData from "~/components/page/EmptyData.vue";
 import TabBar from "~/components/TabBar.vue";
 
 const props = defineProps<{

@@ -2,7 +2,7 @@
 	Default layout with the navbar on the top (or nowhere if mobile) and asides
 -->
 <script setup lang="ts">
-import Navbar from "~/components/layout/Navbar.vue";
+import Navbar from "~/components/page/Navbar.vue";
 </script>
 <template>
 	<div class="min-h-dvh p-4 box-border max-w-dvw">
