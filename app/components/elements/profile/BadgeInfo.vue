@@ -36,7 +36,7 @@ const close = () => {
 					{{ props.badge.description }}
 				</p>
 			</div>
-			<Button label="Fermer" :handler="close" variant="link" />
+			<a href="#" @click="close">Fermer</a>
 		</Box>
 	</Popup>
 </template>

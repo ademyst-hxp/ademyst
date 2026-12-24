@@ -1,34 +1,49 @@
 <!--
-	Default layout with the navbar on the top (or down if mobile) and asides
+	Default layout with asides
 -->
 <script setup lang="ts">
-import Navbar from "~/components/page/Navbar.vue";
+import Toolbar from "~/components/page/Toolbar.vue";
+import Sidebar from "~/components/page/Sidebar.vue";
+import Breadcrumb from "~/components/page/Breadcrumb.vue";
+
+const page = usePage();
 </script>
 <template>
-	<div class="min-h-dvh p-4 pb-20 box-border max-w-dvw md:pb-4">
-		<Navbar />
+	<div class="layout-grid grid grid-cols-12">
+		<aside
+			id="side-left"
+			class="left-sidebar flex flex-col items-start gap-4 bg-surface text-surface-text border-r border-surface-border p-6 overflow-y-auto"
+		>
+			<Sidebar />
+		</aside>
 
 		<div
-			class="layout-grid grid grid-cols-[1fr_2fr_1fr] grid-rows-[auto_auto_1fr] gap-2 md:mt-2"
+			id="toolbar"
+			class="toolbar-wrapper flex items-center bg-ghost border-b border-ghost-border p-4 sm:px-8"
 		>
-			<aside
-				id="side-left"
-				class="left-sidebar sticky top-26 h-[calc(100dvh-7.5rem)] max-w-full"
+			<Toolbar
+				:title="page.title"
+				:main="page.main"
+				:actions="page.actions"
+				:back="page.back"
+				:tabs="page.tabbar?.tabs"
 			/>
+		</div>
 
-			<header
-				id="header"
-				class="header flex flex-col gap-2 min-w-0 max-w-full h-fit"
-			/>
+		<div
+			id="breadcrumb"
+			class="breadcrumb-wrapper flex items-center bg-ghost border-b border-ghost-border overflow-x-auto overflow-y-hidden whitespace-nowrap"
+		>
+			<div class="flex items-center gap-2 p-4 sm:px-8">
+				<Breadcrumb
+					:section="page.section || 'blog'"
+					:path="page.breadcrumb || []"
+				/>
+			</div>
+		</div>
 
-			<main class="main-content flex flex-col gap-2 min-w-0 max-w-full">
-				<slot />
-			</main>
-
-			<aside
-				id="side-right"
-				class="right-sidebar sticky top-26 h-[calc(100dvh-7.5rem)] max-w-full"
-			/>
+		<main class="main-content flex flex-col gap-4 min-w-0 max-w-full py-6">
+			<slot />
 
 			<footer
 				id="footer"
@@ -40,7 +55,7 @@ import Navbar from "~/components/page/Navbar.vue";
 					<li>
 						<RouterLink
 							to="/legal/terms"
-							class="font-semibold hover:text-primary hover:underline"
+							class="styled-link"
 						>
 							CGU
 						</RouterLink>
@@ -48,7 +63,7 @@ import Navbar from "~/components/page/Navbar.vue";
 					<li>
 						<RouterLink
 							to="/press"
-							class="font-semibold hover:text-primary hover:underline"
+							class="styled-link"
 						>
 							Presse
 						</RouterLink>
@@ -56,7 +71,7 @@ import Navbar from "~/components/page/Navbar.vue";
 					<li>
 						<RouterLink
 							to="/help"
-							class="font-semibold hover:text-primary hover:underline"
+							class="styled-link"
 						>
 							Aide
 						</RouterLink>
@@ -64,7 +79,7 @@ import Navbar from "~/components/page/Navbar.vue";
 					<li>
 						<RouterLink
 							to="/settings/appearance"
-							class="font-semibold hover:text-primary hover:underline"
+							class="styled-link"
 						>
 							Accessibilité
 						</RouterLink>
@@ -72,7 +87,7 @@ import Navbar from "~/components/page/Navbar.vue";
 					<li>
 						<RouterLink
 							to="/legal/privacy"
-							class="font-semibold hover:text-primary hover:underline"
+							class="styled-link"
 						>
 							Confidentialité
 						</RouterLink>
@@ -82,19 +97,35 @@ import Navbar from "~/components/page/Navbar.vue";
 					&copy; 2026 Ademyst. Tous droits réservés.
 				</p>
 			</footer>
-		</div>
+		</main>
+
+		<div id="navigation" class="navigation-wrapper" />
+
+		<aside
+			id="side-right"
+			class="right-sidebar text-surface-text border-l border-surface-border p-6 overflow-y-auto"
+		/>
 	</div>
 </template>
 <style scoped>
 .layout-grid {
+	height: 100dvh;
+	min-height: 100dvh;
+	max-height: 100dvh;
+	overflow: hidden;
+	grid-template-rows: 80px 64px minmax(0, 1fr);
 	grid-template-areas:
-		"left header right"
-		"left main right"
-		"left footer right";
+		"left left left header header header header header header right right right"
+		"left left left breadcrumb breadcrumb breadcrumb breadcrumb breadcrumb breadcrumb right right right"
+		"left left left main main main main main main right right right";
 }
 
-.header {
+.toolbar-wrapper {
 	grid-area: header;
+}
+
+.breadcrumb-wrapper {
+	grid-area: breadcrumb;
 }
 
 .left-sidebar {
@@ -103,41 +134,55 @@ import Navbar from "~/components/page/Navbar.vue";
 
 .main-content {
 	grid-area: main;
+	min-height: 0;
+	overflow-y: auto;
 }
 
 .right-sidebar {
 	grid-area: right;
 }
 
-.footer {
-	grid-area: footer;
+.breadcrumb-wrapper {
+	grid-area: breadcrumb;
 }
 
 @media (max-width: 1024px) {
 	.layout-grid {
-		grid-template-columns: 2fr 1fr;
+		grid-template-columns: repeat(9, minmax(0, 1fr));
+		grid-template-rows: 80px 64px minmax(0, 1fr);
 		grid-template-areas:
-			"header right"
-			"main right"
-			"footer right";
+			"left left left header header header header header header"
+			"left left left breadcrumb breadcrumb breadcrumb breadcrumb breadcrumb breadcrumb"
+			"left left left main main main main main main";
+	}
+
+	.right-sidebar {
+		display: none;
+	}
+}
+
+.navigation-wrapper {
+	display: none;
+}
+
+@media (max-width: 640px) {
+	.layout-grid {
+		grid-template-columns: 1fr;
+		grid-template-rows: 80px 64px minmax(0, 1fr) 96px;
+		grid-template-areas:
+			"header"
+			"breadcrumb"
+			"main"
+			"navigation";
 	}
 
 	.left-sidebar {
 		display: none;
 	}
-}
 
-@media (max-width: 768px) {
-	.layout-grid {
-		grid-template-columns: 1fr;
-		grid-template-areas:
-			"header"
-			"main"
-			"footer";
-	}
-
-	.right-sidebar {
-		display: none;
+	.navigation-wrapper {
+		display: block;
+		grid-area: navigation;
 	}
 }
 </style>

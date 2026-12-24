@@ -12,10 +12,59 @@ const props = withDefaults(
 	},
 );
 
-import Box from "./Box.vue";
+const root = computed<{
+	rootClass: string;
+	rootStyle: Record<string, any>;
+}>(() => {
+	let rootClass = "flex backdrop-blur-lg text-ghost-text border";
+
+	switch (props.layout) {
+		case "horizontal":
+			rootClass += " flex-row";
+			break;
+		case "vertical":
+		default:
+			rootClass += " flex-col";
+			break;
+		case "horizontal-divide":
+			rootClass += " flex-row divide-x divide-ghost-border";
+			break;
+		case "vertical-divide":
+			rootClass += " flex-col divide-y divide-ghost-border";
+			break;
+	}
+
+	switch (props.scale) {
+		case "sm":
+			rootClass += " rounded-xl";
+			if (!props.layout.includes("divide")) {
+				rootClass += " gap-2 p-3 sm:p-4 sm:gap-3";
+			}
+			break;
+		case "md":
+		default:
+			rootClass += " rounded-2xl";
+			if (!props.layout.includes("divide")) {
+				rootClass += " gap-3 p-4 sm:p-6 sm:gap-4";
+			}
+	}
+
+	return props.customColor
+		? {
+				rootClass,
+				rootStyle: {
+					backgroundColor: props.customColor,
+					borderColor: "#00000020",
+				},
+			}
+		: {
+				rootClass: rootClass + " bg-ghost border-ghost-border",
+				rootStyle: {},
+			};
+});
 </script>
 <template>
-	<Box :scale="scale" :layout="layout" :customColor="customColor">
+	<div :class="root.rootClass" :style="root.rootStyle">
 		<slot />
-	</Box>
+	</div>
 </template>

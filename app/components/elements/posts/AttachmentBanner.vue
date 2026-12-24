@@ -64,10 +64,10 @@ const title = computed(() => {
 				:href="data.link"
 				target="_blank"
 				rel="noopener noreferrer nofollow ugc"
-				class="flex min-w-0 flex-col hover:underline"
+				class="flex min-w-0 flex-col"
 			>
 				<span class="truncate text-sm font-semibold">{{ title }}</span>
-				<span class="break-all text-xs text-surface-text-muted">{{
+				<span class="break-all text-xs text-surface-text-muted line-clamp-1">{{
 					data.link
 				}}</span>
 			</a>
@@ -77,12 +77,10 @@ const title = computed(() => {
 			v-if="data.type !== 'audio' && !preview"
 			class="h-5 w-5 shrink-0"
 		/>
-		<Button
+		<XMarkIcon
 			v-if="preview"
-			:icon="XMarkIcon"
-			variant="link"
-			size="small"
-			:handler="() => emit('remove')"
+			class="h-5 w-5 shrink-0 cursor-pointer text-surface-text-muted hover:text-danger"
+			@click="emit('remove')"
 		/>
 	</Box>
 </template>

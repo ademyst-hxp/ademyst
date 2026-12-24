@@ -34,9 +34,9 @@ const clipId = `avatar-clip-${useId()}`;
 				v-if="hasGradient"
 				:id="gradientId"
 				x1="0%"
-				y1="0%"
+				y1="100%"
 				x2="100%"
-				y2="100%"
+				y2="0%"
 			>
 				<stop
 					v-for="(color, index) in gradient"

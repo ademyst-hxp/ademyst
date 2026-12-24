@@ -19,9 +19,11 @@ import {
 
 import Popup from "~/components/base/Popup.vue";
 import EmptyData from "~/components/page/EmptyData.vue";
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
 
 import Button from "~/components/Button.vue";
-import PostBox from "~/components/elements/posts/Post.vue";
+import PostList from "~/components/elements/posts/PostList.vue";
 import WhisperBox from "~/components/elements/whispers/Whisper.vue";
 import ProfileBox from "~/components/elements/profile/ProfileBox.vue";
 
@@ -197,44 +199,34 @@ watch(
 		}
 	},
 );
+
+usePage({
+	title: "Discover",
+	main: "session",
+	actions: [
+		{
+			label: "Rechercher",
+			icon: MagnifyingGlassIcon,
+			onClick: () => navigateTo("/search"),
+		},
+		{
+			label: "Classements",
+			icon: TrophyIcon,
+			onClick: () => navigateTo("/top/posts"),
+		},
+	],
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<div class="relative flex items-center justify-center">
-			<h1 class="text-3xl font-bold text-center font-title">Discover</h1>
-			<Button
-				class="absolute right-0 md:hidden"
-				aria-label="Rechercher"
-				:icon="MagnifyingGlassIcon"
-				variant="secondary"
-				size="small"
-				handler="/search"
-			/>
-		</div>
-		<TabBar
-			v-model="tab"
-			:tabs="[
-				{ name: 'Abonnements', value: 'following' },
-				{ name: 'Suggestions', value: 'suggest' },
-			]"
-		/>
-		<div class="flex justify-center">
-			<RouterLink
-				to="/top/posts"
-				class="flex items-center gap-1 text-muted hover:text-primary"
-			>
-				<TrophyIcon class="w-5 h-5" />
-				Classements
-			</RouterLink>
-		</div>
-	</Teleport>
-
-	<section class="flex flex-col gap-2">
+	<Header>
+		<h1 class="text-4xl text-muted font-bold font-title">
+			Bienvenue, <span class="text-text">{{ profile?.displayName }}</span>
+		</h1>
 		<div
-			class="flex justify-start items-stretch gap-2 rounded-3xl overflow-x-auto scrollbar-none w-full h-24"
+			class="flex justify-start items-stretch gap-2 rounded-2xl overflow-x-auto scrollbar-none w-full h-24"
 		>
 			<div
-				class="shrink-0 flex items-center justify-center bg-surface text-surface-text-muted border border-dashed border-surface-border rounded-3xl w-36 p-4 md:w-48 md:p-8 cursor-pointer transition-all duration-150 hover:scale-98"
+				class="shrink-0 flex items-center justify-center bg-ghost text-ghost-text-muted border border-dashed border-ghost-border rounded-2xl w-36 p-4 md:w-48 md:p-8 cursor-pointer transition-all duration-150 hover:scale-98"
 				@click="editingWhisper = true"
 			>
 				<PlusCircleIcon class="w-8 h-8" />
@@ -260,30 +252,40 @@ watch(
 				"
 			/>
 		</div>
-	</section>
-	<section
-		class="flex flex-col gap-2 overflow-visible"
-		v-if="tab === 'following'"
-	>
+	</Header>
+
+	<TabBar
+		v-model="tab"
+		:tabs="[
+			{ label: 'Abonnements', value: 'following' },
+			{ label: 'Suggestions', value: 'suggest' },
+		]"
+	/>
+
+	<Section v-if="tab === 'following'" removePadding>
 		<div
 			v-if="following.length === 0 && !loading"
-			class="flex flex-col gap-4 py-16"
+			class="flex flex-col gap-4 px-4 sm:px-8"
 		>
-			<EmptyData
-				:title="emptyMessages['following'].title"
-				:message="emptyMessages['following'].message"
+			<h2 class="text-2xl font-bold font-title">Rien à signaler</h2>
+			<p class="text-muted max-w-lg">
+				Nous n'avons plus grand chose à vous montrer ici. Abonnez-vous à
+				des profils pour voir leurs publications dans votre flux.
+			</p>
+			<Button
+				label="Découvrir des profils"
+				:icon="MagnifyingGlassIcon"
+				@click="navigateTo('/discover')"
 			/>
 			<div v-if="users.length" class="flex flex-col gap-2 py-4">
-				<h2 class="text-2xl font-bold font-title px-8">
-					Profils à suivre
-				</h2>
+				<h2 class="text-2xl font-bold font-title">Profils à suivre</h2>
 				<div class="flex gap-4 h-96 overflow-x-auto scrollbar-none">
 					<ProfileBox
 						v-for="user in users"
 						:key="'suggestion-profile-' + user.id"
 						:data="user"
 						class="cursor-pointer shrink-0"
-						@click.self="
+						@click="
 							() => {
 								focusedWhisper = null;
 								navigateTo('/@' + user.name);
@@ -294,13 +296,17 @@ watch(
 			</div>
 		</div>
 		<template
-			v-for="(post, index) in following"
-			:key="'following-' + post.id"
+			v-if="following.length > 0"
+			v-for="index in Math.ceil(following.length / 25)"
+			:key="'following-page-' + index"
 		>
-			<PostBox :data="post" triggerPostVisit />
+			<PostList
+				:posts="following.slice((index - 1) * 25, index * 25)"
+				@post-click="(post) => navigateTo('/posts/' + post.id)"
+			/>
 
 			<div
-				v-if="(index + 1) % 25 === 0"
+				v-if="25 * index <= following.length"
 				class="flex flex-col items-center gap-2 text-center py-16"
 			>
 				<ClockIcon class="w-24 h-24 text-muted/50 mx-auto" />
@@ -308,58 +314,35 @@ watch(
 					Une petite pause ?
 				</h2>
 				<p class="text-muted px-8">
-					Vous avez parcouru {{ index + 1 }} publications depuis
+					Vous avez parcouru {{ index * 25 }} publications depuis
 					l'ouverture de cette page.
 				</p>
 			</div>
-			<div
-				v-else-if="(index + 1) % 13 === 0 && users.length"
-				class="flex flex-col gap-2 py-4"
-			>
-				<h2 class="text-2xl font-bold font-title px-8">
-					Profils à suivre
-				</h2>
-				<div class="flex gap-4 h-96 overflow-x-auto scrollbar-none">
-					<ProfileBox
-						v-for="user in users"
-						:key="'suggestion-profile-' + user.id"
-						:data="user"
-						class="cursor-pointer shrink-0"
-						@click.self="
-							() => {
-								focusedWhisper = null;
-								navigateTo('/@' + user.name);
-							}
-						"
-					/>
-				</div>
-			</div>
 		</template>
-	</section>
+	</Section>
 
-	<section
-		class="flex flex-col gap-2 overflow-visible"
-		v-if="tab === 'suggest'"
-	>
+	<Section v-if="tab === 'suggest'" removePadding>
 		<div
 			v-if="suggestions.length === 0 && !loading"
-			class="flex flex-col gap-4 py-16"
+			class="flex flex-col gap-4 px-4 sm:px-8"
 		>
-			<EmptyData
-				:title="emptyMessages[tab].title"
-				:message="emptyMessages[tab].message"
-			/>
+			<h2 class="text-2xl font-bold font-title">
+				Aucune suggestion de publication
+			</h2>
+			<p class="text-muted max-w-lg">
+				Nous n'avons pas de suggestions de publications à vous montrer
+				pour le moment. Revenez plus tard pour découvrir de nouvelles
+				publications !
+			</p>
 			<div v-if="users.length" class="flex flex-col gap-2 py-4">
-				<h2 class="text-2xl font-bold font-title px-8">
-					Profils à suivre
-				</h2>
+				<h2 class="text-2xl font-bold font-title">Profils à suivre</h2>
 				<div class="flex gap-4 h-96 overflow-x-auto scrollbar-none">
 					<ProfileBox
 						v-for="user in users"
 						:key="'suggestion-profile-' + user.id"
 						:data="user"
 						class="cursor-pointer shrink-0"
-						@click.self="
+						@click="
 							() => {
 								focusedWhisper = null;
 								navigateTo('/@' + user.name);
@@ -370,14 +353,17 @@ watch(
 			</div>
 		</div>
 		<template
-			v-else
-			v-for="(post, index) in suggestions"
-			:key="'suggest-' + post.id"
+			v-else-if="suggestions.length > 0"
+			v-for="index in Math.ceil(suggestions.length / 25)"
+			:key="'suggest-page-' + index"
 		>
-			<PostBox :data="post" triggerPostVisit />
+			<PostList
+				:posts="suggestions.slice((index - 1) * 25, index * 25)"
+				@post-click="(post) => navigateTo('/posts/' + post.id)"
+			/>
 
 			<div
-				v-if="(index + 1) % 25 === 0"
+				v-if="25 * index <= suggestions.length"
 				class="flex flex-col items-center gap-2 text-center py-16"
 			>
 				<ClockIcon class="w-24 h-24 text-muted/50 mx-auto" />
@@ -385,34 +371,12 @@ watch(
 					Une petite pause ?
 				</h2>
 				<p class="text-muted px-8">
-					Vous avez parcouru {{ index + 1 }} publications depuis
+					Vous avez parcouru {{ index * 25 }} publications depuis
 					l'ouverture de cette page.
 				</p>
 			</div>
-			<div
-				v-else-if="(index + 1) % 9 === 0 && users.length"
-				class="flex flex-col gap-2 py-4"
-			>
-				<h2 class="text-2xl font-bold font-title px-8">
-					Profils à suivre
-				</h2>
-				<div class="flex gap-4 h-96 overflow-x-auto scrollbar-none">
-					<ProfileBox
-						v-for="user in users"
-						:key="'suggestion-profile-' + user.id"
-						:data="user"
-						class="cursor-pointer shrink-0"
-						@click.self="
-							() => {
-								focusedWhisper = null;
-								navigateTo('/@' + user.name);
-							}
-						"
-					/>
-				</div>
-			</div>
 		</template>
-	</section>
+	</Section>
 
 	<!-- Pagination sentinel -->
 	<div ref="sentinel" class="flex justify-center py-6 text-muted">
@@ -420,9 +384,6 @@ watch(
 			v-if="loadingMore || loading"
 			class="w-6 h-6 animate-spin"
 		/>
-		<p v-else-if="!hasMore(tab)" class="text-muted">
-			Vous avez atteint la fin du flux.
-		</p>
 	</div>
 
 	<!-- Focused Whisper -->

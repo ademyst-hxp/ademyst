@@ -3,9 +3,12 @@ import type { Profile } from "~~/shared/models/profiles";
 
 import Avatar from "./Avatar.vue";
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
 	data?: Profile;
-}>();
+	color?: string[] | string | null;
+}>(), {
+	color: null
+});
 </script>
 <template>
 	<div
@@ -14,6 +17,7 @@ const props = defineProps<{
 	>
 		<Avatar
 			:src="'/api/v1/users/' + (data?.name || 'ghost') + '/avatar.webp'"
+			:color="color"
 		/>
 		<div class="flex flex-col -space-y-1">
 			<span

@@ -28,38 +28,14 @@ import type {
 	PostSearchSort,
 } from "~~/shared/models/search";
 
-import Box from "~/components/base/Box.vue";
+import Section from "~/components/page/Section.vue";
 import Info from "~/components/banners/Info.vue";
 import Warning from "~/components/banners/Warning.vue";
 import Button from "~/components/Button.vue";
 import InlineSelect from "~/components/InlineSelect.vue";
 import Input from "~/components/Input.vue";
-import PostBox from "~/components/elements/posts/Post.vue";
+import PostList from "~/components/elements/posts/PostList.vue";
 import SearchFilters from "~/components/forms/search/SearchFilters.vue";
-
-definePageMeta({
-	title: "Ademyst: Recherche",
-	description: "Recherchez des publications sur Ademyst.",
-	middleware: ["auth"],
-});
-
-useHead({
-	title: "Ademyst: Recherche",
-	meta: [
-		{
-			name: "description",
-			content: "Recherchez des publications sur Ademyst.",
-		},
-		{
-			name: "viewport",
-			content: "width=device-width, initial-scale=1.0",
-		},
-		{
-			name: "robots",
-			content: "noindex, nofollow",
-		},
-	],
-});
 
 const { $api } = useNuxtApp();
 
@@ -197,13 +173,36 @@ const errorMessage = computed(() => {
 			return "La recherche a échoué. Réessayez dans un instant.";
 	}
 });
+
+
+definePageMeta({
+	title: "Ademyst: Recherche",
+	description: "Recherchez des publications sur Ademyst.",
+	middleware: ["auth"],
+});
+
+usePage({ title: "Recherche" });
+
+useHead({
+	title: "Ademyst: Recherche",
+	meta: [
+		{
+			name: "description",
+			content: "Recherchez des publications sur Ademyst.",
+		},
+		{
+			name: "viewport",
+			content: "width=device-width, initial-scale=1.0",
+		},
+		{
+			name: "robots",
+			content: "noindex, nofollow",
+		},
+	],
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<h1 class="text-3xl font-bold text-center font-title">Recherche</h1>
-	</Teleport>
-
-	<Box>
+	<Section>
 		<div class="flex flex-col gap-2 sm:flex-row sm:items-start">
 			<div class="w-full min-w-0 grow">
 				<Input
@@ -253,49 +252,64 @@ const errorMessage = computed(() => {
 		<Warning v-if="errors.length > 0" title="Filtres incohérents">
 			{{ errors.join(" ") }}
 		</Warning>
-	</Box>
+	</Section>
 
 	<!-- Aucune recherche -->
-	<Info v-if="!hasSearch" title="Que cherchez-vous ?">
-		La recherche parcourt le contenu des publications, le pseudo et le nom
-		de leurs auteurs, ainsi que leurs tags. Quelques lettres suffisent, la
-		casse est ignorée.
-	</Info>
+	<Section v-if="!hasSearch">
+		<Info title="Que cherchez-vous ?">
+			La recherche parcourt le contenu des publications, le pseudo et le
+			nom de leurs auteurs, ainsi que leurs tags. Quelques lettres
+			suffisent, la casse est ignorée.
+		</Info>
+	</Section>
 
 	<!-- Chargement -->
-	<div
+	<Section
 		v-else-if="status === 'pending'"
 		class="flex justify-center py-12 text-muted"
 	>
 		<ArrowPathIcon class="w-8 h-8 animate-spin" />
-	</div>
+	</Section>
 
 	<!-- Erreur -->
-	<Warning v-else-if="error" title="Recherche impossible">
-		{{ errorMessage }}
-	</Warning>
+	<Section v-else-if="status === 'error'" class="flex justify-center py-12">
+		<Warning title="Recherche impossible">
+			{{ errorMessage }}
+		</Warning>
+	</Section>
 
 	<!-- Aucun résultat -->
-	<div
+	<Section
 		v-else-if="items.length === 0 && !hasNext"
 		class="flex flex-col items-center gap-2 text-center py-12"
 	>
 		<MagnifyingGlassIcon class="w-24 h-24 text-muted/50 mx-auto" />
 		<h2 class="text-2xl font-bold font-title px-8">Aucun résultat</h2>
 		<p class="text-muted px-8">
-			Rien ne correspond à « {{ current.q }} » avec ces filtres. Essayez
-			un autre mot ou retirez des filtres.
+			Rien ne correspond à «
+			{{
+				current.q.slice(0, 25) + (current.q.length > 25 ? "..." : "")
+			}}
+			» avec ces filtres. Essayez un autre mot ou retirez des filtres.
 		</p>
-	</div>
+	</Section>
 
 	<!-- Résultats -->
-	<section v-else class="flex flex-col gap-2 overflow-visible">
-		<PostBox
-			v-for="post in items"
-			:key="'search-' + post.id"
-			:data="post"
+	<Section v-else>
+		<h2 class="text-lg font-bold font-title">
+			Résultats pour «
+			{{
+				current.q.slice(0, 25) + (current.q.length > 25 ? "..." : "")
+			}}
+			»
+		</h2>
+		<PostList
+			:posts="items"
+			@post-click="(post) => navigateTo('/posts/' + post.id)"
+			triggerPostVisit
+			class="-mx-4 sm:-mx-8"
 		/>
-	</section>
+	</Section>
 
 	<!-- Pagination sentinel -->
 	<div ref="sentinel" class="flex justify-center py-6 text-muted">

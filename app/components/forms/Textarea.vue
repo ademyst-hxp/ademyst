@@ -251,7 +251,7 @@ defineExpose({ focus: () => textareaEl.value?.focus() });
 		:messages="messages"
 	>
 		<div
-			class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-input text-input-text outline-2 transition"
+			class="flex min-h-0 flex-1 flex-col overflow-hidden bg-ghost text-input-text border border-ghost-border rounded-2xl outline-2 transition"
 			:class="[
 				containerClass,
 				disabled && 'cursor-not-allowed opacity-50',
@@ -270,7 +270,7 @@ defineExpose({ focus: () => textareaEl.value?.focus() });
 						v-for="tool in visibleTools"
 						:key="tool.id"
 						type="button"
-						class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-hover hover:text-input-text disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8"
+						class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors cursor-pointer hover:bg-surface-hover hover:text-input-text disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8"
 						:title="toolTitle(tool)"
 						:aria-label="tool.label"
 						:disabled="disabled"
@@ -314,7 +314,7 @@ defineExpose({ focus: () => textareaEl.value?.focus() });
 						v-for="action in actions"
 						:key="action.label"
 						type="button"
-						class="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted transition-colors hover:bg-surface-hover hover:text-input-text disabled:cursor-not-allowed disabled:opacity-40 sm:h-8"
+						class="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted transition-colors cursor-pointer hover:bg-surface-hover hover:text-input-text disabled:cursor-not-allowed disabled:opacity-40 sm:h-8"
 						:title="action.label"
 						:aria-label="action.label"
 						:disabled="disabled || action.disabled"
@@ -322,8 +322,6 @@ defineExpose({ focus: () => textareaEl.value?.focus() });
 						@click="runAction(action)"
 					>
 						<component :is="action.icon" class="h-5 w-5 shrink-0" />
-						<!-- Sur mobile : icône seule pour tenir sur une ligne -->
-						<span class="max-sm:sr-only">{{ action.label }}</span>
 					</button>
 				</div>
 

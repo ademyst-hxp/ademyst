@@ -8,7 +8,7 @@ defineProps<{
 const model = defineModel<string>({ default: "" });
 </script>
 <template>
-	<div class="flex items-center gap-2 px-8">
+	<div class="flex items-center gap-2">
 		<label :for="id" class="text-sm font-semibold text-muted">
 			{{ label }}
 		</label>

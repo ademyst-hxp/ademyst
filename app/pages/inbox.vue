@@ -34,6 +34,23 @@ definePageMeta({
 
 useHead({ title: "Notifications | Ademyst" });
 
+usePage({
+	title: "Notifications",
+	canGoBack: true,
+	actions: [
+		{
+			label: "Réglages",
+			icon: Cog6ToothIcon,
+			onClick: () => navigateTo("/settings/notifications"),
+		},
+		{
+			label: "Actualiser",
+			icon: ArrowPathIcon,
+			onClick: () => refreshNotifications(),
+		},
+	],
+});
+
 const tab = ref<NotificationFilter>("all");
 const PAGE_SIZE = 20;
 
@@ -153,26 +170,7 @@ onMounted(() => {
 	}
 });
 </script>
-
 <template>
-	<Teleport to="#header">
-		<h1 class="text-2xl font-bold font-title text-center">Notifications</h1>
-		<div class="flex items-center justify-center gap-4">
-			<Button
-				label="Actualiser"
-				:handler="refreshNotifications"
-				variant="link"
-			/>
-			<Button
-				label="Réglages"
-				:icon="Cog6ToothIcon"
-				:handler="() => navigateTo('/settings/notifications')"
-				variant="link"
-			/>
-		</div>
-		<TabBar v-model="tab" :tabs />
-	</Teleport>
-
 	<WarningBox
 		v-if="account?.email && !account.confirmedAt"
 		title="Adresse e-mail non confirmée"

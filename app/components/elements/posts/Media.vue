@@ -99,11 +99,11 @@ onBeforeUnmount(() => {
 <template>
 	<div>
 		<div
-			class="relative overflow-hidden rounded-2xl border border-surface-border bg-muted-background"
+			class="relative overflow-hidden rounded-xl border border-surface-border bg-muted-background"
 			:style="{ aspectRatio: ratioToCss(forceRatio ?? data.ratio) }"
 		>
 			<template v-if="!loading">
-				<Video
+				<MultimediaVideo
 					v-if="isVideo"
 					:key="`video-${reloadKey}`"
 					:src="data.link"
@@ -147,12 +147,13 @@ onBeforeUnmount(() => {
 				<p class="text-sm text-surface-text-muted">
 					Impossible de charger ce média.
 				</p>
-				<Button
-					label="Réessayer"
-					variant="link"
-					size="small"
-					:handler="retry"
-				/>
+				<a
+					href="#"
+					class="hover:underline"
+					@click="retry"
+				>
+					Réessayer
+				</a>
 			</div>
 
 			<div
@@ -184,7 +185,7 @@ onBeforeUnmount(() => {
 		</div>
 
 		<Popup v-if="isFullscreen" @close="closeFullscreen">
-			<Video
+			<MultimediaVideo
 				v-if="isVideo"
 				:src="data.link"
 				class="max-h-full max-w-full rounded-2xl"

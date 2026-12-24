@@ -35,7 +35,7 @@ const rootMeta = computed(
 );
 
 const rootTabs = BLOG_ROOTS.map((root) => ({
-	name: root.title,
+	label: root.title,
 	value: root.slug,
 }));
 
@@ -154,18 +154,24 @@ useHead(() => ({
 		},
 	],
 }));
-</script>
 
+usePage({
+	title: headerTitle.value,
+	section: props.root,
+	breadcrumb:
+		data.value?.breadcrumbs?.map((item) => ({
+			label: item.title,
+			href: `/${sectionPath.value.slice(0, sectionPath.value.indexOf(item.slug) + 1).join("/")}`,
+		})) ?? [],
+});
+</script>
 <template>
-	<Teleport to="#header">
+	<Header>
 		<div class="flex flex-col items-center gap-3">
 			<h1 class="text-3xl font-bold text-center font-title">
 				{{ headerTitle }}
 			</h1>
-			<p
-				v-if="headerDescription"
-				class="max-w-xl text-center text-muted"
-			>
+			<p v-if="headerDescription" class="max-w-xl text-center text-muted">
 				{{ headerDescription }}
 			</p>
 			<TabBar
@@ -174,7 +180,7 @@ useHead(() => ({
 				@update:model-value="(value) => navigateTo(`/${value}`)"
 			/>
 		</div>
-	</Teleport>
+	</Header>
 
 	<!-- Chargement -->
 	<Box v-if="pending" class="animate-pulse" aria-busy="true">
@@ -185,25 +191,6 @@ useHead(() => ({
 
 	<!-- Page -->
 	<template v-else-if="pageContent">
-		<nav
-			aria-label="Fil d'Ariane"
-			class="flex flex-wrap items-center gap-1 px-8 text-sm text-muted"
-		>
-			<template
-				v-for="(breadcrumb, index) in pageContent.breadcrumbs"
-				:key="breadcrumb.id"
-			>
-				<RouterLink
-					:to="breadcrumbUrl(index)"
-					class="hover:text-primary hover:underline"
-				>
-					{{ breadcrumb.title }}
-				</RouterLink>
-				<ChevronRightIcon class="h-4 w-4" />
-			</template>
-			<span class="text-surface-text">{{ pageContent.page.title }}</span>
-		</nav>
-
 		<div v-if="isEditor" class="flex justify-end">
 			<Button
 				label="Modifier la page"
@@ -217,7 +204,9 @@ useHead(() => ({
 		<Box>
 			<p class="text-sm text-surface-text-muted">
 				Publié le {{ publicationDate }}
-				<template v-if="updateDate"> · Mis à jour le {{ updateDate }}</template>
+				<template v-if="updateDate">
+					· Mis à jour le {{ updateDate }}</template
+				>
 			</p>
 			<p v-if="pageContent.page.summary" class="text-lg">
 				{{ pageContent.page.summary }}
@@ -284,32 +273,6 @@ useHead(() => ({
 
 	<!-- Section -->
 	<template v-else-if="sectionContent">
-		<nav
-			v-if="sectionContent.breadcrumbs.length > 1"
-			aria-label="Fil d'Ariane"
-			class="flex flex-wrap items-center gap-1 px-8 text-sm text-muted"
-		>
-			<template
-				v-for="(breadcrumb, index) in sectionContent.breadcrumbs"
-				:key="breadcrumb.id"
-			>
-				<RouterLink
-					v-if="index < sectionContent.breadcrumbs.length - 1"
-					:to="breadcrumbUrl(index)"
-					class="hover:text-primary hover:underline"
-				>
-					{{ breadcrumb.title }}
-				</RouterLink>
-				<span v-else class="text-surface-text">
-					{{ breadcrumb.title }}
-				</span>
-				<ChevronRightIcon
-					v-if="index < sectionContent.breadcrumbs.length - 1"
-					class="h-4 w-4"
-				/>
-			</template>
-		</nav>
-
 		<div v-if="isEditor" class="flex flex-wrap justify-end gap-2">
 			<Button
 				v-if="editableIndexPage"
@@ -454,8 +417,8 @@ useHead(() => ({
 		<div
 			v-if="
 				!sectionContent.subsections.length &&
-					!sectionContent.pages.length &&
-					!sectionContent.indexPage
+				!sectionContent.pages.length &&
+				!sectionContent.indexPage
 			"
 			class="flex flex-col items-center gap-4 py-8"
 		>

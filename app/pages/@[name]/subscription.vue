@@ -10,6 +10,8 @@ import { LEVELS } from "~~/shared/consts/labels";
 
 import EntitlementGroup from "~/components/elements/subscription/EntitlementGroup.vue";
 
+import { ChevronLeftIcon } from "@heroicons/vue/24/outline";
+
 type ProfileResponse = {
 	status: "ok";
 	profile: Profile;
@@ -29,7 +31,7 @@ const {
 } = useEntitlements();
 
 definePageMeta({
-	layout: "profile",
+	layout: "default",
 	middleware: ["auth", "team"],
 });
 
@@ -147,6 +149,18 @@ useHead({
 			content: "noindex, nofollow",
 		},
 	],
+});
+
+usePage({
+	title: profile.value
+		? `Abonnement de ${profile.value.displayName || profile.value.name}`
+		: "Profil introuvable",
+	canGoBack: true,
+	back: {
+		label: "Retour au profil",
+		icon: ChevronLeftIcon,
+		onClick: () => navigateTo(`/@${profile.value?.name ?? ""}`),
+	},
 });
 </script>
 <template>

@@ -15,6 +15,9 @@ import Actions from "~/components/base/Actions.vue";
 import Box from "~/components/base/Box.vue";
 import BadgeInfo from "~/components/elements/profile/BadgeInfo.vue";
 
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
+
 const { session, refresh: refreshSession } = useAuthSession();
 await refreshSession();
 
@@ -27,34 +30,6 @@ if (!session.value) {
 const refresh = async () => {
 	Promise.all([await refreshSession(), await refreshEntitlements()]);
 };
-
-definePageMeta({
-	title: "Gérer vos badges | Ademyst",
-	description: "Modifiez vos paramètres de compte et d'affichage.",
-	middleware: ["auth"],
-});
-
-useHead({
-	title: "Gérer vos badges | Ademyst",
-	meta: [
-		{
-			name: "description",
-			content: "Modifiez vos paramètres de compte et d'affichage.",
-		},
-		{
-			name: "keywords",
-			content: "Beam, Ademyst, Paramètres",
-		},
-		{
-			name: "author",
-			content: "Ejnalo",
-		},
-		{
-			name: "viewport",
-			content: "width=device-width, initial-scale=1.0",
-		},
-	],
-});
 
 type EntitlementResponse = {
 	status: "ok";
@@ -132,27 +107,51 @@ const disableEntitlement = async (entitlement: BadgeEntitlement) => {
 
 const focusedBadge = ref<Badge | null>(null);
 const focusedEntitlement = ref<BadgeEntitlement | null>(null);
+
+definePageMeta({
+	title: "Gérer mes badges | Ademyst",
+	description: "Modifiez vos paramètres de compte et d'affichage.",
+	middleware: ["auth"],
+});
+
+useHead({
+	title: "Gérer mes badges | Ademyst",
+	meta: [
+		{
+			name: "description",
+			content: "Modifiez vos paramètres de compte et d'affichage.",
+		},
+		{
+			name: "keywords",
+			content: "Beam, Ademyst, Paramètres",
+		},
+		{
+			name: "author",
+			content: "Ejnalo",
+		},
+		{
+			name: "viewport",
+			content: "width=device-width, initial-scale=1.0",
+		},
+	],
+});
+
+usePage({
+	title: "Gérer mes badges",
+	main: "session",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			console.log("Back clicked");
+			navigateTo("/settings");
+		},
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<nav
-			class="grid grid-cols-[auto_1fr_auto] items-center justify-center gap-4"
-		>
-			<Button
-				label="Retour"
-				variant="link"
-				:icon="ChevronLeftIcon"
-				:handler="() => navigateTo('/settings')"
-				class="justify-self-start"
-			/>
-			<h1 class="justify-self-center text-2xl font-bold font-title">
-				<template class="max-sm:hidden">Gérer vos badges</template>
-				<template class="sm:hidden">Badges</template>
-			</h1>
-		</nav>
-	</Teleport>
-
-	<section class="flex flex-col gap-2">
+	<Header>
 		<Box
 			:customColor="session?.profile.badge?.color"
 			@click="navigateTo('/settings/badges')"
@@ -174,12 +173,12 @@ const focusedEntitlement = ref<BadgeEntitlement | null>(null);
 				</h2>
 			</div>
 		</Box>
-	</section>
-	<p class="text-muted px-8">
-		Les badges vous permettent de personnaliser votre profil et de montrer
-		vos réalisations.
-	</p>
-	<section class="flex flex-col gap-2">
+		<p class="text-muted px-8">
+			Les badges vous permettent de personnaliser votre profil et de
+			montrer vos réalisations.
+		</p>
+	</Header>
+	<Section>
 		<h2 class="text-xl font-semibold font-title px-8">Mes badges</h2>
 		<p
 			v-if="!entitlements || entitlements.length === 0"
@@ -257,8 +256,8 @@ const focusedEntitlement = ref<BadgeEntitlement | null>(null);
 				"
 			/>
 		</div>
-	</section>
-	<section class="flex flex-col gap-2">
+	</Section>
+	<Section>
 		<h2 class="text-xl font-semibold font-title px-8">
 			Vous cherchiez peut-être...
 		</h2>
@@ -273,7 +272,7 @@ const focusedEntitlement = ref<BadgeEntitlement | null>(null);
 				},
 			]"
 		/>
-	</section>
+	</Section>
 
 	<BadgeInfo
 		v-if="focusedBadge"

@@ -1,18 +1,24 @@
 <script setup lang="ts">
+import SocialShare from "~/components/SocialShare.vue";
 import type { Post } from "~~/shared/models/interactions";
 import { VISIBILITY_OPTIONS } from "~~/shared/consts/labels";
 
 import {
 	ArrowPathIcon,
+	FlagIcon,
 	EyeSlashIcon,
 	GlobeAltIcon,
 	HeartIcon,
 	RocketLaunchIcon,
+	ShareIcon,
 	UserGroupIcon,
 } from "@heroicons/vue/24/outline";
 
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
+
 import PostBox from "~/components/elements/posts/Post.vue";
-import Menu from "~/components/Menu.vue";
+import PostList from "~/components/elements/posts/PostList.vue";
 
 const error = ref<string | null>(null);
 
@@ -122,39 +128,6 @@ const { sentinel } = useScrollSentinel(
 	() => answersHasNext.value,
 );
 
-definePageMeta({
-	title: "Publication | Ademyst",
-	description: "Découvrez la publication d'un utilisateur sur Ademyst.",
-	layout: "default",
-});
-
-useHead({
-	title: `Publication de ${post.value?.profile?.displayName || "@" + post.value?.profile?.name || "@ghost"} | Ademyst`,
-	meta: [
-		{
-			name: "description",
-			content:
-				post.value?.content.slice(0, 160) ||
-				`Découvrez la publication de ${post.value?.profile?.displayName || "@" + post.value?.profile?.name || "@ghost"} sur Ademyst.`,
-		},
-		{
-			name: "keywords",
-			content: "Beam, Ademyst, Discover",
-		},
-		{
-			name: "author",
-			content:
-				post.value?.profile?.displayName ||
-				"@" + post.value?.profile?.name ||
-				"@ghost",
-		},
-		{
-			name: "viewport",
-			content: "width=device-width, initial-scale=1.0",
-		},
-	],
-});
-
 const isPrev = ref<boolean>(false);
 
 const preparingPost = ref<Post>(
@@ -188,46 +161,88 @@ const handlePublish = async () => {
 		error.value = e.message || "Erreur lors de la publication du post.";
 	}
 };
+
+
+definePageMeta({
+	title: "Publication | Ademyst",
+	description: "Découvrez la publication d'un utilisateur sur Ademyst.",
+	layout: "default",
+});
+
+useHead({
+	title: `Publication de ${post.value?.profile?.displayName || "@" + post.value?.profile?.name || "@ghost"} | Ademyst`,
+	meta: [
+		{
+			name: "description",
+			content:
+				post.value?.content.slice(0, 160) ||
+				`Découvrez la publication de ${post.value?.profile?.displayName || "@" + post.value?.profile?.name || "@ghost"} sur Ademyst.`,
+		},
+		{
+			name: "keywords",
+			content: "Beam, Ademyst, Discover",
+		},
+		{
+			name: "author",
+			content:
+				post.value?.profile?.displayName ||
+				"@" + post.value?.profile?.name ||
+				"@ghost",
+		},
+		{
+			name: "viewport",
+			content: "width=device-width, initial-scale=1.0",
+		},
+	],
+});
+
+const { origin } = useRequestURL();
+const isShareOpen = ref(false);
+
+usePage({
+	title: "Publication",
+	actions: [
+		{
+			label: "Partager",
+			icon: ShareIcon,
+			onClick: () => {
+				isShareOpen.value = true;
+			},
+		},
+		{
+			label: "Signaler",
+			icon: FlagIcon,
+			onClick: () => navigateTo(`/posts/${postId}/report`),
+		}
+	],
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<PostBox v-if="post" :data="post" :triggerPostVisit="!!session" />
+	<SocialShare
+		v-if="isShareOpen"
+		title="Partager la publication"
+		:link="`${origin}/posts/${postId}`"
+		:quote-id="postId"
+		@close="isShareOpen = false"
+	/>
+	<Section mode="ghost" class="py-4">
+		<PostBox v-if="post" :data="post" :triggerPostVisit="!!session" deployed />
 		<template v-else-if="!postPending">
 			<h1 class="text-2xl font-bold font-title">
 				Publication introuvable
 			</h1>
 			<p>La publication que vous recherchez n'existe pas.</p>
 		</template>
-	</Teleport>
+	</Section>
 
-	<section
+	<Section
 		v-if="session"
 		id="compose"
-		class="flex flex-col gap-4 overflow-visible"
 	>
-		<h2 class="text-xl font-bold font-title text-center">
+		<h2 class="text-2xl font-bold font-title">
 			Répondre à la publication
 		</h2>
-		<PostBox v-if="isPrev" :data="preparingPost" disabled />
-		<template v-else>
-			<Input
-				v-model="preparingPost.content"
-				label="Répondre à la publication"
-				placeholder="Répondre à la publication..."
-				type="textarea"
-				class="h-48"
-			/>
-			<p
-				class="text-sm"
-				:class="{
-					'text-muted': isInLimit,
-					'text-danger': !isInLimit,
-				}"
-			>
-				{{ preparingPost.content.length }} / {{ limit }} caractères
-			</p>
-		</template>
-		<div class="flex flex-col gap-2 px-8">
+		<div class="flex flex-col gap-2">
 			<Input v-model="isPrev" label="Prévisualiser" type="checkbox" />
 			<Input
 				type="checkbox"
@@ -239,13 +254,26 @@ const handlePublish = async () => {
 				Cette publication ne peut pas être mise en avant.
 			</p>
 		</div>
-		<div class="flex justify-center items-center gap-2">
-			<Button
-				label="Publier"
-				variant="primary"
-				:disabled="!isGood"
-				:handler="handlePublish"
+		<PostBox v-if="isPrev" :data="preparingPost" disabled />
+		<template v-else>
+			<Input
+				v-model="preparingPost.content"
+				placeholder="Répondre à la publication..."
+				type="textarea"
+				class="h-72"
+				rich
 			/>
+			<p
+				class="text-sm"
+				:class="{
+					'text-muted': isInLimit,
+					'text-danger': !isInLimit,
+				}"
+			>
+				{{ preparingPost.content.length }} / {{ limit }} caractères
+			</p>
+		</template>
+		<div class="flex items-center gap-2">
 			<InlineSelect
 				v-model="preparingPost.visibility"
 				:options="
@@ -258,15 +286,22 @@ const handlePublish = async () => {
 				scale="small"
 			/>
 		</div>
-	</section>
-	<section class="flex flex-col gap-4" v-if="answers.length > 0">
-		<PostBox
-			v-for="answer in answers"
-			:key="answer.id"
-			:data="answer"
+		<div class="flex items-center gap-2">
+			<Button
+				label="Publier"
+				variant="primary"
+				:disabled="!isGood"
+				:handler="handlePublish"
+			/>
+		</div>
+	</Section>
+	<Section v-if="answers.length > 0" removePadding>
+		<PostList
+			:posts="answers"
 			:triggerPostVisit="!!session"
+			@post-clicked="(post: any) => navigateTo(`/posts/${post.id}`)"
 		/>
-	</section>
+	</Section>
 
 	<!-- Pagination sentinel -->
 	<div ref="sentinel" class="flex justify-center py-6 text-muted">

@@ -2,6 +2,7 @@
 import { convertToLitteralDuration } from "~/utils/date";
 
 import { groupAttachments } from "~~/shared/utils/attachments";
+import { smoothMarkdownSlice } from "~~/shared/utils/markdown";
 
 import type { Post } from "~~/shared/models/interactions";
 import PostCard from "./PostCard.vue";
@@ -12,12 +13,15 @@ import {
 	ChartBarIcon,
 	ChatBubbleLeftRightIcon,
 	ChatBubbleOvalLeftEllipsisIcon,
+	ChevronRightIcon,
 	ClipboardDocumentIcon,
 	FlagIcon,
 	HeartIcon,
+	LinkIcon,
 	PaperAirplaneIcon,
 	PencilIcon,
 	ScaleIcon,
+	ShareIcon,
 	TrashIcon,
 	EyeSlashIcon,
 } from "@heroicons/vue/24/outline";
@@ -29,6 +33,7 @@ import {
 } from "@heroicons/vue/24/solid";
 
 import Box from "../../base/Box.vue";
+import SocialShare from "../../SocialShare.vue";
 import Popup from "../../base/Popup.vue";
 import Warning from "../../banners/Warning.vue";
 
@@ -42,12 +47,24 @@ const props = withDefaults(
 		data: Post;
 		triggerPostVisit?: boolean;
 		disabled?: boolean;
+		deployed?: boolean;
 	}>(),
 	{
 		triggerPostVisit: false,
 		disabled: false,
+		deployed: false,
 	},
 );
+
+const emit = defineEmits<{
+	(event: "post-click"): void;
+}>();
+
+const handleContentClick = (event: MouseEvent) => {
+	if (event.target instanceof Element && event.target.closest("a")) return;
+
+	emit("post-click");
+};
 
 const { $api } = useNuxtApp();
 
@@ -166,15 +183,9 @@ const copyToClipboard = async () => {
 	}
 };
 
-const copyLinkToClipboard = async () => {
-	try {
-		await navigator.clipboard.writeText(
-			`${window.location.origin}/posts/${props.data.id}`,
-		);
-	} catch (err) {
-		console.error("Failed to copy text: ", err);
-	}
-};
+const { origin } = useRequestURL();
+const shareLink = computed(() => `${origin}/posts/${props.data.id}`);
+const isShareOpen = ref(false);
 
 const toggleLike = async () => {
 	if (props.disabled) return;
@@ -243,9 +254,11 @@ const actions = computed(() => {
 	});
 
 	actions.push({
-		label: "Copier le lien",
-		icon: PaperAirplaneIcon,
-		handler: copyLinkToClipboard,
+		label: "Partager la publication",
+		icon: ShareIcon,
+		handler: () => {
+			isShareOpen.value = true;
+		},
 	});
 
 	if (
@@ -293,15 +306,20 @@ const banners = computed(() => [
 ]);
 
 const rendered = computed(() => {
-	return $md.render(props.data.content);
+	return $md.render(
+		props.deployed || props.data.content.length <= 350
+			? props.data.content
+			: smoothMarkdownSlice(props.data.content, 350),
+	);
 });
 </script>
 <template>
-	<Box
+	<article
 		ref="postElement"
 		:key="'post-' + post.id"
 		:id="'post-' + post.id"
-		class="shrink-0"
+		class="shrink-0 flex flex-col gap-2"
+		v-bind="$attrs"
 	>
 		<div class="flex items-center gap-2">
 			<ProfileRow :data="post.profile" />
@@ -332,7 +350,7 @@ const rendered = computed(() => {
 		</div>
 		<template v-if="post.flags.NFE && !isWarningDismissed">
 			<div
-				class="flex flex-col justify-center items-center gap-2 bg-warning/15 border border-warning rounded-xl text-center p-8 -mx-2 md:p-16"
+				class="flex flex-col justify-center items-center gap-2 bg-warning/15 border border-warning rounded-xl text-center p-8 md:p-16 pl-14"
 			>
 				<ExclamationTriangleIcon class="text-warning h-12 w-12" />
 				<h2
@@ -359,14 +377,14 @@ const rendered = computed(() => {
 		<template v-else>
 			<div
 				v-if="post.parentId"
-				class="flex items-center gap-1 text-surface-text-muted -mb-2"
+				class="flex items-center gap-1 text-surface-text-muted pl-14 -mb-2"
 			>
 				<ChatBubbleLeftRightIcon class="h-4 w-4" />
 				<p class="text-sm">
 					En réponse à
 					<RouterLink
 						:to="`/posts/${post.parentId}`"
-						class="text-primary font-semibold hover:underline"
+						class="styled-link text-text"
 					>
 						{{
 							parentPost?.profile?.displayName ||
@@ -378,7 +396,7 @@ const rendered = computed(() => {
 			</div>
 			<div
 				v-if="post.flags.AI"
-				class="flex items-center gap-2 text-surface-text-muted -mb-2"
+				class="flex items-center gap-2 text-surface-text-muted pl-14 -mb-2"
 			>
 				<FlagLabel
 					v-if="post.flags.AI"
@@ -388,7 +406,7 @@ const rendered = computed(() => {
 			</div>
 			<div
 				v-if="medias.length"
-				class="grid gap-1 -mx-2"
+				class="grid gap-1 pl-14"
 				:class="medias.length > 1 ? 'grid-cols-2' : 'grid-cols-1'"
 			>
 				<Media
@@ -405,25 +423,68 @@ const rendered = computed(() => {
 					"
 				/>
 			</div>
-			<PostCard v-if="quotePost" :data="quotePost" class="-mx-2" />
 			<div
-				class="break-after-all wrap-break-word post-content -mx-2 overflow-x-visible overflow-y-auto"
+				class="break-after-all wrap-break-word post-content pl-14 overflow-x-visible overflow-y-auto cursor-pointer"
 				:class="post.parentId ? 'max-h-96' : 'max-h-144'"
 				v-html="rendered || '<em>Vide.</em>'"
-				@click.self="$router.push(`/posts/${post.id}`)"
+				@click="handleContentClick"
 			/>
-			<div class="flex flex-col gap-2" v-if="banners.length">
-				<AttachmentBanner
-					v-for="banner in banners"
-					:key="banner.id"
-					:data="banner"
-					class="-mx-2"
-				/>
-			</div>
+			<p
+				v-if="post.content.length > 350 && !props.deployed"
+				class="flex items-center gap-0.5 text-sm text-surface-text-muted font-medium pl-14 cursor-pointer hover:text-surface-text"
+				@click="handleContentClick"
+			>
+				Afficher la publication
+				<ChevronRightIcon class="h-4 w-4 stroke-2" />
+			</p>
+			<template v-if="banners.length > 0">
+				<div class="flex flex-col gap-2 ml-12 -mr-2 sm:ml-10" v-if="deployed">
+					<AttachmentBanner
+						v-for="banner in banners"
+						:key="banner.id"
+						:data="banner"
+					/>
+				</div>
+				<div
+					v-else
+					class="flex items-center gap-1.5 text-surface-text-muted pl-14"
+				>
+					<LinkIcon class="text-surface-text h-5 w-5" />
+					<span
+						v-if="banners[0]?.type === 'link' && banners[0]?.link"
+					>
+						<a
+							:href="banners[0].link"
+							class="styled-link text-text"
+						>
+							{{ getLinkInfo(banners[0].link).hostname }}
+						</a>
+						<template v-if="banners.length > 1">
+							et {{ banners.length - 1 }} autre{{
+								banners.length > 1 ? "s" : ""
+							}}
+						</template>
+					</span>
+					<span v-else>
+						{{ banners.length }} pièce jointe{{
+							banners.length > 1 ? "s" : ""
+						}}
+					</span>
+				</div>
+			</template>
+			<PostCard
+				v-if="quotePost"
+				:data="quotePost"
+				class="ml-12 -mr-2 sm:ml-10 sm:-mr-4"
+			/>
 		</template>
 
+		<hr
+			class="bg-surface-border/50 border-transparent max-w-64 h-px ml-14"
+		/>
+
 		<div
-			class="flex items-center gap-4"
+			class="flex items-center gap-4 pl-14"
 			:class="disabled ? 'cursor-disabled opacity-50' : ''"
 		>
 			<div class="flex items-center gap-1" @click="toggleLike">
@@ -475,19 +536,29 @@ const rendered = computed(() => {
 					toLitteral(post.stats.visits || 0)
 				}}</span>
 			</div>
-			<div
+			<button
+				type="button"
 				class="flex items-center gap-1"
-				@click="disabled ? null : copyLinkToClipboard"
+				aria-label="Partager la publication"
+				:disabled="disabled"
+				@click="isShareOpen = true"
 			>
 				<PaperAirplaneIcon class="h-6 w-6 cursor-pointer" />
-			</div>
+			</button>
 			<!--div class="flex items-center gap-1">
 				<BookmarkIcon class="h-6 w-6 cursor-pointer" />
 			</div-->
 		</div>
-	</Box>
+	</article>
 
 	<Menu v-if="isMenuOpen" @close="isMenuOpen = false" :actions="actions" />
+	<SocialShare
+		v-if="isShareOpen"
+		title="Partager la publication"
+		:link="shareLink"
+		:quote-id="props.data.id"
+		@close="isShareOpen = false"
+	/>
 	<Dialog
 		title="Supprimer la publication ?"
 		description="Cette action est irréversible."
@@ -534,22 +605,24 @@ const rendered = computed(() => {
 				allant sur son profil, en le suivant puis en cliquant sur
 				"Ajouter aux amis".
 			</p>
-			<Warning class="-mx-2" title="Vos réponses ne sont pas invisibles">
+			<Warning title="Vos réponses ne sont pas invisibles">
 				Si vous répondez à cette publication, la visibilité de votre
 				réponse dépendra de celle que vous choisirez et non de celle de
 				la publication d'origine. Il est possible que certains
 				utilisateurs voient votre réponse sans voir la publication
 				d'origine, et inversement.
 			</Warning>
-			<Button
-				label="Fermer"
-				:handler="
+			<a
+				href="#"
+				class="styled-link"
+				@click="
 					() => {
 						isFriendOnlyPopupOpen = false;
 					}
 				"
-				variant="link"
-			/>
+			>
+				Fermer
+			</a>
 		</Box>
 	</Popup>
 </template>

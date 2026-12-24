@@ -480,7 +480,7 @@ onBeforeUnmount(() =>
 					<button
 						v-if="!slugFollowsTitle && form.title"
 						type="button"
-						class="w-fit text-primary hover:underline"
+						class="w-fit styled-link text-text"
 						@click="resetSlug"
 					>
 						Générer depuis le titre

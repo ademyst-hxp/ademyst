@@ -23,6 +23,10 @@ import Box from "~/components/base/Box.vue";
 import Info from "~/components/banners/Info.vue";
 import WarningBox from "~/components/banners/Warning.vue";
 import SettingRow from "~/components/elements/notifications/SettingRow.vue";
+
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
+
 import { NOTIFICATION_CATEGORY_ICONS } from "~/utils/notifications";
 
 const { session, refresh: refreshSession } = useAuthSession();
@@ -33,23 +37,6 @@ const { $api } = useNuxtApp();
 if (!session.value) {
 	navigateTo("/auth/login");
 }
-
-definePageMeta({
-	title: "Notifications et mails | Ademyst",
-	description: "Choisissez les notifications que vous recevez par e-mail.",
-	middleware: ["auth"],
-});
-
-useHead({
-	title: "Notifications et mails | Ademyst",
-	meta: [
-		{
-			name: "description",
-			content:
-				"Choisissez les notifications que vous recevez par e-mail.",
-		},
-	],
-});
 
 /* -------------------------------------------------------------------------- */
 /*  Catégories                                                                */
@@ -168,56 +155,68 @@ const resetSettings = () => {
 watch(dirty, (isDirty) => {
 	if (isDirty) status.value = null;
 });
+
+definePageMeta({
+	title: "Notifications et mails | Ademyst",
+	description: "Choisissez les notifications que vous recevez par e-mail.",
+	middleware: ["auth"],
+});
+
+useHead({
+	title: "Notifications et mails | Ademyst",
+	meta: [
+		{
+			name: "description",
+			content:
+				"Choisissez les notifications que vous recevez par e-mail.",
+		},
+	],
+});
+
+usePage({
+	title: "Notifications et mails",
+	main: "session",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			console.log("Back clicked");
+			navigateTo("/settings");
+		},
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<nav
-			class="grid grid-cols-[auto_1fr_auto] items-center justify-center gap-4"
-		>
-			<Button
-				label="Retour"
-				variant="link"
-				:icon="ChevronLeftIcon"
-				:handler="() => navigateTo('/settings')"
-				class="justify-self-start"
-			/>
-			<h1 class="justify-self-center text-2xl font-bold font-title">
-				Notifications<template class="max-md:hidden">
-					et mails</template
-				>
-			</h1>
-		</nav>
-	</Teleport>
-
-	<WarningBox
-		v-if="account?.email && !account.confirmedAt"
-		title="Adresse e-mail non confirmée"
-	>
-		Confirmez votre adresse e-mail pour être sûr de recevoir les mails
-		ci-dessous.
-		<RouterLink
-			to="/settings/account"
-			class="font-semibold hover:underline"
-		>
-			Compte et accès
-		</RouterLink>
-	</WarningBox>
-
-	<p v-if="loadError" class="py-8 text-center text-sm text-danger">
-		Impossible de récupérer vos réglages.
-		<button class="font-semibold underline" @click="reload()">
-			Réessayer
-		</button>
-	</p>
+	<Header v-if="account?.email && !account.confirmedAt">
+		<WarningBox title="Adresse e-mail non confirmée">
+			Confirmez votre adresse e-mail pour être sûr de recevoir les mails
+			ci-dessous.
+			<RouterLink
+				to="/settings/account"
+				class="font-semibold hover:underline"
+			>
+				Compte et accès
+			</RouterLink>
+		</WarningBox>
+	</Header>
+	<Section v-if="loadError">
+		<p class="py-8 text-center text-sm text-danger">
+			Impossible de récupérer vos réglages.
+			<button class="font-semibold underline" @click="reload()">
+				Réessayer
+			</button>
+		</p>
+	</Section>
 
 	<template v-else>
-		<section class="flex flex-col gap-4">
+		<Section>
 			<h2 class="text-xl font-semibold font-title">E-mails</h2>
 			<p class="text-muted">
 				Toutes les notifications apparaissent toujours dans votre
 				<RouterLink
 					to="/inbox"
-					class="font-semibold text-primary hover:underline"
+					class="styled-link"
 				>
 					boîte de réception</RouterLink
 				>. Choisissez ici celles qui vous sont aussi envoyées par
@@ -266,9 +265,9 @@ watch(dirty, (isDirty) => {
 					{{ status.message }}
 				</p>
 			</div>
-		</section>
+		</Section>
 
-		<section class="flex flex-col gap-4">
+		<Section>
 			<h2 class="text-xl font-semibold font-title">Toujours envoyés</h2>
 			<Info title="Pour votre sécurité">
 				Les notifications de sécurité et de modération sont toujours
@@ -289,9 +288,9 @@ watch(dirty, (isDirty) => {
 					"
 				/>
 			</Box>
-		</section>
+		</Section>
 
-		<section class="flex flex-col gap-4">
+		<Section>
 			<h2 class="text-xl font-semibold font-title">
 				Vous cherchiez peut-être...
 			</h2>
@@ -315,6 +314,6 @@ watch(dirty, (isDirty) => {
 					},
 				]"
 			/>
-		</section>
+		</Section>
 	</template>
 </template>

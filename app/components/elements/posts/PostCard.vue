@@ -24,6 +24,16 @@ const props = withDefaults(
 	},
 );
 
+const emit = defineEmits<{
+	(event: "post-click"): void;
+}>();
+
+const handleContentClick = (event: MouseEvent) => {
+	if (event.target instanceof Element && event.target.closest("a")) return;
+
+	emit("post-click");
+};
+
 const { $md } = useNuxtApp();
 
 const isWarningDismissed = ref(false);
@@ -55,7 +65,7 @@ const hideSensitiveContent = () => {
 
 		<template v-if="data.flags.NFE && !isWarningDismissed">
 			<div
-				class="flex flex-col justify-center items-center gap-2 bg-warning/15 border border-warning rounded-xl text-center p-8 -mx-2 md:p-16"
+				class="flex flex-col justify-center items-center gap-2 bg-warning/15 border border-warning rounded-xl text-center p-8 md:p-16"
 			>
 				<ExclamationTriangleIcon class="text-warning h-12 w-12" />
 
@@ -88,8 +98,9 @@ const hideSensitiveContent = () => {
 			</div>
 
 			<div
-				class="break-after-all wrap-break-word post-content -mx-2 max-h-72 overflow-x-visible overflow-y-auto"
+				class="break-after-all wrap-break-word post-content max-h-72 overflow-x-visible overflow-y-auto cursor-pointer"
 				v-html="rendered || '<em>Vide.</em>'"
+				@click="handleContentClick"
 			/>
 		</template>
 

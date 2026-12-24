@@ -1,4 +1,3 @@
-```vue
 <script setup lang="ts">
 import {
 	EnvelopeIcon,
@@ -7,9 +6,13 @@ import {
 	ScaleIcon,
 } from "@heroicons/vue/24/outline";
 
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
+
 definePageMeta({
 	title: "Modération : Code de conduite",
-	description: "Règles de fonctionnement et code de conduite de l'équipe de modération d'Ademyst.",
+	description:
+		"Règles de fonctionnement et code de conduite de l'équipe de modération d'Ademyst.",
 	layout: "blog",
 });
 
@@ -26,41 +29,44 @@ useHead({
 		},
 	],
 });
+
+usePage({
+	title: "Code de conduite",
+	section: "moderation",
+	breadcrumb: [
+		{
+			label: "Accueil",
+			href: "/",
+		},
+		{
+			label: "Modération",
+			href: "/moderation",
+		},
+		{
+			label: "Code de conduite",
+			href: "/moderation/guidelines",
+		},
+	],
+});
 </script>
-
 <template>
-	<Teleport to="#header">
-		<h1 class="text-3xl font-bold text-center font-title">
-			Code de conduite
-		</h1>
-	</Teleport>
+	<Header>
+		<h2 class="text-3xl font-bold font-title">Règlement de modération</h2>
 
-	<header
-		class="flex flex-col gap-3 rounded-3xl bg-surface border border-surface-border p-6 md:p-8"
-	>
-		<div class="flex items-center gap-3 text-secondary">
-			<ShieldCheckIcon class="w-7 h-7" />
-			<span class="font-semibold">Équipe de modération</span>
+		<div class="flex flex-col gap-1">
+			<p class="text-muted">Dernière mise à jour : 29 octobre 2026</p>
+			<p class="text-muted">Entrée en vigueur : 06 novembre 2026</p>
 		</div>
+	</Header>
 
-		<h2 class="text-3xl font-bold font-title">
-			Règlement de modération
-		</h2>
-
-		<p class="text-muted">Dernière mise à jour : 29 octobre 2026</p>
-		<p class="text-muted">Entrée en vigueur : 06 novembre 2026</p>
-	</header>
-
-	<article
-		class="rounded-3xl bg-surface border border-surface-border p-6 md:p-8"
-	>
-		<div class="prose prose-surface max-w-none post-content -mx-2 md:-mx-4">
+	<article class="prose prose-surface max-w-none post-content">
+		<Section>
 			<h2 class="font-title">1. Objet et principes généraux</h2>
 
 			<p>
-				La modération d'Ademyst a pour mission de veiller au respect
-				des Conditions Générales d'Utilisation (CGU), de contenir les
-				abus et de limiter leur impact sur les utilisateurs et sur la
+				La modération d'Ademyst a pour mission de veiller au respect des
+				Conditions Générales d'Utilisation (CGU), de contenir les abus
+				et de limiter leur impact sur les utilisateurs et sur la
 				plateforme.
 			</p>
 
@@ -85,7 +91,8 @@ useHead({
 				La modération s'exerce selon une structure hiérarchique à trois
 				niveaux, définie par les grades des comptes.
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">2. Organisation et hiérarchie</h2>
 
 			<h3 class="font-title">
@@ -158,10 +165,10 @@ useHead({
 			</ul>
 
 			<p>
-				Les Modérateurs disposent de prérogatives plus étendues que
-				les Aides Modération. Ils doivent néanmoins exercer leurs
-				pouvoirs dans le respect des présentes règles, des CGU et de
-				la législation applicable.
+				Les Modérateurs disposent de prérogatives plus étendues que les
+				Aides Modération. Ils doivent néanmoins exercer leurs pouvoirs
+				dans le respect des présentes règles, des CGU et de la
+				législation applicable.
 			</p>
 
 			<h3 class="font-title">
@@ -177,8 +184,8 @@ useHead({
 
 			<p>
 				Ils disposent en outre d'une compétence de supervision interne
-				leur permettant d'intervenir sur les actes et les décisions
-				des Modérateurs lorsque ceux-ci présentent un problème de
+				leur permettant d'intervenir sur les actes et les décisions des
+				Modérateurs lorsque ceux-ci présentent un problème de
 				comportement, un abus de pouvoir ou un manquement aux règles.
 			</p>
 
@@ -190,12 +197,12 @@ useHead({
 					inférieurs ;
 				</li>
 				<li>
-					intervenir lorsqu'un Modérateur utilise ses permissions
-					de manière inappropriée ;
+					intervenir lorsqu'un Modérateur utilise ses permissions de
+					manière inappropriée ;
 				</li>
 				<li>
-					prendre les mesures internes appropriées, pouvant inclure
-					le retrait ou la restriction des permissions de modération.
+					prendre les mesures internes appropriées, pouvant inclure le
+					retrait ou la restriction des permissions de modération.
 				</li>
 			</ul>
 
@@ -211,12 +218,13 @@ useHead({
 				<ScaleIcon class="w-6 h-6 shrink-0" />
 
 				<p>
-					Les permissions de modération dépendent du grade attribué
-					au compte. Elles ne constituent pas un pouvoir personnel
+					Les permissions de modération dépendent du grade attribué au
+					compte. Elles ne constituent pas un pouvoir personnel
 					illimité sur les utilisateurs.
 				</p>
 			</div>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">
 				3. Traitement des signalements et sanctions
 			</h2>
@@ -230,56 +238,57 @@ useHead({
 			<p>
 				Chaque intervention doit être fondée sur les éléments
 				disponibles et sur les règles applicables. La seule existence
-				d'un signalement ne constitue pas, à elle seule, une preuve
-				de manquement.
+				d'un signalement ne constitue pas, à elle seule, une preuve de
+				manquement.
 			</p>
 
 			<p>
 				Les sanctions doivent être appliquées dans les limites des
 				pouvoirs accordés au grade concerné. Un membre de l'équipe de
-				modération ne peut pas s'attribuer des permissions relevant
-				d'un niveau hiérarchique supérieur.
+				modération ne peut pas s'attribuer des permissions relevant d'un
+				niveau hiérarchique supérieur.
 			</p>
 
 			<p>
-				Les décisions de modération ne doivent pas servir à régler
-				des différends personnels, à favoriser certains utilisateurs
-				ou à sanctionner une personne en raison d'un simple désaccord
-				avec les opinions qu'elle exprime.
+				Les décisions de modération ne doivent pas servir à régler des
+				différends personnels, à favoriser certains utilisateurs ou à
+				sanctionner une personne en raison d'un simple désaccord avec
+				les opinions qu'elle exprime.
 			</p>
 
 			<p>
 				La présente section définit le cadre général de traitement des
-				signalements. Les modalités détaillées de chaque sanction,
-				ses conditions d'application et les éventuelles procédures
-				de contestation relèvent des règles et fonctionnalités
-				spécifiques mises en place par Ademyst.
+				signalements. Les modalités détaillées de chaque sanction, ses
+				conditions d'application et les éventuelles procédures de
+				contestation relèvent des règles et fonctionnalités spécifiques
+				mises en place par Ademyst.
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">
 				4. Bénévolat et absence d'obligation de performance
 			</h2>
 
 			<p>
-				La plupart des fonctions de modération sur Ademyst sont
-				exercées à titre bénévole. Elles reposent sur la participation
-				volontaire de personnes souhaitant contribuer au bon
-				fonctionnement de la plateforme.
+				La plupart des fonctions de modération sur Ademyst sont exercées
+				à titre bénévole. Elles reposent sur la participation volontaire
+				de personnes souhaitant contribuer au bon fonctionnement de la
+				plateforme.
 			</p>
 
 			<p>
 				Sauf engagement distinct expressément accepté par la personne
-				concernée, l'attribution d'un grade de modération ne crée
-				aucune obligation de disponibilité, de permanence, de volume
-				minimal de signalements traités ou de résultat à atteindre.
+				concernée, l'attribution d'un grade de modération ne crée aucune
+				obligation de disponibilité, de permanence, de volume minimal de
+				signalements traités ou de résultat à atteindre.
 			</p>
 
 			<p>
 				Sous réserve du respect des présentes règles, des CGU et des
-				autres dispositions légales applicables, le titulaire d'un
-				grade de modération n'est soumis à aucune obligation générale
-				de rendre compte de son activité, de justifier une absence
-				ou d'atteindre des objectifs de performance.
+				autres dispositions légales applicables, le titulaire d'un grade
+				de modération n'est soumis à aucune obligation générale de
+				rendre compte de son activité, de justifier une absence ou
+				d'atteindre des objectifs de performance.
 			</p>
 
 			<p>
@@ -294,23 +303,23 @@ useHead({
 				règles, ni l'utilisation des outils de modération à des fins
 				étrangères à leur objet.
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">
 				5. Supervision et maintien des permissions
 			</h2>
 
 			<p>
-				Dans un souci de sécurité, de fiabilité et d'optimisation de
-				la plateforme, Ademyst se réserve le droit de superviser
-				l'activité réalisée au moyen des permissions de modération.
+				Dans un souci de sécurité, de fiabilité et d'optimisation de la
+				plateforme, Ademyst se réserve le droit de superviser l'activité
+				réalisée au moyen des permissions de modération.
 			</p>
 
 			<p>
 				Cette supervision peut notamment porter sur les sanctions
-				appliquées, le traitement des signalements et l'utilisation
-				des outils mis à disposition, dans le respect des règles
-				applicables en matière de protection des données et de
-				confidentialité.
+				appliquées, le traitement des signalements et l'utilisation des
+				outils mis à disposition, dans le respect des règles applicables
+				en matière de protection des données et de confidentialité.
 			</p>
 
 			<p>
@@ -326,7 +335,8 @@ useHead({
 					ou raisonnablement suspectée ;
 				</li>
 				<li>
-					un manquement aux présentes règles ou aux CGU est identifié ;
+					un manquement aux présentes règles ou aux CGU est identifié
+					;
 				</li>
 				<li>
 					une évolution technique, organisationnelle ou fonctionnelle
@@ -347,52 +357,54 @@ useHead({
 
 			<p>
 				La qualité de bénévole et l'absence d'obligation de performance
-				ne confèrent donc aucun droit acquis au maintien d'un grade
-				ou des permissions qui lui sont associées.
+				ne confèrent donc aucun droit acquis au maintien d'un grade ou
+				des permissions qui lui sont associées.
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">
 				6. Responsabilité et limites de la fonction
 			</h2>
 
 			<p>
 				Chaque membre de l'équipe de modération est tenu de respecter
-				les règles applicables à son activité sur Ademyst, notamment
-				les présentes dispositions, les CGU et la législation pertinente.
+				les règles applicables à son activité sur Ademyst, notamment les
+				présentes dispositions, les CGU et la législation pertinente.
 			</p>
 
 			<p>
-				Les permissions accordées sont limitées à celles prévues par
-				le système de grades et les outils de la plateforme. Elles
-				ne constituent ni une autorisation générale d'agir au nom
-				d'Ademyst en dehors de ce cadre, ni un pouvoir illimité sur
-				les utilisateurs.
+				Les permissions accordées sont limitées à celles prévues par le
+				système de grades et les outils de la plateforme. Elles ne
+				constituent ni une autorisation générale d'agir au nom d'Ademyst
+				en dehors de ce cadre, ni un pouvoir illimité sur les
+				utilisateurs.
 			</p>
 
 			<p>
 				Les membres de l'équipe ne doivent pas détourner leurs
-				permissions, intervenir arbitrairement ou utiliser leur
-				position à des fins personnelles.
+				permissions, intervenir arbitrairement ou utiliser leur position
+				à des fins personnelles.
 			</p>
 
 			<p>
 				Ademyst conserve la faculté de prendre les mesures nécessaires
-				au bon fonctionnement de la plateforme, y compris à l'égard
-				des membres de sa propre équipe.
+				au bon fonctionnement de la plateforme, y compris à l'égard des
+				membres de sa propre équipe.
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">7. Évolution du règlement</h2>
 
 			<p>
-				Le présent règlement peut être modifié afin de tenir compte
-				de l'évolution des fonctionnalités, de l'organisation de la
+				Le présent règlement peut être modifié afin de tenir compte de
+				l'évolution des fonctionnalités, de l'organisation de la
 				modération, des besoins de sécurité ou des obligations légales
 				d'Ademyst.
 			</p>
 
 			<p>
-				Les membres de l'équipe de modération sont tenus de respecter
-				la version applicable du règlement dans le cadre de leurs
+				Les membres de l'équipe de modération sont tenus de respecter la
+				version applicable du règlement dans le cadre de leurs
 				interventions.
 			</p>
 
@@ -400,8 +412,8 @@ useHead({
 				En cas de contradiction entre les permissions techniques
 				effectivement accordées et les règles définissant les pouvoirs
 				d'un grade, les présentes dispositions définissent le cadre
-				normatif attendu. Les anomalies techniques ou incohérences
-				de permissions doivent être signalées et corrigées par les
+				normatif attendu. Les anomalies techniques ou incohérences de
+				permissions doivent être signalées et corrigées par les
 				personnes habilitées.
 			</p>
 
@@ -416,20 +428,20 @@ useHead({
 				<p>
 					Les permissions de modération sont accordées pour protéger
 					la qualité des échanges et le bon fonctionnement d'Ademyst.
-					Elles constituent une prérogative fonctionnelle, et non
-					un pouvoir personnel sur les utilisateurs. Leur exercice
-					demeure encadré par les règles de la plateforme, tandis
-					que leur maintien relève de la décision d'Ademyst.
+					Elles constituent une prérogative fonctionnelle, et non un
+					pouvoir personnel sur les utilisateurs. Leur exercice
+					demeure encadré par les règles de la plateforme, tandis que
+					leur maintien relève de la décision d'Ademyst.
 				</p>
 			</div>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">8. Contact</h2>
 
 			<p>
 				Pour toute question relative au présent règlement ou au
-				fonctionnement de la modération, vous pouvez contacter
-				l'équipe d'Ademyst par les moyens de contact officiels
-				de la plateforme.
+				fonctionnement de la modération, vous pouvez contacter l'équipe
+				d'Ademyst par les moyens de contact officiels de la plateforme.
 			</p>
 
 			<div
@@ -444,7 +456,6 @@ useHead({
 					</span>
 				</div>
 			</div>
-		</div>
+		</Section>
 	</article>
 </template>
-```

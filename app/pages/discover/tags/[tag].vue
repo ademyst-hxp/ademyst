@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import ArrowPathIcon from "@heroicons/vue/24/outline/ArrowPathIcon";
-import ChevronLeftIcon from "@heroicons/vue/24/outline/ChevronLeftIcon";
+import { ArrowPathIcon, MagnifyingGlassIcon } from "@heroicons/vue/24/outline";
 
 import type { Hashtag, Post } from "~~/shared/models/interactions";
 
-import Button from "~/components/Button.vue";
 import Box from "~/components/base/Box.vue";
 import PostBox from "~/components/elements/posts/Post.vue";
 import Warning from "~/components/banners/Warning.vue";
@@ -120,16 +118,23 @@ definePageMeta({
 });
 
 useHead(() => ({
-	title: hashtag.value ? `#${hashtag.value.tag} | Ademyst` : "Tag | Ademyst",
+	title: tag.value ? `#${tag.value} | Ademyst` : "Tag | Ademyst",
 }));
+
+usePage({
+	title: tag.value ? `#${tag.value}` : "Tag",
+	actions: [
+		{
+			icon: MagnifyingGlassIcon,
+			label: "Recherche",
+			onClick: () => navigateTo({ name: "search" }),
+		},
+	],
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<h1 class="text-3xl font-bold text-center font-title">Recherche</h1>
-	</Teleport>
-
 	<Teleport to="#side-right">
-		<Box>
+		<Section>
 			<div class="flex flex-col">
 				<h1 class="text-2xl font-bold font-title">
 					#{{ hashtag?.tag || tag }}
@@ -151,10 +156,10 @@ useHead(() => ({
 				contenir de la nudité ou des contenus sensibles. Soyez prudent
 				lors de la navigation.
 			</Warning>
-		</Box>
+		</Section>
 	</Teleport>
 
-	<section class="flex flex-col gap-2">
+	<Section>
 		<div
 			v-if="error"
 			class="rounded-2xl border border-danger/40 bg-danger/10 p-4 text-danger"
@@ -164,7 +169,7 @@ useHead(() => ({
 
 		<div
 			v-else-if="!loading && posts.length === 0"
-			class="flex flex-col items-center gap-2 rounded-2xl border border-surface-border p-8 text-center"
+			class="flex flex-col items-center gap-2 text-center"
 		>
 			<p class="font-semibold">Aucune publication trouvée</p>
 			<p class="text-sm text-surface-text-muted">
@@ -172,8 +177,13 @@ useHead(() => ({
 			</p>
 		</div>
 
-		<PostBox v-for="post in posts" :key="post.id" :data="post" />
-	</section>
+		<PostList
+			:posts="posts"
+			triggerPostVisit
+			class="-mx-4 sm:-mx-8"
+			@post-click="(post: any) => navigateTo('/posts/' + post.id)"
+		/>
+	</Section>
 
 	<div ref="sentinel" class="flex justify-center py-6 text-muted">
 		<ArrowPathIcon

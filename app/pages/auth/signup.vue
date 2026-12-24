@@ -312,14 +312,11 @@ useHead({
 });
 </script>
 <template>
-	<div class="flex justify-center items-center w-full px-8">
-		<Button
-			:icon="HomeIcon"
-			label="Retourner sur la page d'accueil"
-			variant="link"
-			size="medium"
-			handler="/"
-		/>
+	<div class="flex justify-center items-center w-full">
+		<RouterLink to="/" class="styled-link flex items-center gap-2">
+			<HomeIcon class="w-5 h-5" />
+			Retour à l'accueil
+		</RouterLink>
 	</div>
 	<Box class="w-full md:max-w-lg">
 		<h1 class="text-2xl text-center font-bold font-title">
@@ -549,19 +546,19 @@ useHead({
 			</Input>
 			<p class="text-surface-text-muted text-sm">
 				En vous inscrivant, vous acceptez nos
-				<Button
-					label="conditions d'utilisation"
-					variant="link"
-					handler="/legal/terms-of-service"
-					class="inline"
-				/>
+				<RouterLink
+					to="/legal/terms-of-service"
+					class="styled-link inline"
+				>
+					conditions d'utilisation
+				</RouterLink>
 				et notre
-				<Button
-					label="politique de confidentialité"
-					variant="link"
-					handler="/legal/privacy-policy"
-					class="inline"
-				/>
+				<RouterLink
+					to="/legal/privacy-policy"
+					class="styled-link inline"
+				>
+					politique de confidentialité
+				</RouterLink>
 				.
 			</p>
 			<div class="flex justify-center items-center gap-4 w-full">

@@ -6,9 +6,10 @@ import type { Sanction } from "~~/shared/models/sanctions";
 import type { Badge } from "~~/shared/models/shop";
 import { LEVELS } from "~~/shared/consts/labels";
 
-import { BuildingOffice2Icon, MapPinIcon } from "@heroicons/vue/24/solid";
+import { ChevronLeftIcon } from "@heroicons/vue/24/solid";
 
 import Box from "~/components/base/Box.vue";
+import Section from "~/components/page/Section.vue";
 import FilterSelect from "~/components/forms/FilterSelect.vue";
 import ProfileReportView from "~/components/elements/moderation/ProfileReport.vue";
 import SanctionView from "~/components/elements/moderation/Sanction.vue";
@@ -23,7 +24,7 @@ const route = useRoute();
 const { $api } = useNuxtApp();
 
 definePageMeta({
-	layout: "profile",
+	layout: "default",
 	middleware: ["auth", "moderation"],
 });
 
@@ -165,16 +166,12 @@ const tab = ref<
 	"overview" | "reports" | "warnings" | "sanctions" | "new_sanction"
 >("overview");
 
-const tabs = computed<{ name: string; value: string }[]>(() => {
-	let _tabs = [
-		{ name: "Aperçu", value: "overview" },
-		{ name: "Signalements", value: "reports" },
-		{ name: "Avertissements", value: "warnings" },
-		{ name: "Sanctions", value: "sanctions" },
-	];
-
-	return _tabs;
-});
+const tabs = ref<{ label: string; value: string }[]>([
+	{ label: "Aperçu", value: "overview" },
+	{ label: "Signalements", value: "reports" },
+	{ label: "Avertissements", value: "warnings" },
+	{ label: "Sanctions", value: "sanctions" },
+]);
 
 /**********/
 const newSanction = ref<Sanction>(
@@ -211,74 +208,28 @@ useHead({
 	],
 });
 
+usePage({
+	title: `Modération de ${profile.value?.displayName ?? profile.value?.name ?? "Ghost"}`,
+	canGoBack: true,
+	back: {
+		label: "Retour au profil",
+		icon: ChevronLeftIcon,
+		onClick: () => navigateTo(`/@${profile.value?.name ?? ""}`),
+	},
+	tabbar: {
+		tabs: tabs.value,
+		modelValue: tab.value,
+		onUpdate: (newValue: string) => {
+			tab.value = newValue as typeof tab.value;
+		},
+	},
+});
+
 const focusedBadge = ref<Badge | null>(null);
 </script>
 <template>
-	<Teleport to="#header">
-		<section class="flex gap-4 items-center">
-			<img
-				:src="`/api/v1/users/${profile?.name}/avatar.webp`"
-				class="w-24 h-24 rounded-full"
-			/>
-
-			<div class="-space-y-2">
-				<div
-					v-if="pending"
-					class="bg-muted rounded-full h-3 w-32 animate-pulse"
-				/>
-
-				<h1 v-else class="flex items-center gap-2 text-3xl font-bold">
-					{{
-						profile?.displayName ??
-						(profile?.name ? `@${profile.name}` : "Ghost")
-					}}
-					<img
-						v-if="profile?.badge"
-						:src="`/api/v1/badges/${profile?.badge?.id}/icon.png`"
-						:alt="profile?.badge?.name"
-						class="h-6 w-6"
-					/>
-				</h1>
-
-				<div
-					v-if="pending"
-					class="bg-muted rounded-full h-3 w-24 animate-pulse"
-				/>
-
-				<span v-else class="text-muted text-lg font-semibold">
-					{{ `@${profile?.name ?? "ghost"}` }}
-				</span>
-			</div>
-		</section>
-
-		<section class="flex flex-col gap-2">
-			<ul>
-				<li>
-					<RouterLink
-						:to="`/@${profile?.name}`"
-						class="text-primary font-medium hover:underline"
-					>
-						Voir le profil
-					</RouterLink>
-				</li>
-				<li>
-					<RouterLink
-						:to="`/@${profile?.name}/subscription`"
-						class="text-primary font-medium hover:underline"
-					>
-						Gérer les abonnements
-					</RouterLink>
-				</li>
-			</ul>
-		</section>
-	</Teleport>
-
-	<div class="lg:flex lg:justify-end">
-		<TabBar v-model="tab" :tabs="tabs" />
-	</div>
-
-	<section v-if="tab === 'overview'" class="space-y-2">
-		<h2 class="px-8 text-2xl font-bold">Aperçu</h2>
+	<Section v-if="tab === 'overview'">
+		<h2 class="text-2xl font-bold font-title">Aperçu</h2>
 		<div
 			class="grid grid-cols-1 gap-2 sm:grid-cols-2 md:max-lg:grid-cols-3 xl:grid-cols-3"
 		>
@@ -323,12 +274,10 @@ const focusedBadge = ref<Badge | null>(null);
 				<span class="text-muted">Sanctions & Avert.</span>
 			</Box>
 		</div>
-	</section>
+	</Section>
 
-	<section v-if="tab === 'reports'" class="space-y-2">
-		<div class="flex flex-col -space-y-1 px-8">
-			<h2 class="text-2xl font-bold">Signalements</h2>
-		</div>
+	<Section v-if="tab === 'reports'">
+		<h2 class="text-2xl font-bold font-title">Signalements</h2>
 		<FilterSelect
 			id="report-status"
 			v-model="reportStatus"
@@ -353,19 +302,17 @@ const focusedBadge = ref<Badge | null>(null);
 				:handlable="true"
 			/>
 		</div>
-	</section>
+	</Section>
 
-	<section v-if="tab === 'sanctions'" class="space-y-2">
-		<div class="flex flex-col -space-y-1 px-8">
-			<div class="flex items-center">
-				<h2 class="text-2xl font-bold">Sanctions</h2>
-				<div class="grow"></div>
-				<Button
-					:handler="() => (tab = 'new_sanction')"
-					label="Nouvelle sanction"
-					size="small"
-				/>
-			</div>
+	<Section v-if="tab === 'sanctions'">
+		<div class="flex items-center">
+			<h2 class="text-2xl font-bold font-title">Sanctions</h2>
+			<div class="grow"></div>
+			<Button
+				:handler="() => (tab = 'new_sanction')"
+				label="Nouvelle sanction"
+				size="small"
+			/>
 		</div>
 		<FilterSelect
 			id="sanction-state"
@@ -390,12 +337,10 @@ const focusedBadge = ref<Badge | null>(null);
 				:data="sanction"
 			/>
 		</div>
-	</section>
+	</Section>
 
-	<section v-if="tab === 'warnings'" class="space-y-2">
-		<div class="flex flex-col -space-y-1 px-8">
-			<h2 class="text-2xl font-bold">Avertissements</h2>
-		</div>
+	<Section v-if="tab === 'warnings'">
+		<h2 class="text-2xl font-bold font-title">Avertissements</h2>
 		<FilterSelect
 			id="warning-state"
 			v-model="sanctionState"
@@ -417,12 +362,10 @@ const focusedBadge = ref<Badge | null>(null);
 			:key="sanction.id"
 			:data="sanction"
 		/>
-	</section>
+	</Section>
 
-	<section v-if="tab === 'new_sanction'" class="space-y-2">
-		<div class="flex flex-col -space-y-1 px-8">
-			<h2 class="text-2xl font-bold">Nouvelle sanction</h2>
-		</div>
+	<Section v-if="tab === 'new_sanction'">
+		<h2 class="text-2xl font-bold font-title">Nouvelle sanction</h2>
 		<Box>
 			<form class="flex flex-col gap-4" @submit.prevent="() => {}">
 				<div class="flex flex-col gap-1">
@@ -467,7 +410,7 @@ const focusedBadge = ref<Badge | null>(null);
 				/>
 			</form>
 		</Box>
-	</section>
+	</Section>
 
 	<BadgeInfo
 		v-if="focusedBadge"

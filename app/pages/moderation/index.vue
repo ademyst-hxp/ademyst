@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import Box from "~/components/base/Box.vue";
 
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
+
 import { LEVELS } from "~~/shared/consts/labels";
 
 const { $api } = useNuxtApp();
@@ -70,15 +73,27 @@ useHead({
 		},
 	],
 });
+
+usePage({
+	title: "Espace Modération",
+
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<h1 class="text-3xl font-bold text-center font-title">
-			Espace Modération
-		</h1>
-	</Teleport>
+	<Header>
+		<h1 class="text-3xl font-bold font-title">Espace Modération</h1>
 
-	<section class="flex flex-col gap-2">
+		<div class="flex flex-col gap-1">
+			<p class="text-surface-text-muted">
+				Votre grade: {{ levelLabel }}
+			</p>
+			<p class="text-surface-text-muted">
+				Description: {{ levelDescription }}
+			</p>
+		</div>
+	</Header>
+
+	<Section>
 		<h2 class="text-2xl font-bold font-title text-center">
 			Vue d'ensemble
 		</h2>
@@ -112,8 +127,8 @@ useHead({
 				/>
 			</Box>
 		</div>
-	</section>
-	<section class="flex flex-col gap-2">
+	</Section>
+	<Section>
 		<h2 class="text-2xl font-bold font-title text-center">
 			Signalements récents
 		</h2>
@@ -156,8 +171,8 @@ useHead({
 				<span class="text-muted">Pensées signalées</span>
 			</Box>
 		</div>
-	</section>
-	<section class="flex flex-col gap-2">
+	</Section>
+	<Section>
 		<h2 class="text-2xl font-bold font-title text-center">
 			Gérer les membres de l'équipe
 		</h2>
@@ -172,5 +187,5 @@ useHead({
 				:handler="() => navigateTo('/moderation/team')"
 			/>
 		</Box>
-	</section>
+	</Section>
 </template>

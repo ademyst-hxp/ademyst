@@ -7,6 +7,8 @@ import {
 import Info from "~/components/banners/Info.vue";
 import Button from "~/components/Button.vue";
 
+import Section from "~/components/page/Section.vue";
+
 import type { DataExport, DataExportStatus } from "~~/shared/models/exports";
 
 type ListResponse = {
@@ -120,7 +122,7 @@ const downloadExport = async (item: DataExport) => {
 };
 </script>
 <template>
-	<section id="export-data" class="flex flex-col gap-4 scroll-mt-24">
+	<Section id="export-data" class="scroll-mt-24">
 		<h2 class="text-xl font-semibold font-title">Exporter mes données</h2>
 		<p class="text-muted">
 			Récupérez une copie de vos données personnelles (compte, profil,
@@ -183,5 +185,5 @@ const downloadExport = async (item: DataExport) => {
 				/>
 			</li>
 		</ul>
-	</section>
+	</Section>
 </template>

@@ -46,7 +46,7 @@ const root = computed<BlogRootSlug>(() => {
 });
 
 const rootTabs = BLOG_ROOTS.map((item) => ({
-	name: item.title,
+	label: item.title,
 	value: item.slug,
 }));
 

@@ -264,15 +264,15 @@ onMounted(() => window.addEventListener("beforeunload", warnBeforeUnload));
 onBeforeUnmount(() =>
 	window.removeEventListener("beforeunload", warnBeforeUnload),
 );
+
+usePage({
+	title: isNew
+		? "Nouvelle section | Blog | Ademyst"
+		: `Éditer la section « ${form.title || "…" } » | Blog | Ademyst`,
+	section: "blog",
+});
 </script>
-
 <template>
-	<Teleport to="#header">
-		<h1 class="text-3xl font-bold text-center font-title">
-			{{ isNew ? "Nouvelle section" : "Modifier la section" }}
-		</h1>
-	</Teleport>
-
 	<div v-if="notFound" class="flex flex-col items-center gap-4 py-8">
 		<EmptyData
 			title="Section introuvable"
@@ -366,7 +366,7 @@ onBeforeUnmount(() =>
 					<button
 						v-if="!isRoot && !slugFollowsTitle && form.title"
 						type="button"
-						class="w-fit text-primary hover:underline"
+						class="w-fit styled-link text-text"
 						@click="resetSlug"
 					>
 						Générer depuis le titre
