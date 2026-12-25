@@ -2,10 +2,10 @@
 	Default layout with asides
 -->
 <script setup lang="ts">
+import Navbar from "~/components/page/Navbar.vue";
 import Toolbar from "~/components/page/Toolbar.vue";
 import Sidebar from "~/components/page/Sidebar.vue";
 import TabBar from "~/components/TabBar.vue";
-import { computed, toValue } from "vue";
 
 const page = usePage();
 
@@ -106,7 +106,9 @@ const tabbarValue = computed(() => toValue(page.value.tabbar?.modelValue) ?? "")
 			</footer>
 		</main>
 
-		<div id="navigation" class="navigation-wrapper" />
+		<nav id="navigation" class="navigation-wrapper flex items-center justify-between bg-surface text-surface-text border-t border-surface-border px-4">
+			<Navbar />
+		</nav>
 
 		<aside
 			id="side-right"
@@ -178,7 +180,7 @@ const tabbarValue = computed(() => toValue(page.value.tabbar?.modelValue) ?? "")
 @media (max-width: 640px) {
 	.layout-grid {
 		grid-template-columns: 1fr;
-		grid-template-rows: 80px var(--tabbar-height) minmax(0, 1fr) 96px;
+		grid-template-rows: 80px var(--tabbar-height) minmax(0, 1fr) 72px;
 		grid-template-areas:
 			"header"
 			"tabbar"
@@ -191,7 +193,7 @@ const tabbarValue = computed(() => toValue(page.value.tabbar?.modelValue) ?? "")
 	}
 
 	.navigation-wrapper {
-		display: block;
+		display: flex;
 		grid-area: navigation;
 	}
 }

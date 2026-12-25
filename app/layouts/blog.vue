@@ -2,6 +2,7 @@
 	Default layout with asides
 -->
 <script setup lang="ts">
+import Navbar from "~/components/page/Navbar.vue";
 import Toolbar from "~/components/page/Toolbar.vue";
 import Sidebar from "~/components/page/Sidebar.vue";
 import Breadcrumb from "~/components/page/Breadcrumb.vue";
@@ -99,7 +100,9 @@ const page = usePage();
 			</footer>
 		</main>
 
-		<div id="navigation" class="navigation-wrapper" />
+		<nav id="navigation" class="navigation-wrapper flex items-center justify-between bg-surface text-surface-text border-t border-surface-border px-4">
+			<Navbar />
+		</nav>
 
 		<aside
 			id="side-right"
@@ -168,7 +171,7 @@ const page = usePage();
 @media (max-width: 640px) {
 	.layout-grid {
 		grid-template-columns: 1fr;
-		grid-template-rows: 80px 64px minmax(0, 1fr) 96px;
+		grid-template-rows: 80px 64px minmax(0, 1fr) 72px;
 		grid-template-areas:
 			"header"
 			"breadcrumb"
