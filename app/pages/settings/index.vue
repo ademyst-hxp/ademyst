@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import {
+	ArrowRightStartOnRectangleIcon,
 	BellSnoozeIcon,
 	CheckBadgeIcon,
 	ChevronRightIcon,
+	DocumentTextIcon,
 	EyeIcon,
 	GlobeAltIcon,
 	KeyIcon,
 	LightBulbIcon,
+	ScaleIcon,
 	ShareIcon,
 	ShieldCheckIcon,
 	UserIcon,
@@ -18,7 +21,7 @@ import Box from "~/components/base/Box.vue";
 import Header from "~/components/page/Header.vue";
 import Section from "~/components/page/Section.vue";
 
-const { session, refresh } = useAuthSession();
+const { session, refresh, logout } = useAuthSession();
 await refresh();
 
 if (!session.value) {
@@ -144,6 +147,39 @@ usePage({
 					label: 'Inviter tes amis',
 					icon: ShareIcon,
 					handler: '/settings/invite',
+				},
+			]"
+		/>
+		<Actions
+			scale="sm"
+			:actions="[
+				{
+					label: 'Mentions légales',
+					icon: ScaleIcon,
+					handler: '/legal/mentions',
+				},
+				{
+					label: 'Conditions Générales d\'Utilisation',
+					icon: DocumentTextIcon,
+					handler: '/legal/terms',
+				},
+				{
+					label: 'Politique de confidentialité',
+					icon: ShieldCheckIcon,
+					handler: '/legal/privacy',
+				},
+			]"
+		/>
+		<Actions
+			scale="sm"
+			:actions="[
+				{
+					label: 'Se déconnecter',
+					icon: ArrowRightStartOnRectangleIcon,
+					handler: () => {
+						logout();
+						navigateTo('/auth/login');
+					},
 				},
 			]"
 		/>
