@@ -27,6 +27,7 @@ const page = usePage();
 				:main="page.main"
 				:actions="page.actions"
 				:back="page.back"
+				:canGoBack="page.canGoBack"
 				:tabs="page.tabbar?.tabs"
 			/>
 		</div>

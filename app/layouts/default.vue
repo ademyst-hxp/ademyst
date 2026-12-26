@@ -32,6 +32,7 @@ const tabbarValue = computed(() => toValue(page.value.tabbar?.modelValue) ?? "")
 				:main="page.main"
 				:actions="page.actions"
 				:back="page.back"
+				:canGoBack="page.canGoBack"
 				:tabs="page.tabbar?.tabs"
 			/>
 		</div>

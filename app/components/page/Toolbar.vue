@@ -14,9 +14,11 @@ const props = withDefaults(
 			label?: string;
 			onClick: () => void;
 		};
+		canGoBack?: boolean;
 	}>(),
 	{
 		main: null,
+		canGoBack: false,
 	},
 );
 
@@ -25,6 +27,8 @@ const { session, refresh: refreshSession } = useAuthSession();
 await refreshSession();
 
 import ProfileRow from "~/components/elements/profile/ProfileRow.vue";
+
+import { ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
 const loading = ref<(() => void)[]>([]);
 
@@ -43,13 +47,17 @@ const handleActionClick = async (action: {
 		loading.value = loading.value.filter((fn) => fn !== action.onClick);
 	}
 };
+
+const isBackAvailable = computed(
+	() => props.canGoBack && useRouter().options.history.state.back,
+);
 </script>
 <template>
 	<component
-		v-if="back"
-		:is="back.icon"
+		v-if="back || isBackAvailable"
+		:is="back?.icon || ChevronLeftIcon"
 		class="opacity-75 w-8 h-8 mr-2 cursor-pointer duration-150 hover:opacity-100"
-		@click="back.onClick"
+		@click="back?.onClick || $router.back"
 	/>
 	<h1 v-if="title && main === null" class="text-2xl font-bold font-title">
 		{{ title }}
