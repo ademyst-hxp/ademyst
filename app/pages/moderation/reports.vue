@@ -9,7 +9,7 @@ import ProfileReportBox from "~/components/elements/moderation/ProfileReport.vue
 
 import EmptyData from "~/components/page/EmptyData.vue";
 
-import { ArrowPathIcon } from "@heroicons/vue/24/outline";
+import { ArrowPathIcon, ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
 const { $api } = useNuxtApp();
 
@@ -90,6 +90,7 @@ usePage({
 			onClick: () => refreshReports(),
 		},
 	],
+	canGoBack: false,
 	tabbar: {
 		tabs: [
 			{ label: "Profils", value: "users" },

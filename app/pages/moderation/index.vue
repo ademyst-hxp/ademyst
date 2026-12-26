@@ -4,6 +4,8 @@ import Box from "~/components/base/Box.vue";
 import Header from "~/components/page/Header.vue";
 import Section from "~/components/page/Section.vue";
 
+import { ArrowPathIcon, ChevronLeftIcon } from "@heroicons/vue/24/outline";
+
 import { LEVELS } from "~~/shared/consts/labels";
 
 const { $api } = useNuxtApp();
@@ -76,7 +78,19 @@ useHead({
 
 usePage({
 	title: "Espace Modération",
-
+	canGoBack: false,
+	actions: [
+		{
+			icon: ArrowPathIcon,
+			label: "Rafraîchir",
+			onClick: refreshReports,
+		},
+	],
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => navigateTo("/"),
+	},
 });
 </script>
 <template>
@@ -84,9 +98,7 @@ usePage({
 		<h1 class="text-3xl font-bold font-title">Espace Modération</h1>
 
 		<div class="flex flex-col gap-1">
-			<p class="text-surface-text-muted">
-				Votre grade: {{ levelLabel }}
-			</p>
+			<p class="text-surface-text-muted">Votre grade: {{ levelLabel }}</p>
 			<p class="text-surface-text-muted">
 				Description: {{ levelDescription }}
 			</p>

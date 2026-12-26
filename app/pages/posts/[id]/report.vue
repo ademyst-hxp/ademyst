@@ -2,7 +2,7 @@
 import type { Post } from "~~/shared/models/interactions";
 import type { PostReport } from "~~/shared/models/reports";
 
-import { FlagIcon } from "@heroicons/vue/24/outline";
+import { FlagIcon, ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
 import Header from "~/components/page/Header.vue";
 import Section from "~/components/page/Section.vue";
@@ -113,6 +113,12 @@ useHead({
 
 usePage({
 	title: "Signaler une publication",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => navigateTo(`/posts/${postId}`),
+	},
 });
 </script>
 <template>

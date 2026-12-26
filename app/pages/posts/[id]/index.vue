@@ -215,6 +215,7 @@ usePage({
 			onClick: () => navigateTo(`/posts/${postId}/report`),
 		}
 	],
+	canGoBack: true,
 });
 </script>
 <template>

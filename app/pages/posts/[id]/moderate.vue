@@ -2,7 +2,6 @@
 import type { Post } from "~~/shared/models/interactions";
 import type { PostReport } from "~~/shared/models/reports";
 
-import Header from "~/components/page/Header.vue";
 import Section from "~/components/page/Section.vue";
 
 import Box from "~/components/base/Box.vue";
@@ -11,6 +10,8 @@ import EmptyData from "~/components/page/EmptyData.vue";
 
 import PostBox from "~/components/elements/posts/Post.vue";
 import PostReportView from "~/components/elements/moderation/PostReport.vue";
+
+import { ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
 const error = ref<string | null>(null);
 
@@ -180,6 +181,14 @@ usePage({
 		modelValue: tab,
 		onUpdate: (value: string) => {
 			tab.value = value as "post" | "reports" | "flags";
+		},
+	},
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			navigateTo(`/posts/${postId}`);
 		},
 	},
 });

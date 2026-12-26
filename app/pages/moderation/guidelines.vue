@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {
+	ChevronLeftIcon,
 	EnvelopeIcon,
 	LockClosedIcon,
-	ShieldCheckIcon,
 	ScaleIcon,
 } from "@heroicons/vue/24/outline";
 
@@ -47,6 +47,7 @@ usePage({
 			href: "/moderation/guidelines",
 		},
 	],
+	canGoBack: true,
 });
 </script>
 <template>

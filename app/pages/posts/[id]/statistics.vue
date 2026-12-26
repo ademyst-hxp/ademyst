@@ -5,7 +5,7 @@ import { LEVELS } from "~~/shared/consts/labels";
 import type { Post } from "~~/shared/models/interactions";
 import type { PostReport } from "~~/shared/models/reports";
 
-import { ExclamationCircleIcon } from "@heroicons/vue/24/outline";
+import { ExclamationCircleIcon, ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
 import Header from "~/components/page/Header.vue";
 import Section from "~/components/page/Section.vue";
@@ -181,6 +181,14 @@ usePage({
 		modelValue: tab.value,
 		onUpdate: (value: string) => {
 			tab.value = value as "hit" | "details" | "flags";
+		},
+	},
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			navigateTo(`/posts/${postId}`);
 		},
 	},
 });

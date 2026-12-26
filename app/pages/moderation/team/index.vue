@@ -136,6 +136,7 @@ usePage({
 		modelValue: tab.value,
 		onUpdate: (value) => (tab.value = value),
 	},
+	canGoBack: true,
 });
 </script>
 <template>

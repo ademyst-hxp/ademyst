@@ -6,6 +6,8 @@ import Section from "~/components/page/Section.vue";
 import Box from "~/components/base/Box.vue";
 import ProfileRow from "~/components/elements/profile/ProfileRow.vue";
 
+import { ChevronLeftIcon } from "@heroicons/vue/24/outline";
+
 const route = useRoute();
 const { session } = useAuthSession();
 const { assign, findProfile } = useTeam();
@@ -95,6 +97,12 @@ useHead({
 
 usePage({
 	title: "Gérer un membre",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => navigateTo("/moderation/team"),
+	},
 });
 </script>
 <template>
