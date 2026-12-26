@@ -4,6 +4,8 @@ import { type AppearanceSettings } from "~~/shared/models/settings";
 
 import { ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
+import Section from "~/components/page/Section.vue";
+
 const { session, refresh: refreshSession } = useAuthSession();
 await refreshSession();
 
@@ -17,34 +19,6 @@ if (!session.value) {
 const refresh = async () => {
 	Promise.all([await refreshSession(), await refreshSettings()]);
 };
-
-definePageMeta({
-	title: "Apparence & Accessibilité | Ademyst",
-	description: "Modifiez vos paramètres de compte et d'affichage.",
-	middleware: ["auth"],
-});
-
-useHead({
-	title: "Apparence & Accessibilité | Ademyst",
-	meta: [
-		{
-			name: "description",
-			content: "Modifiez vos paramètres de compte et d'affichage.",
-		},
-		{
-			name: "keywords",
-			content: "Beam, Ademyst, Paramètres",
-		},
-		{
-			name: "author",
-			content: "Ejnalo",
-		},
-		{
-			name: "viewport",
-			content: "width=device-width, initial-scale=1.0",
-		},
-	],
-});
 
 type SettingsResponse = {
 	status: "ok";
@@ -123,26 +97,52 @@ const saveSettings = async () => {
 		);
 	}
 };
+
+
+definePageMeta({
+	title: "Apparence & Accessibilité | Ademyst",
+	description: "Modifiez vos paramètres de compte et d'affichage.",
+	middleware: ["auth"],
+});
+
+useHead({
+	title: "Apparence & Accessibilité | Ademyst",
+	meta: [
+		{
+			name: "description",
+			content: "Modifiez vos paramètres de compte et d'affichage.",
+		},
+		{
+			name: "keywords",
+			content: "Beam, Ademyst, Paramètres",
+		},
+		{
+			name: "author",
+			content: "Ejnalo",
+		},
+		{
+			name: "viewport",
+			content: "width=device-width, initial-scale=1.0",
+		},
+	],
+});
+
+usePage({
+	title: "Apparence & Accessibilité",
+	main: "session",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			console.log("Back clicked");
+			navigateTo("/settings");
+		},
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<nav
-			class="grid grid-cols-[auto_1fr_auto] items-center justify-center gap-4"
-		>
-			<Button
-				label="Retour"
-				variant="link"
-				:icon="ChevronLeftIcon"
-				:handler="() => navigateTo('/settings')"
-				class="justify-self-start"
-			/>
-			<h1 class="justify-self-center text-2xl font-bold font-title">
-				Apparence & Accessibilité
-			</h1>
-		</nav>
-	</Teleport>
-
-	<section class="flex flex-col gap-4">
+	<Section>
 		<h2 class="text-xl font-semibold font-title">Thème</h2>
 		<p class="text-muted">
 			Choisissez le thème de l'application pour une expérience visuelle
@@ -227,8 +227,8 @@ const saveSettings = async () => {
 				@click="saveSettings()"
 			/>
 		</div>
-	</section>
-	<section class="flex flex-col gap-4">
+	</Section>
+	<Section>
 		<h2 class="text-xl font-semibold font-title">Police et taille</h2>
 		<div class="flex items-center gap-2">
 			<p class="font-medium">Taille de la police :</p>
@@ -279,5 +279,5 @@ const saveSettings = async () => {
 				:handler="refreshSettings"
 			/>
 		</div>
-	</section>
+	</Section>
 </template>

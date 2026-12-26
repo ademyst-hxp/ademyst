@@ -6,14 +6,17 @@ import {
 	ShieldCheckIcon,
 	XMarkIcon,
 } from "@heroicons/vue/24/outline";
-import SocialIcon from "~/components/profile/SocialIcon.vue";
+import SocialIcon from "~/components/elements/profile/SocialIcon.vue";
 
 import Actions from "~/components/base/Actions.vue";
 import Box from "~/components/base/Box.vue";
 import Popup from "~/components/base/Popup.vue";
 
-import Avatar from "~/components/profile/Avatar.vue";
-import ProfileBox from "~/components/profile/ProfileBox.vue";
+import Avatar from "~/components/elements/profile/Avatar.vue";
+import ProfileBox from "~/components/elements/profile/ProfileBox.vue";
+
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
 
 import type { Profile } from "~~/shared/models/profiles";
 
@@ -23,34 +26,6 @@ await refresh();
 if (!session.value) {
 	navigateTo("/auth/login");
 }
-
-definePageMeta({
-	title: "Modifier votre profil | Ademyst",
-	description: "Modifiez vos paramètres de compte et d'affichage.",
-	middleware: ["auth"],
-});
-
-useHead({
-	title: "Modifier votre profil | Ademyst",
-	meta: [
-		{
-			name: "description",
-			content: "Modifiez vos paramètres de compte et d'affichage.",
-		},
-		{
-			name: "keywords",
-			content: "Beam, Ademyst, Paramètres",
-		},
-		{
-			name: "author",
-			content: "Ejnalo",
-		},
-		{
-			name: "viewport",
-			content: "width=device-width, initial-scale=1.0",
-		},
-	],
-});
 
 const name = ref(session?.value?.profile.name || "");
 
@@ -225,25 +200,51 @@ const updateLink = async (linkId: string, updatedLink: any) => {
 const isNameConfirmationOpen = ref(false);
 const isNameMenuOpen = ref(false);
 const isAvatarMenuOpen = ref(false);
+
+definePageMeta({
+	title: "Modifier votre profil | Ademyst",
+	description: "Modifiez vos paramètres de compte et d'affichage.",
+	middleware: ["auth"],
+});
+
+useHead({
+	title: "Modifier votre profil | Ademyst",
+	meta: [
+		{
+			name: "description",
+			content: "Modifiez vos paramètres de compte et d'affichage.",
+		},
+		{
+			name: "keywords",
+			content: "Beam, Ademyst, Paramètres",
+		},
+		{
+			name: "author",
+			content: "Ejnalo",
+		},
+		{
+			name: "viewport",
+			content: "width=device-width, initial-scale=1.0",
+		},
+	],
+});
+
+usePage({
+	title: "Apparence & Accessibilité",
+	main: "session",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			console.log("Back clicked");
+			navigateTo("/settings");
+		},
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<nav
-			class="grid grid-cols-[auto_1fr_auto] items-center justify-center gap-4"
-		>
-			<Button
-				label="Retour"
-				variant="link"
-				:icon="ChevronLeftIcon"
-				:handler="() => navigateTo('/settings')"
-				class="justify-self-start"
-			/>
-			<h1 class="justify-self-center text-2xl font-bold font-title">
-				Modifier votre profil
-			</h1>
-		</nav>
-	</Teleport>
-	<section class="flex flex-col gap-2">
+	<Header>
 		<div class="flex flex-wrap gap-4">
 			<ProfileBox
 				:data="_profile"
@@ -319,8 +320,8 @@ const isAvatarMenuOpen = ref(false);
 				</div>
 			</div>
 		</div>
-	</section>
-	<section class="flex flex-col gap-2">
+	</Header>
+	<Section class="flex flex-col gap-2">
 		<Input
 			class="min-h-48 md:min-h-64"
 			type="textarea"
@@ -334,8 +335,8 @@ const isAvatarMenuOpen = ref(false);
 			variant="primary"
 			:handler="updateProfile"
 		/>
-	</section>
-	<section class="flex flex-col gap-2">
+	</Section>
+	<!--Section>
 		<h2 class="text-xl font-semibold font-title px-8">Liens</h2>
 		<div class="flex flex-col gap-2">
 			<Box scale="sm" layout="vertical-divide">
@@ -377,8 +378,8 @@ const isAvatarMenuOpen = ref(false);
 				</div>
 			</Box>
 		</div>
-	</section>
-	<section class="flex flex-col gap-2">
+	</Section-->
+	<Section>
 		<h2 class="text-xl font-semibold font-title px-8">
 			Vous cherchiez peut-être...
 		</h2>
@@ -402,7 +403,7 @@ const isAvatarMenuOpen = ref(false);
 				},
 			]"
 		/>
-	</section>
+	</Section>
 
 	<Popup v-if="isNameMenuOpen" @close="isNameMenuOpen = false">
 		<Box class="items-center justify-center w-full sm:w-lg">

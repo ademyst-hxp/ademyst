@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { type Account } from "~~/shared/models/accounts";
 
-import { AtSymbolIcon, ChevronLeftIcon, EyeSlashIcon, UserIcon } from "@heroicons/vue/24/outline";
+import {
+	ArrowPathIcon,
+	AtSymbolIcon,
+	ChevronLeftIcon,
+	ShieldCheckIcon,
+	UserIcon,
+} from "@heroicons/vue/24/outline";
+
+import Section from "~/components/page/Section.vue";
 
 import Actions from "~/components/base/Actions.vue";
 import Box from "~/components/base/Box.vue";
@@ -18,34 +26,6 @@ if (!session.value) {
 const refresh = async () => {
 	Promise.all([await refreshSession(), await refreshSettings()]);
 };
-
-definePageMeta({
-	title: "Compte & Accès | Ademyst",
-	description: "Modifiez vos paramètres de compte et d'affichage.",
-	middleware: ["auth"],
-});
-
-useHead({
-	title: "Compte & Accès | Ademyst",
-	meta: [
-		{
-			name: "description",
-			content: "Modifiez vos paramètres de compte et d'affichage.",
-		},
-		{
-			name: "keywords",
-			content: "Beam, Ademyst, Paramètres",
-		},
-		{
-			name: "author",
-			content: "Ejnalo",
-		},
-		{
-			name: "viewport",
-			content: "width=device-width, initial-scale=1.0",
-		},
-	],
-});
 
 type AccountResponse = {
 	status: "ok";
@@ -112,26 +92,58 @@ const askEmailConfirmation = async () => {
 onMounted(async () => {
 	await refreshSettings();
 });
+
+definePageMeta({
+	title: "Compte & Accès | Ademyst",
+	description: "Modifiez vos paramètres de compte et d'affichage.",
+	middleware: ["auth"],
+});
+
+useHead({
+	title: "Compte & Accès | Ademyst",
+	meta: [
+		{
+			name: "description",
+			content: "Modifiez vos paramètres de compte et d'affichage.",
+		},
+		{
+			name: "keywords",
+			content: "Beam, Ademyst, Paramètres",
+		},
+		{
+			name: "author",
+			content: "Ejnalo",
+		},
+		{
+			name: "viewport",
+			content: "width=device-width, initial-scale=1.0",
+		},
+	],
+});
+
+usePage({
+	title: "Compte & Accès",
+	main: "session",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			console.log("Back clicked");
+			navigateTo("/settings");
+		},
+	},
+	actions: [
+		{
+			icon: ArrowPathIcon,
+			label: "Rafraîchir",
+			onClick: () => refresh(),
+		},
+	],
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<nav
-			class="grid grid-cols-[auto_1fr_auto] items-center justify-center gap-4"
-		>
-			<Button
-				label="Retour"
-				variant="link"
-				:icon="ChevronLeftIcon"
-				:handler="() => navigateTo('/settings')"
-				class="justify-self-start"
-			/>
-			<h1 class="justify-self-center text-2xl font-bold font-title">
-				Compte & Accès
-			</h1>
-		</nav>
-	</Teleport>
-
-	<section class="flex flex-col gap-4">
+	<Section>
 		<h2 class="text-xl font-semibold font-title">Infos de connexion</h2>
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-2">
 			<Box class="flex-0 -space-y-1 md:col-span-2" scale="sm">
@@ -175,24 +187,23 @@ onMounted(async () => {
 			</Box>
 		</div>
 		<div class="flex flex-wrap items-center gap-4">
-			<Button
-				label="Modifier votre mot de passe"
-				variant="link"
-				:handler="() => navigateTo('/auth/sudo?action=change-password')"
-			/>
-			<Button
-				label="Modifier votre adresse e-mail"
-				variant="link"
-				:handler="() => navigateTo('/auth/sudo?action=change-email')"
-			/>
+			<RouterLink
+				to="/auth/sudo?action=change-password"
+				class="styled-link"
+			>
+				Modifier votre mot de passe
+			</RouterLink>
+			<RouterLink to="/auth/sudo?action=change-email" class="styled-link">
+				Modifier votre adresse e-mail
+			</RouterLink>
 			<Button
 				label="Supprimer votre compte"
 				variant="danger"
 				:handler="() => navigateTo('/auth/sudo?action=delete-account')"
 			/>
 		</div>
-	</section>
-	<section class="flex flex-col gap-4" v-if="!account?.confirmedAt">
+	</Section>
+	<Section v-if="!account?.confirmedAt">
 		<Box class="justify-center items-center">
 			<AtSymbolIcon
 				class="w-12 h-12 text-warning mx-auto md:w-16 md:h-16"
@@ -222,8 +233,8 @@ onMounted(async () => {
 				/>
 			</div>
 		</Box>
-	</section>
-	<section class="flex flex-col gap-4">
+	</Section>
+	<Section class="flex flex-col gap-4">
 		<h2 class="text-xl font-semibold font-title">
 			Vous cherchiez peut-être...
 		</h2>
@@ -238,11 +249,11 @@ onMounted(async () => {
 					},
 					{
 						label: 'Confidentialité',
-						icon: EyeSlashIcon,
+						icon: ShieldCheckIcon,
 						handler: '/settings/privacy',
 					},
 				]"
 			/>
 		</div>
-	</section>
+	</Section>
 </template>

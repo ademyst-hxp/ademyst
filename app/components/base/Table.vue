@@ -20,11 +20,11 @@ const props = withDefaults(
 
 .mystui-table td,
 .mystui-table th {
-	@apply px-4 py-3;
+	@apply text-left px-4 py-3;
 }
 
 .mystui-table th {
-	@apply bg-surface/20 text-surface-text-muted text-left font-semibold font-title border-b border-surface-border;
+	@apply bg-surface text-surface-text-muted text-left font-semibold font-title border-b border-surface-border;
 }
 
 .mystui-table td {
@@ -32,17 +32,23 @@ const props = withDefaults(
 }
 
 .mystui-table thead th {
-	@apply text-surface-text text-lg;
+	@apply text-lg;
 }
 
-.mystui-table tbody tr:nth-child(odd) td,
 .mystui-table tbody tr:nth-child(odd) th {
-	@apply bg-surface/60;
+	@apply bg-surface/50;
 }
 
-.mystui-table tbody tr:nth-child(even) td,
 .mystui-table tbody tr:nth-child(even) th {
-	@apply bg-surface/20;
+	@apply bg-surface;
+}
+
+.mystui-table tbody tr:nth-child(odd) td {
+	@apply bg-surface/50;
+}
+
+.mystui-table tbody tr:nth-child(even) td{
+	@apply bg-surface;
 }
 
 .mystui-table tbody tr:last-child td,

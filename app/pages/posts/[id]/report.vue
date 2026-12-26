@@ -2,10 +2,13 @@
 import type { Post } from "~~/shared/models/interactions";
 import type { PostReport } from "~~/shared/models/reports";
 
-import { FlagIcon } from "@heroicons/vue/24/outline";
+import { FlagIcon, ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
-import PostBox from "~/components/interactions/Post.vue";
-import PostReportBox from "~/components/moderation/PostReport.vue";
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
+
+import PostBox from "~/components/elements/posts/Post.vue";
+import PostReportBox from "~/components/elements/moderation/PostReport.vue";
 
 const error = ref<string | null>(null);
 
@@ -44,6 +47,38 @@ if (!session.value) {
 	navigateTo("/auth/login");
 }
 
+/*********************/
+
+const newReport = ref<PostReport>(
+	(() => {
+		const _report = emptyPostReport();
+		if (post.value) _report.reportedPost = post.value;
+		return _report;
+	})(),
+);
+
+watch(post, (value) => {
+	if (value) {
+		newReport.value.reportedPost = value;
+	}
+});
+
+const submitReport = async () => {
+	if (!post.value) return;
+
+	const response = await $api<PostReport>(
+		`/posts/${encodeURIComponent(post.value.id)}/report`,
+		{
+			method: "POST",
+			body: newReport.value,
+		},
+	);
+
+	if (response) {
+		newReport.value = response;
+	}
+};
+
 definePageMeta({
 	title: "Signaler une publication | Ademyst",
 	description: "Signalez une publication sur Ademyst.",
@@ -76,40 +111,18 @@ useHead({
 	],
 });
 
-/*********************/
-
-const newReport = ref<PostReport>(
-	(() => {
-		const _report = emptyPostReport();
-		if (post.value) _report.reportedPost = post.value;
-		return _report;
-	})(),
-);
-
-watch(post, (value) => {
-	if (value) {
-		newReport.value.reportedPost = value;
-	}
+usePage({
+	title: "Signaler une publication",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => navigateTo(`/posts/${postId}`),
+	},
 });
-
-const submitReport = async () => {
-	if (!post.value) return;
-
-	const response = await $api<PostReport>(
-		`/posts/${encodeURIComponent(post.value.id)}/report`,
-		{
-			method: "POST",
-			body: newReport.value,
-		},
-	);
-
-	if (response) {
-		newReport.value = response;
-	}
-};
 </script>
 <template>
-	<Teleport to="#header">
+	<Header>
 		<PostBox v-if="post" :data="post" />
 		<template v-else-if="!postPending">
 			<h1 class="text-2xl font-bold font-title">
@@ -117,9 +130,9 @@ const submitReport = async () => {
 			</h1>
 			<p>La publication que vous recherchez n'existe pas.</p>
 		</template>
-	</Teleport>
+	</Header>
 
-	<section>
+	<Section>
 		<PostReportBox :key="newReport.id" :data="newReport" :editable="true">
 			<template #edit-actions>
 				<Button
@@ -130,5 +143,5 @@ const submitReport = async () => {
 				/>
 			</template>
 		</PostReportBox>
-	</section>
+	</Section>
 </template>

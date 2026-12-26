@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import type { ReportsTab } from "~/composables/useModeration";
 
-import PostReportBox from "~/components/moderation/PostReport.vue";
-import ProfileReportBox from "~/components/moderation/ProfileReport.vue";
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
 
-import EmptyData from "~/components/layout/EmptyData.vue";
+import PostReportBox from "~/components/elements/moderation/PostReport.vue";
+import ProfileReportBox from "~/components/elements/moderation/ProfileReport.vue";
 
-import { ArrowPathIcon } from "@heroicons/vue/24/outline";
+import EmptyData from "~/components/page/EmptyData.vue";
+
+import { ArrowPathIcon, ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
 const { $api } = useNuxtApp();
 
@@ -77,25 +80,36 @@ useHead({
 		},
 	],
 });
+
+usePage({
+	title: "Espace Modération",
+	actions: [
+		{
+			icon: ArrowPathIcon,
+			label: "Rafraîchir",
+			onClick: () => refreshReports(),
+		},
+	],
+	canGoBack: false,
+	tabbar: {
+		tabs: [
+			{ label: "Profils", value: "users" },
+			{ label: "Publications", value: "posts" },
+			{ label: "Pensées", value: "whispers" },
+		],
+		modelValue: tab.value,
+		onUpdate: (value: string) => {
+			tab.value = value as ReportsTab;
+		},
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<h1 class="text-3xl font-bold text-center font-title">
-			Espace Modération
-		</h1>
-		<TabBar
-			v-model="tab"
-			:tabs="[
-				{ name: 'Profils', value: 'users' },
-				{ name: 'Publications', value: 'posts' },
-			]"
-		/>
-	</Teleport>
+	<Header>
+		<h1 class="text-3xl font-bold font-title">Espace Modération</h1>
+	</Header>
 
-	<section
-		class="flex flex-col gap-2 overflow-visible"
-		v-if="tab === 'users'"
-	>
+	<Section v-if="tab === 'users'">
 		<EmptyData
 			v-if="usersReports.length === 0 && !loading"
 			title="Aucun signalement de profil"
@@ -108,12 +122,9 @@ useHead({
 			:data="report"
 			handlable
 		/>
-	</section>
+	</Section>
 
-	<section
-		class="flex flex-col gap-2 overflow-visible"
-		v-if="tab === 'posts'"
-	>
+	<Section v-if="tab === 'posts'">
 		<EmptyData
 			v-if="postsReports.length === 0 && !loading"
 			title="Aucun signalement de publication"
@@ -126,7 +137,7 @@ useHead({
 			:data="report"
 			handlable
 		/>
-	</section>
+	</Section>
 
 	<!-- Pagination sentinel -->
 	<div ref="sentinel" class="flex justify-center py-6 text-muted">

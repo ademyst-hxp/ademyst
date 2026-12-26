@@ -16,8 +16,11 @@ import {
 } from "@heroicons/vue/24/outline";
 
 import Actions from "~/components/base/Actions.vue";
-import DataExports from "~/components/account/DataExports.vue";
-import Info from "~/components/boxes/Info.vue";
+import DataExports from "~/components/elements/account/DataExports.vue";
+import Info from "~/components/banners/Info.vue";
+
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
 
 const { session, refresh: refreshSession } = useAuthSession();
 await refreshSession();
@@ -31,34 +34,6 @@ if (!session.value) {
 const refresh = async () => {
 	Promise.all([await refreshSession(), await refreshSettings()]);
 };
-
-definePageMeta({
-	title: "Confidentialité & Vie privée | Ademyst",
-	description: "Modifiez vos paramètres de compte et d'affichage.",
-	middleware: ["auth"],
-});
-
-useHead({
-	title: "Confidentialité & Vie privée | Ademyst",
-	meta: [
-		{
-			name: "description",
-			content: "Modifiez vos paramètres de compte et d'affichage.",
-		},
-		{
-			name: "keywords",
-			content: "Beam, Ademyst, Paramètres",
-		},
-		{
-			name: "author",
-			content: "Ejnalo",
-		},
-		{
-			name: "viewport",
-			content: "width=device-width, initial-scale=1.0",
-		},
-	],
-});
 
 type SettingsResponse = {
 	status: "ok";
@@ -122,28 +97,51 @@ const saveSettings = async () => {
 		);
 	}
 };
+
+definePageMeta({
+	title: "Confidentialité & Vie privée | Ademyst",
+	description: "Modifiez vos paramètres de compte et d'affichage.",
+	middleware: ["auth"],
+});
+
+useHead({
+	title: "Confidentialité & Vie privée | Ademyst",
+	meta: [
+		{
+			name: "description",
+			content: "Modifiez vos paramètres de compte et d'affichage.",
+		},
+		{
+			name: "keywords",
+			content: "Beam, Ademyst, Paramètres",
+		},
+		{
+			name: "author",
+			content: "Ejnalo",
+		},
+		{
+			name: "viewport",
+			content: "width=device-width, initial-scale=1.0",
+		},
+	],
+});
+
+usePage({
+	title: "Apparence & Accessibilité",
+	main: "session",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			console.log("Back clicked");
+			navigateTo("/settings");
+		},
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<nav
-			class="grid grid-cols-[auto_1fr_auto] items-center justify-center gap-4"
-		>
-			<Button
-				label="Retour"
-				variant="link"
-				:icon="ChevronLeftIcon"
-				:handler="() => navigateTo('/settings')"
-				class="justify-self-start"
-			/>
-			<h1 class="justify-self-center text-2xl font-bold font-title">
-				Confidentialité<template class="max-md:hidden">
-					& Vie privée</template
-				>
-			</h1>
-		</nav>
-	</Teleport>
-
-	<section class="flex flex-col gap-4">
+	<Section>
 		<h2 class="text-xl font-semibold font-title">Visibilité</h2>
 		<p class="text-muted">
 			Choisissez la visibilité par défaut des différentes parties de votre
@@ -158,22 +156,22 @@ const saveSettings = async () => {
 				<InlineSelect
 					label="Visibilité du profil*"
 					v-model="payload.profileVisibility"
-					:options="VISIBILITY_OPTIONS.filter(({ value }) =>
-						['everyone', 'followers'].includes(
-							value,
-						),
-					)"
+					:options="
+						VISIBILITY_OPTIONS.filter(({ value }) =>
+							['everyone', 'followers'].includes(value),
+						)
+					"
 					scale="small"
 					class="max-md:hidden"
 				/>
 				<InlineSelect
 					label="Visibilité du profil*"
 					v-model="payload.profileVisibility"
-					:options="VISIBILITY_OPTIONS.filter(({ value }) =>
-						['everyone', 'followers'].includes(
-							value,
-						),
-					).map(({ value, icon }) => ({ value, icon }))"
+					:options="
+						VISIBILITY_OPTIONS.filter(({ value }) =>
+							['everyone', 'followers'].includes(value),
+						).map(({ value, icon }) => ({ value, icon }))
+					"
 					scale="small"
 					class="md:hidden"
 				/>
@@ -185,21 +183,25 @@ const saveSettings = async () => {
 				</strong>
 				<InlineSelect
 					v-model="payload.birthdayVisibility"
-					:options="VISIBILITY_OPTIONS.filter(({ value }) =>
-						['everyone', 'followers', 'friends', 'me'].includes(
-							value,
-						),
-					)"
+					:options="
+						VISIBILITY_OPTIONS.filter(({ value }) =>
+							['everyone', 'followers', 'friends', 'me'].includes(
+								value,
+							),
+						)
+					"
 					scale="small"
 					class="max-md:hidden"
 				/>
 				<InlineSelect
 					v-model="payload.birthdayVisibility"
-					:options="VISIBILITY_OPTIONS.filter(({ value }) =>
-						['everyone', 'followers', 'friends', 'me'].includes(
-							value,
-						),
-					).map(({ value, icon }) => ({ value, icon }))"
+					:options="
+						VISIBILITY_OPTIONS.filter(({ value }) =>
+							['everyone', 'followers', 'friends', 'me'].includes(
+								value,
+							),
+						).map(({ value, icon }) => ({ value, icon }))
+					"
 					scale="small"
 					class="md:hidden"
 				/>
@@ -223,8 +225,8 @@ const saveSettings = async () => {
 				:handler="refreshSettings"
 			/>
 		</div>
-	</section>
-	<section class="flex flex-col gap-4">
+	</Section>
+	<Section>
 		<h2 class="text-xl font-semibold font-title">Consentements</h2>
 		<p class="text-muted">
 			Gérez vos consentements pour les conditions d'utilisation et la
@@ -252,9 +254,9 @@ const saveSettings = async () => {
 				disabled
 			/>
 		</div>
-	</section>
+	</Section>
 	<DataExports />
-	<section class="flex flex-col gap-4">
+	<Section>
 		<h2 class="text-xl font-semibold font-title">
 			Vous cherchiez peut-être...
 		</h2>
@@ -275,5 +277,5 @@ const saveSettings = async () => {
 				]"
 			/>
 		</div>
-	</section>
+	</Section>
 </template>

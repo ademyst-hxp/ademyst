@@ -17,12 +17,15 @@ const props = withDefaults(
 		size?: "small" | "medium" | "large";
 		disabled?: boolean;
 		submit?: boolean;
+		/** Bouton rond w-16 h-16, icône seule */
+		round?: boolean;
 	}>(),
 	{
 		variant: "primary",
 		size: "medium",
 		disabled: false,
 		submit: false,
+		round: false,
 		handler: () => {},
 	},
 );
@@ -86,6 +89,13 @@ switch (props.size) {
 		}
 
 		_iconclass += " w-5 h-5";
+}
+
+// La forme ronde remplace les dimensions et les rayons liés à la taille
+if (props.round) {
+	_class =
+		"flex shrink-0 items-center justify-center w-16 h-16 rounded-full font-medium transition-colors duration-200";
+	_iconclass = " w-7 h-7";
 }
 
 switch (props.variant) {

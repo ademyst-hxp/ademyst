@@ -5,8 +5,15 @@ import type { Relationship } from "~~/shared/models/profiles";
 import type { ProfileReport } from "~~/shared/models/reports";
 import type { Badge } from "~~/shared/models/shop";
 
-import EmptyData from "@/components/layout/EmptyData.vue";
-import SocialIcon from "@/components/profile/SocialIcon.vue";
+import EmptyData from "@/components/page/EmptyData.vue";
+import Header from "@/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
+import PostList from "~/components/elements/posts/PostList.vue";
+import ProfileBox from "~/components/elements/profile/ProfileBox.vue";
+
+import SocialIcon from "~/components/elements/profile/SocialIcon.vue";
+import SocialShare from "~/components/SocialShare.vue";
+
 import {
 	ArrowPathIcon,
 	AtSymbolIcon,
@@ -20,13 +27,12 @@ import {
 import {
 	BuildingOffice2Icon,
 	MapPinIcon,
-	IdentificationIcon,
 	ShieldCheckIcon,
 } from "@heroicons/vue/24/outline";
 
-import PostView from "@/components/interactions/Post.vue";
-import ProfileReportBox from "@/components/moderation/ProfileReport.vue";
-import BadgeInfo from "@/components/profile/BadgeInfo.vue";
+import PostView from "~/components/elements/posts/Post.vue";
+import ProfileReportBox from "~/components/elements/moderation/ProfileReport.vue";
+import BadgeInfo from "~/components/elements/profile/BadgeInfo.vue";
 
 type ProfileResponse = {
 	status: "ok";
@@ -185,7 +191,9 @@ const handleUnfollow = async () => {
 const followLabel = computed(() => {
 	if (relationship.value.requesting) return "Annuler la demande";
 	if (relationship.value.following) return "Se désabonner";
-	return canFollowDirectly.value ? "Suivre" : "Demander à suivre";
+	return canFollowDirectly.value
+		? `Suivre ${profile.value?.displayName || profile.value?.name || "ce profil"}`
+		: "Demander à suivre";
 });
 
 const isMe = computed(() => relationship.value.me);
@@ -201,8 +209,193 @@ const canFollow = computed(
 
 /********************/
 
+const tabs = ref<{ label: string; value: string }[]>([
+	{ label: "Publications", value: "posts" },
+	{ label: "Suivis", value: "following" },
+	{ label: "Abonnés", value: "followers" },
+]);
+
+/*********************/
+
+const newReport = ref<ProfileReport>(
+	(() => {
+		const _report = emptyProfileReport();
+		if (profile.value) _report.reportedProfile = profile.value;
+		return _report;
+	})(),
+);
+
+watch(profile, (value) => {
+	if (value) {
+		newReport.value.reportedProfile = value;
+	}
+});
+
+const submitReport = async () => {
+	if (!profile.value) return;
+
+	const response = await $api<ProfileReport>(
+		`/users/${encodeURIComponent(profile.value.name)}/report`,
+		{
+			method: "POST",
+			body: newReport.value,
+		},
+	);
+
+	if (response) {
+		newReport.value = response;
+	}
+};
+
+/*********************/
+
+const tab = ref("posts");
+const isShareOpen = ref(false);
+
+// One sentinel for the three lists: it loads the next page of the open tab.
+const activeList = () =>
+	tab.value === "posts"
+		? postsList
+		: tab.value === "following"
+			? followingList
+			: tab.value === "followers"
+				? followersList
+				: null;
+
+const loadingMore = computed(() => activeList()?.loadingMore.value ?? false);
+
+const { sentinel, recheck } = useScrollSentinel(
+	async () => (await activeList()?.loadMore()) ?? false,
+	() => activeList()?.hasNext.value ?? false,
+);
+
+// The sentinel may already be on screen when another tab is opened.
+watch(tab, () => nextTick(recheck));
+
+const profileMenuOptions = computed<
+	{
+		label: string;
+		description?: string;
+		icon?: Component;
+		danger?: boolean;
+		handler: string | (() => void);
+	}[]
+>(() => {
+	const options: {
+		label: string;
+		description?: string;
+		icon?: Component;
+		danger?: boolean;
+		handler: string | (() => void);
+	}[] = [
+		{
+			label: "Partager le profil",
+			icon: ShareIcon,
+			handler: () => {
+				isShareOpen.value = true;
+			},
+		},
+		{
+			label: "Copier le nom d'utilisateur",
+			icon: AtSymbolIcon,
+			handler: () => {
+				navigator.clipboard.writeText(profile.value?.name ?? "");
+				alert("Lien copié dans le presse-papiers !");
+			},
+		},
+	];
+
+	if (relationship.value.friend) {
+		options.push({
+			label: "Supprimer un ami",
+			icon: UserMinusIcon,
+			handler: () => {
+				unfriendUser(profile.value!.name, () => {
+					relationship.value.friend = false;
+				});
+			},
+		});
+	} else if (relationship.value.following) {
+		options.push({
+			label: "Ajouter en ami",
+			description: `${profile.value?.displayName || profile.value?.name} pourra voir des publications exclusives.`,
+			icon: HeartIcon,
+			handler: () => {
+				friendUser(profile.value!.name, () => {
+					relationship.value.friend = true;
+				});
+			},
+		});
+	}
+
+	if (!relationship.value.me) {
+		options.push({
+			label: "Signaler le profil",
+			icon: FlagIcon,
+			danger: true,
+			handler: () => {
+				newReport.value.reportedProfile = profile.value!;
+				tab.value = "report";
+			},
+		});
+	}
+
+	if ((session.value?.profile.level ?? 0) >= 6) {
+		options.push({
+			label: "Modérer le profil",
+			icon: ScaleIcon,
+			handler: () => {
+				navigateTo(`/@${profile.value?.name}/moderate`);
+			},
+		});
+	}
+
+	return options;
+});
+
+const profileActionsOptions = computed<
+	{
+		label: string;
+		icon: Component;
+		onClick: () => void;
+	}[]
+>(() => {
+	const options: {
+		label: string;
+		icon: Component;
+		onClick: () => void;
+	}[] = [];
+
+	if (profileMenuOptions.value.length > 0) {
+		options.push({
+			label: "Plus d'options",
+			icon: EllipsisVerticalIcon,
+			onClick: () => (isProfileMenuOpen.value = !isProfileMenuOpen.value),
+		});
+	}
+
+	if (session.value) {
+		options.push({
+			label: "Signaler le profil",
+			icon: FlagIcon,
+			onClick: () => {
+				newReport.value.reportedProfile = profile.value!;
+				tab.value = "report";
+			},
+		});
+	}
+
+	return options;
+});
+
+const isProfileMenuOpen = ref(false);
+
+const focusedBadge = ref<Badge | null>(null);
+
+/********************/
+
 definePageMeta({
-	layout: "profile",
+	layout: "default",
 });
 
 useHead({
@@ -286,175 +479,31 @@ useHead({
 	],
 });
 
-/*********************/
-
-const newReport = ref<ProfileReport>(
-	(() => {
-		const _report = emptyProfileReport();
-		if (profile.value) _report.reportedProfile = profile.value;
-		return _report;
-	})(),
-);
-
-watch(profile, (value) => {
-	if (value) {
-		newReport.value.reportedProfile = value;
-	}
+usePage({
+	title: profile.value
+		? `${profile.value.displayName || profile.value.name}`
+		: "Profil introuvable",
+	actions: profileActionsOptions.value,
 });
-
-const submitReport = async () => {
-	if (!profile.value) return;
-
-	const response = await $api<ProfileReport>(
-		`/users/${encodeURIComponent(profile.value.name)}/report`,
-		{
-			method: "POST",
-			body: newReport.value,
-		},
-	);
-
-	if (response) {
-		newReport.value = response;
-	}
-};
-
-/*********************/
-
-const tab = ref("posts");
-
-// One sentinel for the three lists: it loads the next page of the open tab.
-const activeList = () =>
-	tab.value === "posts"
-		? postsList
-		: tab.value === "following"
-			? followingList
-			: tab.value === "followers"
-				? followersList
-				: null;
-
-const loadingMore = computed(() => activeList()?.loadingMore.value ?? false);
-
-const { sentinel, recheck } = useScrollSentinel(
-	async () => (await activeList()?.loadMore()) ?? false,
-	() => activeList()?.hasNext.value ?? false,
-);
-
-// The sentinel may already be on screen when another tab is opened.
-watch(tab, () => nextTick(recheck));
-
-const tabs = computed<{ name: string; value: string }[]>(() => {
-	let _tabs = [
-		{ name: "Publications", value: "posts" },
-		{ name: "Suivis", value: "following" },
-		{ name: "Abonnés", value: "followers" },
-	];
-
-	return _tabs;
-});
-
-const profileMenuOptions = computed<
-	{
-		label: string;
-		description?: string;
-		icon?: Component;
-		danger?: boolean;
-		handler: string | (() => void);
-	}[]
->(() => {
-	const options: {
-		label: string;
-		description?: string;
-		icon?: Component;
-		danger?: boolean;
-		handler: string | (() => void);
-	}[] = [
-		{
-			label: "Partager le profil",
-			icon: ShareIcon,
-			handler: () => {
-				navigator.clipboard.writeText(
-					`https://ademyst.ejnalo.com/@${profile.value?.name}`,
-				);
-				alert("Lien copié dans le presse-papiers !");
-			},
-		},
-		{
-			label: "Copier le nom d'utilisateur",
-			icon: AtSymbolIcon,
-			handler: () => {
-				navigator.clipboard.writeText(profile.value?.name ?? "");
-				alert("Lien copié dans le presse-papiers !");
-			},
-		},
-	];
-
-	if (relationship.value.friend) {
-		options.push({
-			label: "Supprimer un ami",
-			icon: UserMinusIcon,
-			handler: () => {
-				unfriendUser(profile.value!.name, () => {
-					relationship.value.friend = false;
-				});
-			},
-		});
-	} else if (relationship.value.following) {
-		options.push({
-			label: "Ajouter en ami",
-			description: `${profile.value?.displayName || profile.value?.name} pourra voir des publications exclusives.`,
-			icon: HeartIcon,
-			handler: () => {
-				friendUser(profile.value!.name, () => {
-					relationship.value.friend = true;
-				});
-			},
-		});
-	}
-
-	if (!relationship.value.me) {
-		options.push({
-			label: "Signaler le profil",
-			icon: FlagIcon,
-			danger: true,
-			handler: () => {
-				newReport.value.reportedProfile = profile.value!;
-				tab.value = "report";
-			},
-		});
-	}
-
-	if ((session.value?.profile.level ?? 0) >= 6) {
-		options.push({
-			label: "Modérer le profil",
-			icon: ScaleIcon,
-			handler: () => {
-				navigateTo(`/@${profile.value?.name}/moderate`);
-			},
-		});
-	}
-
-	return options;
-});
-
-const isProfileMenuOpen = ref(false);
-
-const focusedBadge = ref<Badge | null>(null);
 </script>
 <template>
-	<Teleport to="#header">
-		<section class="flex gap-4 items-center">
-			<img
-				:src="`/api/v1/users/${profile?.name}/avatar.webp`"
-				class="w-24 h-24 rounded-full"
-			/>
+	<Header class="items-center">
+		<img
+			:src="`/api/v1/users/${profile?.name}/avatar.webp`"
+			class="w-48 h-48 rounded-full"
+		/>
 
-			<div class="-space-y-2">
+		<div class="flex flex-col items-center gap-4 w-full">
+			<div class="-space-y-1">
 				<div
 					v-if="pending"
 					class="bg-muted rounded-full h-3 w-32 animate-pulse"
 				/>
 
-				<h1 v-else class="flex items-center gap-2 text-3xl font-bold">
+				<h1
+					v-else
+					class="flex justify-center items-center gap-2 text-3xl font-bold text-center"
+				>
 					{{
 						profile?.displayName ??
 						(profile?.name ? `@${profile.name}` : "Ghost")
@@ -472,44 +521,106 @@ const focusedBadge = ref<Badge | null>(null);
 					class="bg-muted rounded-full h-3 w-24 animate-pulse"
 				/>
 
-				<span v-else class="text-surface-text-muted text-lg font-semibold">
+				<span
+					v-else
+					class="block text-surface-text-muted text-lg font-semibold text-center"
+				>
 					{{ `@${profile?.name ?? "ghost"}` }}
 				</span>
+			</div>
 
+			<RouterLink
+				v-if="profile?.badges && profile?.badges.length > 0"
+				:to="`/@${profile.name}/badges`"
+				class="flex items-center gap-1.5 bg-surface text-surface-text border border-surface-border rounded-full px-2 py-1.5"
+			>
+				<img
+					:key="badge.id"
+					v-for="badge in profile?.badges.slice(0, 3)"
+					:src="`/api/v1/badges/${badge.id}/icon.png`"
+					:alt="badge.name"
+					class="cursor-pointer h-5 w-5"
+					@click="focusedBadge = badge"
+				/>
+			</RouterLink>
+
+			<div class="flex flex-col items-center gap-2 max-w-xl">
 				<span
-					v-if="relationship?.followed"
-					class="bg-primary/10 text-primary rounded-full px-2 py-1 text-sm font-medium"
+					v-if="profile?.pronouns"
+					class="block text-surface-text-muted text-center"
 				>
-					Vous suit
+					{{ profile.pronouns }}
 				</span>
+
+				<div
+					v-if="profile?.corporation || profile?.location"
+					class="flex items-center gap-2"
+				>
+					<span
+						v-if="profile?.corporation"
+						class="flex items-center gap-1 text-surface-text-muted text-center"
+					>
+						<BuildingOffice2Icon
+							class="w-5 h-5 text-surface-text-muted"
+						/>
+						{{ profile.corporation }}
+					</span>
+					<div
+						v-if="profile?.corporation && profile?.location"
+						class="w-0.5 h-4 rounded-full bg-surface-text-muted/50"
+					></div>
+					<span
+						v-if="profile?.location"
+						class="flex items-center gap-1 text-surface-text-muted text-center"
+					>
+						<MapPinIcon class="w-5 h-5 text-surface-text-muted" />
+						{{ profile.location }}
+					</span>
+				</div>
+
+				<p v-if="profile?.bio" class="text-surface-text text-center">
+					{{ profile.bio }}
+				</p>
 			</div>
-		</section>
 
-		<section class="flex items-center gap-4">
-			<div class="flex flex-col w-1/3 -space-y-1">
-				<span class="text-2xl font-bold">{{
-					toLitteral(posts.length) + (postsHasNext ? "+" : "")
-				}}</span>
-				<span class="text-surface-text-muted">Publications</span>
+			<hr
+				class="bg-surface-border border-0 rounded-full w-full max-w-72 h-0.5 my-4"
+			/>
+
+			<div class="flex items-center gap-8 w-full 2xl:w-1/2">
+				<div class="flex flex-col items-center w-1/3 -space-y-1">
+					<span class="text-3xl font-bold">{{
+						toLitteral(posts.length) + (postsHasNext ? "+" : "")
+					}}</span>
+					<span class="text-surface-text-muted">Publications</span>
+				</div>
+
+				<div class="flex flex-col items-center w-1/3 -space-y-1">
+					<span class="text-3xl font-bold">{{
+						toLitteral(stats.following)
+					}}</span>
+					<span class="text-surface-text-muted">Suivis</span>
+				</div>
+
+				<div class="flex flex-col items-center w-1/3 -space-y-1">
+					<span class="text-3xl font-bold">{{
+						toLitteral(stats.followers)
+					}}</span>
+					<span class="text-surface-text-muted">Abonnés</span>
+				</div>
 			</div>
+		</div>
 
-			<div class="flex flex-col w-1/3 -space-y-1">
-				<span class="text-2xl font-bold">{{
-					toLitteral(stats.following)
-				}}</span>
-				<span class="text-surface-text-muted">Suivis</span>
-			</div>
-
-			<div class="flex flex-col w-1/3 -space-y-1">
-				<span class="text-2xl font-bold">{{
-					toLitteral(stats.followers)
-				}}</span>
-				<span class="text-surface-text-muted">Abonnés</span>
-			</div>
-		</section>
-
-
-		<section v-if="profile" class="flex flex-wrap gap-2 items-center">
+		<section
+			v-if="
+				profile &&
+				(isMe ||
+					canFollow ||
+					relationship?.following ||
+					relationship?.requesting)
+			"
+			class="flex flex-wrap gap-2 justify-center items-center w-full"
+		>
 			<Button
 				v-if="isMe"
 				label="Modifier le profil"
@@ -535,111 +646,25 @@ const focusedBadge = ref<Badge | null>(null);
 				"
 				:handler="handleUnfollow"
 			/>
-
-			<Button
-				:icon="EllipsisVerticalIcon"
-				size="medium"
-				variant="secondary"
-				:handler="() => (isProfileMenuOpen = !isProfileMenuOpen)"
-			/>
 		</section>
+	</Header>
 
-		<section
-			v-if="
-				profile?.pronouns ||
-				profile?.corporation ||
-				profile?.location ||
-				(profile?.badges && profile?.badges.length > 0)
-			"
-			class="flex items-center gap-1.5 bg-surface border border-surface-border rounded-2xl px-4 py-3 -mx-4 -mb-2 overflow-x-auto"
-		>
-			<ul class="flex flex-col">
-				<li v-if="profile.pronouns" class="flex items-center gap-1">
-					<IdentificationIcon class="w-5 h-5 text-surface-text-muted" />
-					{{ profile.pronouns }}
-				</li>
+	<TabBar
+		v-model="tab"
+		:tabs="tabs"
+	/>
 
-				<li v-if="profile.corporation" class="flex items-center gap-1">
-					<BuildingOffice2Icon class="w-5 h-5 text-surface-text-muted" />
-					{{ profile.corporation }}
-				</li>
-
-				<li v-if="profile.location" class="flex items-center gap-1">
-					<MapPinIcon class="w-5 h-5 text-surface-text-muted" />
-					{{ profile.location }}
-				</li>
-
-				<li
-					v-if="profile.badges && profile.badges.length > 0"
-					class="flex items-center gap-1"
-				>
-					<ShieldCheckIcon class="w-5 h-5 text-surface-text-muted" />
-					<div class="flex items-center gap-0.5 bg-surface text-surface-text border border-surface-border rounded-full p-1">
-						<img
-							:key="badge.id"
-							v-for="badge in profile?.badges.slice(0, 3)"
-							:src="`/api/v1/badges/${badge.id}/icon.png`"
-							:alt="badge.name"
-							class="cursor-pointer h-4 w-4"
-							@click="focusedBadge = badge"
-						/>
-					</div>
-					<RouterLink
-						:to="`/@${profile.name}/badges`"
-						class="text-sm text-primary font-semibold cursor-pointer"
-					>
-						Voir les badges
-					</RouterLink>
-				</li>
-			</ul>
-		</section>
-
-		<section
-			v-if="profile?.bio || (profile?.links && profile?.links.length > 0)"
-			class="flex flex-col gap-2"
-		>
-			<p v-if="profile?.bio" class="text-surface-text-muted">{{ profile.bio }}</p>
-
-			<ul class="flex flex-col items-start gap-1">
-				<a
-					class="flex items-center gap-2 cursor-pointer text-surface-text-muted group"
-					v-for="link in profile?.links ?? []"
-					:href="link.url"
-					target="_blank"
-				>
-					<SocialIcon :icon="link.type" class="w-5 h-5" />
-					<p class="grow font-medium group-hover:underline">
-						{{ link.resourceName || link.name || link.url }}
-					</p>
-				</a>
-			</ul>
-		</section>
-	</Teleport>
-
-	<section>
-		<TabBar v-model="tab" :tabs="tabs" />
-	</section>
-
-	<section v-if="tab === 'posts'" class="space-y-2">
-		<PostView v-for="post in posts" :key="post.id" :data="post" triggerPostVisit />
+	<Section v-if="tab === 'posts'" removePadding>
+		<PostList :posts="posts" triggerPostVisit />
 
 		<EmptyData
 			v-if="!posts.length && !pending"
 			title="Aucune publication trouvée"
 			message="Cet utilisateur n'a pas encore publié de contenu."
 		/>
-	</section>
+	</Section>
 
-	<!-- Pagination sentinel (hidden, hence never observed, outside the lists) -->
-	<div
-		v-show="tab !== 'report'"
-		ref="sentinel"
-		class="flex justify-center py-6 text-muted"
-	>
-		<ArrowPathIcon v-if="loadingMore" class="w-6 h-6 animate-spin" />
-	</div>
-
-	<section v-if="tab === 'following'" class="space-y-2">
+	<Section v-if="tab === 'following'">
 		<div
 			v-if="following.length && !pending"
 			class="grid grid-cols-1 gap-2 sm:max-lg:grid-cols-2 xl:grid-cols-3"
@@ -657,9 +682,9 @@ const focusedBadge = ref<Badge | null>(null);
 			title="Aucun utilisateur trouvé"
 			message="Cet utilisateur ne suit personne."
 		/>
-	</section>
+	</Section>
 
-	<section v-if="tab === 'followers'" class="space-y-2">
+	<Section v-if="tab === 'followers'">
 		<div
 			v-if="followers.length && !pending"
 			class="grid grid-cols-1 gap-2 sm:max-lg:grid-cols-2 xl:grid-cols-3"
@@ -677,9 +702,9 @@ const focusedBadge = ref<Badge | null>(null);
 			title="Aucun utilisateur trouvé"
 			message="Cet utilisateur n'a pas d'abonnés."
 		/>
-	</section>
+	</Section>
 
-	<section v-if="tab === 'report'" class="space-y-2">
+	<Section v-if="tab === 'report'">
 		<ProfileReportBox
 			:key="newReport.id"
 			:data="newReport"
@@ -694,8 +719,23 @@ const focusedBadge = ref<Badge | null>(null);
 				/>
 			</template>
 		</ProfileReportBox>
-	</section>
+	</Section>
 
+	<!-- Pagination sentinel (hidden, hence never observed, outside the lists) -->
+	<div
+		v-show="tab !== 'report'"
+		ref="sentinel"
+		class="flex justify-center py-6 text-muted"
+	>
+		<ArrowPathIcon v-if="loadingMore" class="w-6 h-6 animate-spin" />
+	</div>
+
+	<SocialShare
+		v-if="isShareOpen"
+		title="Partager le profil"
+		:link="`https://ademyst.ejnalo.com/@${profile?.name}`"
+		@close="isShareOpen = false"
+	/>
 	<Menu
 		v-if="isProfileMenuOpen"
 		label="Plus d'options"

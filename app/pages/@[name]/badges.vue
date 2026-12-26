@@ -3,8 +3,13 @@ import type { Profile } from "~~/shared/models/profiles";
 import type { Badge } from "~~/shared/models/shop";
 
 import Box from "@/components/base/Box.vue";
-import EmptyData from "@/components/layout/EmptyData.vue";
-import BadgeInfo from "@/components/profile/BadgeInfo.vue";
+
+import Section from "@/components/page/Section.vue";
+import EmptyData from "@/components/page/EmptyData.vue";
+
+import BadgeInfo from "~/components/elements/profile/BadgeInfo.vue";
+
+import { ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
 type ProfileResponse = {
 	status: "ok";
@@ -34,8 +39,20 @@ const profile = computed(() => data.value?.profile ?? null);
 
 /********************/
 
+const tabs = [
+	{ label: "Tous", value: "all" },
+	{ label: "Grades", value: "level" },
+	{ label: "Certifications", value: "certifications" },
+	{ label: "Titres", value: "title" },
+	{ label: "Récompenses", value: "reward" },
+];
+
+const tab = ref<"all" | "level" | "certifications" | "title" | "reward">("all");
+
+/********************/
+
 definePageMeta({
-	layout: "profile",
+	layout: "default",
 });
 
 useHead({
@@ -121,84 +138,33 @@ useHead({
 	],
 });
 
+usePage({
+	title: profile.value
+		? `Badges de ${profile.value.displayName || profile.value.name}`
+		: "Profil introuvable",
+	canGoBack: true,
+	back: profile.value
+		? {
+				label: "Retour au profil",
+				icon: ChevronLeftIcon,
+				onClick: () => navigateTo(`/@${profile.value?.name}`),
+			}
+		: undefined,
+	tabbar: {
+		tabs,
+		modelValue: tab.value,
+		onUpdate: (newValue: string) => {
+			tab.value = newValue as "all" | "level" | "certifications" | "title" | "reward";
+		},
+	},
+});
+
 /*********************/
 
-const tabs = [
-	{ name: "Tous", value: "all" },
-	{ name: "Grades", value: "level" },
-	{ name: "Certifications", value: "certifications" },
-	{ name: "Titres", value: "title" },
-	{ name: "Récompenses", value: "reward" },
-];
-
-const tab = ref<"all" | "level" | "certifications" | "title" | "reward">("all");
 const focusedBadge = ref<Badge | null>(null);
 </script>
 <template>
-	<Teleport to="#header">
-		<section class="flex gap-4 items-center">
-			<img
-				:src="`/api/v1/users/${profile?.name}/avatar.webp`"
-				class="w-24 h-24 rounded-full"
-			/>
-
-			<div class="-space-y-2">
-				<div
-					v-if="pending"
-					class="bg-muted rounded-full h-3 w-32 animate-pulse"
-				/>
-
-				<h1 v-else class="flex items-center gap-2 text-3xl font-bold">
-					{{
-						profile?.displayName ??
-						(profile?.name ? `@${profile.name}` : "Ghost")
-					}}
-					<img
-						v-if="profile?.badge"
-						:src="`/api/v1/badges/${profile?.badge?.id}/icon.png`"
-						:alt="profile?.badge?.name"
-						class="h-6 w-6"
-					/>
-				</h1>
-
-				<div
-					v-if="pending"
-					class="bg-muted rounded-full h-3 w-24 animate-pulse"
-				/>
-
-				<span v-else class="text-muted text-lg font-semibold">
-					{{ `@${profile?.name ?? "ghost"}` }}
-				</span>
-			</div>
-		</section>
-
-		<section class="flex flex-col gap-2">
-			<ul>
-				<li>
-					<RouterLink
-						:to="`/@${profile?.name}`"
-						class="text-primary font-medium hover:underline"
-					>
-						Voir le profil
-					</RouterLink>
-				</li>
-				<li v-if="session">
-					<RouterLink
-						:to="`/settings/badges`"
-						class="text-primary font-medium hover:underline"
-					>
-						Gérer mes badges
-					</RouterLink>
-				</li>
-			</ul>
-		</section>
-	</Teleport>
-
-	<section>
-		<TabBar v-model="tab" :tabs="tabs" />
-	</section>
-
-	<section class="space-y-2" v-if="tab === 'all'">
+	<Section v-if="tab === 'all'">
 		<div
 			v-if="profile?.badges.length"
 			class="grid grid-cols-1 gap-2 sm:max-lg:grid-cols-2 xl:grid-cols-3"
@@ -228,9 +194,9 @@ const focusedBadge = ref<Badge | null>(null);
 			title="Aucun badge trouvé"
 			message="Cet utilisateur ne possède pas de badges."
 		/>
-	</section>
+	</Section>
 
-	<section class="space-y-2" v-else>
+	<Section v-else>
 		<div
 			v-if="profile?.badges.filter((b) => b.family?.id === tab).length"
 			class="grid grid-cols-1 gap-2 sm:max-lg:grid-cols-2 xl:grid-cols-3"
@@ -262,7 +228,7 @@ const focusedBadge = ref<Badge | null>(null);
 			title="Aucun badge trouvé"
 			message="Cet utilisateur ne possède pas de badges dans cette famille."
 		/>
-	</section>
+	</Section>
 
 	<BadgeInfo
 		v-if="focusedBadge"

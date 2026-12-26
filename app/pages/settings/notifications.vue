@@ -20,9 +20,13 @@ import type { Account } from "~~/shared/models/accounts";
 
 import Actions from "~/components/base/Actions.vue";
 import Box from "~/components/base/Box.vue";
-import Info from "~/components/boxes/Info.vue";
-import WarningBox from "~/components/boxes/Warning.vue";
-import SettingRow from "~/components/notifications/SettingRow.vue";
+import Info from "~/components/banners/Info.vue";
+import WarningBox from "~/components/banners/Warning.vue";
+import SettingRow from "~/components/elements/notifications/SettingRow.vue";
+
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
+
 import { NOTIFICATION_CATEGORY_ICONS } from "~/utils/notifications";
 
 const { session, refresh: refreshSession } = useAuthSession();
@@ -33,22 +37,6 @@ const { $api } = useNuxtApp();
 if (!session.value) {
 	navigateTo("/auth/login");
 }
-
-definePageMeta({
-	title: "Notifications et mails | Ademyst",
-	description: "Choisissez les notifications que vous recevez par e-mail.",
-	middleware: ["auth"],
-});
-
-useHead({
-	title: "Notifications et mails | Ademyst",
-	meta: [
-		{
-			name: "description",
-			content: "Choisissez les notifications que vous recevez par e-mail.",
-		},
-	],
-});
 
 /* -------------------------------------------------------------------------- */
 /*  Catégories                                                                */
@@ -104,7 +92,9 @@ const saved = ref<EmailSettingsPayload>(toPayload(defaultNotificationSettings));
 const { error: loadError, refresh: reload } = await useAsyncData(
 	"settings-notifications",
 	async () => {
-		const response = await $api<SettingsResponse>("/settings/notifications");
+		const response = await $api<SettingsResponse>(
+			"/settings/notifications",
+		);
 		saved.value = toPayload(response.settings);
 		payload.value = { ...saved.value };
 		return response.settings;
@@ -119,7 +109,8 @@ const { data: account } = await useAsyncData("settings-account", async () => {
 const dirty = computed(() =>
 	optionalCategories.some(
 		(category) =>
-			payload.value[settingOf(category)] !== saved.value[settingOf(category)],
+			payload.value[settingOf(category)] !==
+			saved.value[settingOf(category)],
 	),
 );
 
@@ -127,18 +118,19 @@ const dirty = computed(() =>
 /*  Actions                                                                   */
 /* -------------------------------------------------------------------------- */
 
-const status = ref<{ kind: "success" | "error"; message: string } | null>(
-	null,
-);
+const status = ref<{ kind: "success" | "error"; message: string } | null>(null);
 
 const saveSettings = async () => {
 	status.value = null;
 
 	try {
-		const response = await $api<SettingsResponse>("/settings/notifications", {
-			method: "PUT",
-			body: payload.value,
-		});
+		const response = await $api<SettingsResponse>(
+			"/settings/notifications",
+			{
+				method: "PUT",
+				body: payload.value,
+			},
+		);
 		saved.value = toPayload(response.settings);
 		payload.value = { ...saved.value };
 		status.value = { kind: "success", message: "Réglages enregistrés." };
@@ -163,54 +155,69 @@ const resetSettings = () => {
 watch(dirty, (isDirty) => {
 	if (isDirty) status.value = null;
 });
+
+definePageMeta({
+	title: "Notifications et mails | Ademyst",
+	description: "Choisissez les notifications que vous recevez par e-mail.",
+	middleware: ["auth"],
+});
+
+useHead({
+	title: "Notifications et mails | Ademyst",
+	meta: [
+		{
+			name: "description",
+			content:
+				"Choisissez les notifications que vous recevez par e-mail.",
+		},
+	],
+});
+
+usePage({
+	title: "Notifications et mails",
+	main: "session",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			console.log("Back clicked");
+			navigateTo("/settings");
+		},
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<nav
-			class="grid grid-cols-[auto_1fr_auto] items-center justify-center gap-4"
-		>
-			<Button
-				label="Retour"
-				variant="link"
-				:icon="ChevronLeftIcon"
-				:handler="() => navigateTo('/settings')"
-				class="justify-self-start"
-			/>
-			<h1 class="justify-self-center text-2xl font-bold font-title">
-				Notifications<template class="max-md:hidden">
-					et mails</template
-				>
-			</h1>
-		</nav>
-	</Teleport>
-
-	<WarningBox
-		v-if="account?.email && !account.confirmedAt"
-		title="Adresse e-mail non confirmée"
-	>
-		Confirmez votre adresse e-mail pour être sûr de recevoir les mails
-		ci-dessous.
-		<RouterLink
-			to="/settings/account"
-			class="font-semibold hover:underline"
-		>
-			Compte et accès
-		</RouterLink>
-	</WarningBox>
-
-	<p v-if="loadError" class="py-8 text-center text-sm text-danger">
-		Impossible de récupérer vos réglages.
-		<button class="font-semibold underline" @click="reload()">
-			Réessayer
-		</button>
-	</p>
+	<Header v-if="account?.email && !account.confirmedAt">
+		<WarningBox title="Adresse e-mail non confirmée">
+			Confirmez votre adresse e-mail pour être sûr de recevoir les mails
+			ci-dessous.
+			<RouterLink
+				to="/settings/account"
+				class="font-semibold hover:underline"
+			>
+				Compte et accès
+			</RouterLink>
+		</WarningBox>
+	</Header>
+	<Section v-if="loadError">
+		<p class="py-8 text-center text-sm text-danger">
+			Impossible de récupérer vos réglages.
+			<button class="font-semibold underline" @click="reload()">
+				Réessayer
+			</button>
+		</p>
+	</Section>
 
 	<template v-else>
-		<section class="flex flex-col gap-4">
+		<Section>
 			<h2 class="text-xl font-semibold font-title">E-mails</h2>
 			<p class="text-muted">
 				Toutes les notifications apparaissent toujours dans votre
-				<RouterLink to="/inbox" class="font-semibold text-primary hover:underline">
+				<RouterLink
+					to="/inbox"
+					class="styled-link"
+				>
 					boîte de réception</RouterLink
 				>. Choisissez ici celles qui vous sont aussi envoyées par
 				e-mail<template v-if="account?.email">
@@ -225,7 +232,9 @@ watch(dirty, (isDirty) => {
 					v-model="payload[settingOf(category)]"
 					:icon="NOTIFICATION_CATEGORY_ICONS[category]"
 					:label="NOTIFICATION_CATEGORY_META[category].label"
-					:description="NOTIFICATION_CATEGORY_META[category].description"
+					:description="
+						NOTIFICATION_CATEGORY_META[category].description
+					"
 					:note="NOTES[category]"
 				/>
 			</Box>
@@ -247,16 +256,18 @@ watch(dirty, (isDirty) => {
 					v-if="status"
 					class="text-sm font-medium"
 					:class="
-						status.kind === 'success' ? 'text-success-darkened' : 'text-danger'
+						status.kind === 'success'
+							? 'text-success-darkened'
+							: 'text-danger'
 					"
 					role="status"
 				>
 					{{ status.message }}
 				</p>
 			</div>
-		</section>
+		</Section>
 
-		<section class="flex flex-col gap-4">
+		<Section>
 			<h2 class="text-xl font-semibold font-title">Toujours envoyés</h2>
 			<Info title="Pour votre sécurité">
 				Les notifications de sécurité et de modération sont toujours
@@ -272,12 +283,14 @@ watch(dirty, (isDirty) => {
 					locked
 					:icon="NOTIFICATION_CATEGORY_ICONS[category]"
 					:label="NOTIFICATION_CATEGORY_META[category].label"
-					:description="NOTIFICATION_CATEGORY_META[category].description"
+					:description="
+						NOTIFICATION_CATEGORY_META[category].description
+					"
 				/>
 			</Box>
-		</section>
+		</Section>
 
-		<section class="flex flex-col gap-4">
+		<Section>
 			<h2 class="text-xl font-semibold font-title">
 				Vous cherchiez peut-être...
 			</h2>
@@ -301,6 +314,6 @@ watch(dirty, (isDirty) => {
 					},
 				]"
 			/>
-		</section>
+		</Section>
 	</template>
 </template>

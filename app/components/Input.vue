@@ -1,15 +1,19 @@
 <script setup lang="ts">
-// app/components/base/Input.vue
 import type { Component } from "vue";
-import { EyeIcon, EyeSlashIcon } from "@heroicons/vue/24/solid";
+import {
+	ClipboardDocumentCheckIcon,
+	ClipboardDocumentIcon,
+	EyeIcon,
+	EyeSlashIcon,
+} from "@heroicons/vue/24/outline";
 
 import type { TextareaAction, TextareaToolId } from "~/utils/textarea";
 import { describeAccept } from "~/utils/fileAccept";
 
-import CharCounter from "~/components/base/CharCounter.vue";
-import FieldWrapper from "~/components/base/FieldWrapper.vue";
-import InputFile from "~/components/base/InputFile.vue";
-import RichTextarea from "~/components/base/Textarea.vue";
+import CharCounter from "~/components/forms/CharCounter.vue";
+import FieldWrapper from "~/components/forms/FieldWrapper.vue";
+import InputFile from "~/components/forms/InputFile.vue";
+import RichTextarea from "~/components/forms/Textarea.vue";
 
 type InputValue = string | number | boolean | Date | File | null;
 
@@ -23,6 +27,7 @@ const props = withDefaults(
 		placeholder?: string;
 		validate?: RegExp;
 		disabled?: boolean;
+		readonly?: boolean;
 		invalid?: boolean;
 		required?: boolean;
 		accept?: string;
@@ -36,6 +41,8 @@ const props = withDefaults(
 		rich?: boolean;
 		actions?: TextareaAction[];
 		tools?: TextareaToolId[];
+		/** Copier dans le presse-papiers */
+		copy?: boolean;
 	}>(),
 	{
 		modelValue: "",
@@ -43,6 +50,7 @@ const props = withDefaults(
 		size: "medium",
 		placeholder: "",
 		disabled: false,
+		readonly: false,
 		invalid: false,
 		required: false,
 		min: undefined,
@@ -52,6 +60,7 @@ const props = withDefaults(
 		rich: false,
 		actions: () => [],
 		tools: undefined,
+		copy: false,
 	},
 );
 
@@ -60,6 +69,7 @@ const emit = defineEmits<{
 	(e: "focus", event: FocusEvent): void;
 	(e: "blur", event: FocusEvent): void;
 	(e: "enter", value: string): void;
+	(e: "copy", value: string): void;
 }>();
 
 const slots = useSlots();
@@ -81,6 +91,7 @@ const COUNTABLE_TYPES = new Set([
 
 const focused = ref(false);
 const valid = ref(true);
+const success = ref(false);
 const missing = ref(false);
 const rejectedFile = ref(false);
 const isPwdVisible = ref(false);
@@ -194,6 +205,7 @@ const SIZE_CLASSES = {
 	large: "px-6 py-3 text-lg rounded-full",
 } as const;
 
+// Priorité du contour : erreur > succès (copie) > focus > aucun
 const fieldClass = computed(() => [
 	"flex w-full gap-1 bg-input font-medium text-input-text outline-2 transition",
 	SIZE_CLASSES[props.size],
@@ -201,9 +213,11 @@ const fieldClass = computed(() => [
 	props.disabled ? "cursor-not-allowed opacity-50" : "cursor-text",
 	hasError.value
 		? "outline-danger"
-		: focused.value
-			? "outline-input-focus-ring"
-			: "outline-transparent",
+		: success.value
+			? "outline-success"
+			: focused.value
+				? "outline-input-focus-ring"
+				: "outline-transparent",
 ]);
 
 /* -------------------------------------------------------------------------- */
@@ -275,6 +289,55 @@ const toggleSwitch = () => {
 	emit("update:modelValue", next);
 	emit("enter", next.toString());
 };
+
+/* -------------------------------------------------------------------------- */
+/* Copier                                                                     */
+/* -------------------------------------------------------------------------- */
+
+let copyTO: ReturnType<typeof setTimeout> | null = null;
+
+const writeToClipboard = async (text: string) => {
+	if (navigator.clipboard) {
+		await navigator.clipboard.writeText(text);
+		return;
+	}
+
+	// Fallback pour les contextes non sécurisés (hors HTTPS)
+	const area = document.createElement("textarea");
+	area.value = text;
+	area.style.position = "fixed";
+	area.style.opacity = "0";
+	document.body.appendChild(area);
+	area.select();
+	const ok = document.execCommand("copy");
+	area.remove();
+	if (!ok) throw new Error("execCommand a échoué");
+};
+
+const copyToClipboard = async () => {
+	const value = props.modelValue;
+	if (value === null || value === undefined || value === "") return;
+
+	const text = String(value);
+
+	try {
+		await writeToClipboard(text);
+		success.value = true;
+		emit("copy", text);
+
+		if (copyTO) clearTimeout(copyTO);
+		copyTO = setTimeout(() => {
+			success.value = false;
+			copyTO = null;
+		}, 2000);
+	} catch (err) {
+		console.error("Impossible de copier dans le presse-papiers :", err);
+	}
+};
+
+onUnmounted(() => {
+	if (copyTO) clearTimeout(copyTO);
+});
 </script>
 
 <template>
@@ -304,6 +367,7 @@ const toggleSwitch = () => {
 	<RichTextarea
 		v-else-if="isTextarea && rich"
 		:model-value="textValue"
+		:value="textValue"
 		:label="label"
 		:placeholder="placeholder"
 		:disabled="disabled"
@@ -373,6 +437,7 @@ const toggleSwitch = () => {
 				:value="modelValue as string | number"
 				:placeholder="placeholder"
 				:disabled="disabled"
+				:readonly="readonly"
 				:accept="accept"
 				:min="type === 'number' ? min : undefined"
 				:max="type === 'number' ? max : undefined"
@@ -381,6 +446,31 @@ const toggleSwitch = () => {
 				@blur="onBlur"
 				@keydown.enter="onEnter"
 			/>
+			<button
+				v-if="copy && type !== 'password'"
+				type="button"
+				class="shrink-0 transition-colors cursor-pointer"
+				:class="success ? 'text-success' : 'text-muted'"
+				:aria-label="
+					success
+						? 'Copié !'
+						: 'Copier le texte dans le presse-papiers'
+				"
+				:disabled="disabled || !hasValue"
+				@click="copyToClipboard"
+			>
+				<ClipboardDocumentCheckIcon v-if="success" class="h-5 w-5" />
+				<ClipboardDocumentIcon v-else class="h-5 w-5" />
+			</button>
+			<!-- Annonce la copie aux lecteurs d'écran -->
+			<span
+				v-if="copy && type !== 'password'"
+				class="sr-only"
+				role="status"
+				aria-live="polite"
+			>
+				{{ success ? "Copié dans le presse-papiers" : "" }}
+			</span>
 			<button
 				v-if="type === 'password'"
 				type="button"

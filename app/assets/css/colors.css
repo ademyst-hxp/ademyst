@@ -56,6 +56,12 @@
 	--clr-surface-border: #dedede;
 	--clr-surface-text-muted: #304050c0;
 
+	/* GHOST */
+	--clr-ghost: #fdfdfd1d;
+	--clr-ghost-text: #304050;
+	--clr-ghost-border: #304050c0;
+	--clr-ghost-text-muted: #304050c0;
+
 	/* WIDGETS */
 	--clr-widget: #efe8f9;
 	--clr-widget-text: #552696;
@@ -82,15 +88,20 @@
 	--clr-warning-shaded: #573600;
 	--clr-success-shaded: #095229;
 
-	--clr-page: #102030ef;
+	--clr-page: #0f1923ef;
 	--clr-text: #f0f6ff;
-	--clr-muted: #f0f6ffc0;
-	--clr-muted-background: #203040c0;
+	--clr-muted: #f0f6ffb0;
+	--clr-muted-background: #203040b0;
 
-	--clr-surface: #304050bd;
+	--clr-surface: #1a2c3ebd;
 	--clr-surface-text: #f0f6ff;
 	--clr-surface-border: #405060c0;
 	--clr-surface-text-muted: #f0f6ffc0;
+
+	--clr-ghost: #0000000d;
+	--clr-ghost-text: #f0f6ff;
+	--clr-ghost-border: #f0f6ff40;
+	--clr-ghost-text-muted: #f0f6ffc0;
 
 	--clr-widget: #552696;
 	--clr-widget-text: #efe8e9;

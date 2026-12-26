@@ -2,11 +2,18 @@
 import type { Referral } from "~~/shared/models/referrals";
 import type { ReferralCode } from "~~/shared/models/referrals";
 
-import { ChevronLeftIcon, ChevronRightIcon, UsersIcon } from "@heroicons/vue/24/outline";
+import {
+	ChevronLeftIcon,
+	ChevronRightIcon,
+	UsersIcon,
+} from "@heroicons/vue/24/outline";
 
 import Box from "~/components/base/Box.vue";
-import Info from "~/components/boxes/Info.vue";
-import ProfileRow from "~/components/profile/ProfileRow.vue";
+import Info from "~/components/banners/Info.vue";
+import ProfileRow from "~/components/elements/profile/ProfileRow.vue";
+
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
 
 const { session, refresh: refreshSession } = useAuthSession();
 await refreshSession();
@@ -83,6 +90,8 @@ const generateReferralCode = async () => {
 /** Focus le code de parrainage **/
 
 const referralCodeIndex = ref<number>(0);
+const isShareOpen = ref<boolean>(false);
+
 const focusedReferralCode = computed(() => {
 	if (!myReferralCodes.value || myReferralCodes.value.length === 0) {
 		return null;
@@ -136,26 +145,23 @@ useHead({
 		},
 	],
 });
+
+usePage({
+	title: "Faire parler d'Ademyst",
+	main: "session",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			console.log("Back clicked");
+			navigateTo("/settings");
+		},
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<nav
-			class="grid grid-cols-[auto_1fr_auto] items-center justify-center gap-4"
-		>
-			<Button
-				label="Retour"
-				variant="link"
-				:icon="ChevronLeftIcon"
-				:handler="() => navigateTo('/settings')"
-				class="justify-self-start"
-			/>
-			<h1 class="justify-self-center text-2xl font-bold font-title">
-				Faire parler d'Ademyst
-			</h1>
-		</nav>
-	</Teleport>
-
-	<section class="flex flex-col gap-4">
+	<Header>
 		<h2 class="text-xl font-semibold font-title">Mon parrain</h2>
 		<Box v-if="myReferrerPending">
 			<p class="text-surface-text-muted">Chargement...</p>
@@ -193,9 +199,9 @@ useHead({
 				:handler="submitReferralCode"
 			/>
 		</Box>
-	</section>
+	</Header>
 
-	<section class="flex flex-col gap-4">
+	<Section>
 		<h2 class="text-xl font-semibold font-title">Parrainer des amis</h2>
 		<Info :icon="UsersIcon" title="Mon ami(e) est déjà inscrit(e) ?">
 			Copie le code uniquement ci-dessous et envoie-le à ton ami(e) pour
@@ -244,13 +250,11 @@ useHead({
 					@click="referralCodeIndex--"
 					tabindex="0"
 				/>
-				<div
-					v-for="letter in focusedReferralCode?.code.toUpperCase() ||
-					[]"
-					class="bg-black/5 text-xl font-semibold font-title rounded-lg px-2"
-				>
-					{{ letter }}
-				</div>
+				<Input
+					v-model="ref(focusedReferralCode?.code).value"
+					:placeholder="focusedReferralCode?.code"
+					:copy="focusedReferralCode?.enabled"
+				/>
 				<ChevronRightIcon
 					class="h-6 w-6 cursor-pointer text-surface-text-muted hover:text-surface-text"
 					@click="referralCodeIndex++"
@@ -259,13 +263,12 @@ useHead({
 			</div>
 			<div class="flex items-center gap-2" v-if="focusedReferralCode">
 				<Button
-					label="Copier le code"
+					label="Partager le lien"
 					variant="white"
 					:handler="
-						() =>
-							copyReferralCode(
-								focusedReferralCode as ReferralCode,
-							)
+						() => {
+							isShareOpen = true;
+						}
 					"
 				/>
 				<Button
@@ -296,5 +299,12 @@ useHead({
 				:handler="generateReferralCode"
 			/>
 		</Box>
-	</section>
+	</Section>
+
+	<SocialShare
+		v-if="isShareOpen"
+		title="Inviter mes amis sur Ademyst"
+		:link="`https://ademyst.ejnalo.com/auth/signup?referral=${focusedReferralCode?.code}`"
+		@close="isShareOpen = false"
+	/>
 </template>

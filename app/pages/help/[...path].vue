@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BlogSectionPage from "~/components/blog/SectionPage.vue";
+import BlogSectionPage from "~/components/elements/blog/SectionPage.vue";
 
 definePageMeta({ layout: "blog" });
 </script>
