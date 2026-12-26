@@ -51,7 +51,7 @@ useHead({
 </script>
 <template>
 	<div class="flex justify-center items-center w-full">
-		<RouterLink to="/" class="styled-link flex items-center gap-2">
+		<RouterLink to="/" class="flex items-center gap-2">
 			<HomeIcon class="w-5 h-5" />
 			Retour à l'accueil
 		</RouterLink>
