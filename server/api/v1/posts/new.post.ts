@@ -3,7 +3,7 @@ import { notifications } from "#server/db/schema/inbox";
 import { profiles } from "#server/db/schema/profiles";
 import { posts, postsFlags } from "#server/db/schema/interactions";
 import { follows } from "#server/db/schema/relations";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 
 import { generateHexId } from "#server/utils/ids";
 import { normalizeId } from "#server/utils/normalizers/ids";
@@ -125,6 +125,38 @@ const validatePayload = (
 	return { parentId, quoteId, content, visibility, curated, flag_entries };
 };
 
+/**
+ * Id du post racine à attribuer à une réponse. Remonte la chaîne des parents
+ * si le parent est une ancienne réponse dont le rootId n'est pas renseigné.
+ */
+async function resolveRootId(
+	db: ReturnType<typeof useDb>,
+	parent: typeof posts.$inferSelect,
+): Promise<string> {
+	if (!parent.parentId) return parent.id;
+	if (parent.rootId) return parent.rootId;
+
+	const [root] = await db.execute<{ id: string }>(sql`
+		with recursive ancestors as (
+			select id, parent_id from ${posts} where id = ${parent.parentId}
+			union all
+			select p.id, p.parent_id
+			from ${posts} as p
+			join ancestors as a on p.id = a.parent_id
+		)
+		select id from ancestors where parent_id is null
+	`);
+
+	if (!root) {
+		throw createError({
+			statusCode: 500,
+			statusMessage: "Failed to resolve root post",
+		});
+	}
+
+	return root.id;
+}
+
 export default defineEventHandler(async (event: H3Event) => {
 	const db = useDb(event);
 
@@ -136,6 +168,28 @@ export default defineEventHandler(async (event: H3Event) => {
 	const { parentId, quoteId, content, visibility, curated, flag_entries } =
 		validatePayload(body, specs, identity.profile.level);
 
+	const [parentPost] = parentId
+		? await db.select().from(posts).where(eq(posts.id, parentId)).limit(1)
+		: [null];
+
+	if (parentId && !parentPost) {
+		throw createError({
+			statusCode: 404,
+			statusMessage: "Parent post not found",
+		});
+	}
+
+	const [quotePost] = quoteId
+		? await db.select().from(posts).where(eq(posts.id, quoteId)).limit(1)
+		: [null];
+
+	if (quoteId && !quotePost) {
+		throw createError({
+			statusCode: 404,
+			statusMessage: "Quote post not found",
+		});
+	}
+
 	const id = generateHexId();
 
 	const [createdPost] = await db
@@ -145,6 +199,7 @@ export default defineEventHandler(async (event: H3Event) => {
 			profileId: identity.profileId,
 			parentId,
 			quoteId,
+			rootId: parentPost ? await resolveRootId(db, parentPost) : null,
 			content,
 			visibility,
 			curated,

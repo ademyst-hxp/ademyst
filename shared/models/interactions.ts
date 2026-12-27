@@ -32,6 +32,7 @@ export type Post = {
 	profile: Profile;
 	parentId: string | null;
 	quoteId: string | null;
+	rootId: string | null;
 	content: string;
 	visibility: PostVisibility;
 	curated: boolean;
