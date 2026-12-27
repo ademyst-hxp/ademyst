@@ -24,6 +24,8 @@ export const posts = pgTable(
 		quoteId: varchar("quote_id", { length: 10 }),
 		rootId: varchar("root_id", { length: 10 }),
 
+		depth: integer("depth").notNull().default(0),
+
 		content: text("content").notNull(),
 
 		visibility: postVisibilityEnum("visibility")

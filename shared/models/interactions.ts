@@ -33,6 +33,7 @@ export type Post = {
 	parentId: string | null;
 	quoteId: string | null;
 	rootId: string | null;
+	depth: number;
 	content: string;
 	visibility: PostVisibility;
 	curated: boolean;

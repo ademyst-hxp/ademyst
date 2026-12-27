@@ -200,6 +200,7 @@ export default defineEventHandler(async (event: H3Event) => {
 			parentId,
 			quoteId,
 			rootId: parentPost ? await resolveRootId(db, parentPost) : null,
+			depth: parentPost ? parentPost.depth + 1 : 0,
 			content,
 			visibility,
 			curated,
