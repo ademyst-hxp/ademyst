@@ -5,29 +5,12 @@ import { ArrowPathIcon, PlusIcon } from "@heroicons/vue/24/outline";
 
 import Table from "~/components/base/Table.vue";
 import Box from "~/components/base/Box.vue";
-import EmptyData from "~/components/layout/EmptyData.vue";
 
-import ProfileRow from "~/components/profile/ProfileRow.vue";
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
+import EmptyData from "~/components/page/EmptyData.vue";
 
-definePageMeta({
-	title: "Ademyst: Équipe de modération",
-	description: "Gestion des membres de l'équipe de modération d'Ademyst.",
-	middleware: ["auth", "moderation"],
-});
-
-useHead({
-	title: "Ademyst: Équipe de modération",
-	meta: [
-		{
-			name: "viewport",
-			content: "width=device-width, initial-scale=1.0",
-		},
-		{
-			name: "robots",
-			content: "noindex, nofollow",
-		},
-	],
-});
+import ProfileRow from "~/components/elements/profile/ProfileRow.vue";
 
 const { session } = useAuthSession();
 const { fetchPage, remove } = useTeam();
@@ -41,9 +24,9 @@ const canManage = (member: LevelEntitlement) =>
 const tab = ref<string>("all");
 
 const tabs = [
-	{ name: "Tous", value: "all" },
+	{ label: "Tous", value: "all" },
 	...TEAM_LEVELS.map((level) => ({
-		name: getLevelLabel(level),
+		label: getLevelLabel(level),
 		value: String(level),
 	})),
 ];
@@ -122,16 +105,42 @@ const confirmRemove = async () => {
 		actionError.value = err instanceof Error ? err.message : String(err);
 	}
 };
+
+definePageMeta({
+	title: "Ademyst: Équipe de modération",
+	description: "Gestion des membres de l'équipe de modération d'Ademyst.",
+	middleware: ["auth", "moderation"],
+});
+
+useHead({
+	title: "Ademyst: Équipe de modération",
+	meta: [
+		{
+			name: "viewport",
+			content: "width=device-width, initial-scale=1.0",
+		},
+		{
+			name: "robots",
+			content: "noindex, nofollow",
+		},
+	],
+});
+
+usePage({
+	title: "Équipe de modération",
+	tabbar: {
+		tabs: tabs.map((t) => ({
+			label: t.label,
+			value: t.value,
+		})),
+		modelValue: tab.value,
+		onUpdate: (value) => (tab.value = value),
+	},
+	canGoBack: true,
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<h1 class="text-3xl font-bold text-center font-title">
-			Équipe de modération
-		</h1>
-		<TabBar v-model="tab" :tabs="tabs" />
-	</Teleport>
-
-	<section class="flex items-center gap-2 px-8">
+	<Section>
 		<p class="grow text-muted">
 			{{ items.length }} membre{{ items.length > 1 ? "s" : "" }} affiché{{
 				items.length > 1 ? "s" : ""
@@ -150,64 +159,66 @@ const confirmRemove = async () => {
 			:icon="PlusIcon"
 			:handler="'/moderation/team/new'"
 		/>
-	</section>
+	</Section>
 
 	<Box v-if="error" scale="sm" class="text-danger">
 		<p>{{ error }}</p>
 	</Box>
 
-	<EmptyData
-		v-if="!pending && items.length === 0"
-		title="Aucun membre dans cette catégorie"
-		message="Il n'y a aucun membre dans cette catégorie pour le moment."
-	/>
+	<Section>
+		<EmptyData
+			v-if="!pending && items.length === 0"
+			title="Aucun membre dans cette catégorie"
+			message="Il n'y a aucun membre dans cette catégorie pour le moment."
+		/>
 
-	<Table v-else-if="items.length > 0">
-		<template #head>
-			<tr>
-				<th>Membre</th>
-				<th>Grade</th>
-				<th class="max-md:hidden">Raison</th>
-				<th class="max-md:hidden">Expiration</th>
-				<th class="max-md:hidden" />
-			</tr>
-		</template>
-		<template #body>
-			<tr v-for="member in items" :key="member.id">
-				<td><ProfileRow :data="member.profile" /></td>
-				<td>{{ getLevelLabel(member.level.id) }}</td>
-				<td class="max-md:hidden">
-					{{ member.reason }}
-				</td>
-				<td class="max-md:hidden">
-					{{
-						member.expiresAt
-							? formatDate(new Date(member.expiresAt))
-							: "Jamais"
-					}}
-				</td>
-				<td class="max-md:hidden">
-					<div
-						v-if="canManage(member)"
-						class="flex items-center justify-end gap-2"
-					>
-						<Button
-							label="Modifier"
-							variant="secondary"
-							size="small"
-							:handler="`/moderation/team/new?user=${member.profile.name}`"
-						/>
-						<Button
-							label="Retirer"
-							variant="danger"
-							size="small"
-							:handler="() => (toRemove = member)"
-						/>
-					</div>
-				</td>
-			</tr>
-		</template>
-	</Table>
+		<Table v-else-if="items.length > 0">
+			<template #head>
+				<tr>
+					<th>Membre</th>
+					<th>Grade</th>
+					<th class="max-md:hidden">Raison</th>
+					<th class="max-md:hidden">Expiration</th>
+					<th class="max-md:hidden" />
+				</tr>
+			</template>
+			<template #body>
+				<tr v-for="member in items" :key="member.id">
+					<td><ProfileRow :data="member.profile" /></td>
+					<td>{{ getLevelLabel(member.level.id) }}</td>
+					<td class="max-md:hidden">
+						{{ member.reason }}
+					</td>
+					<td class="max-md:hidden">
+						{{
+							member.expiresAt
+								? formatDate(new Date(member.expiresAt))
+								: "Jamais"
+						}}
+					</td>
+					<td class="max-md:hidden">
+						<div
+							v-if="canManage(member)"
+							class="flex items-center justify-end gap-2"
+						>
+							<Button
+								label="Modifier"
+								variant="secondary"
+								size="small"
+								:handler="`/moderation/team/new?user=${member.profile.name}`"
+							/>
+							<Button
+								label="Retirer"
+								variant="danger"
+								size="small"
+								:handler="() => (toRemove = member)"
+							/>
+						</div>
+					</td>
+				</tr>
+			</template>
+		</Table>
+	</Section>
 
 	<!-- Pagination sentinel -->
 	<div ref="sentinel" class="flex justify-center py-6 text-muted">

@@ -4,7 +4,7 @@ import { AtSymbolIcon, HomeIcon, KeyIcon } from "@heroicons/vue/24/solid";
 import Box from "~/components/base/Box.vue";
 import Button from "~/components/Button.vue";
 import Input from "~/components/Input.vue";
-import Avatar from "~/components/profile/Avatar.vue";
+import Avatar from "~/components/elements/profile/Avatar.vue";
 
 const { error, login, refresh, session } = useAuthSession();
 
@@ -50,14 +50,11 @@ useHead({
 });
 </script>
 <template>
-	<div class="flex justify-center items-center w-full px-8">
-		<Button
-			:icon="HomeIcon"
-			label="Retourner sur la page d'accueil"
-			variant="link"
-			size="medium"
-			handler="/"
-		/>
+	<div class="flex justify-center items-center w-full">
+		<RouterLink to="/" class="flex items-center gap-2">
+			<HomeIcon class="w-5 h-5" />
+			Retour à l'accueil
+		</RouterLink>
 	</div>
 	<Box class="w-full md:max-w-lg">
 		<h1 class="text-2xl text-center font-bold font-title">
@@ -110,11 +107,9 @@ useHead({
 				>
 			</div>
 			<div class="flex justify-end items-center gap-4 w-full">
-				<Button
-					label="Mot de passe oublié ?"
-					variant="link"
-					handler="/auth/forgot-password"
-				/>
+				<RouterLink to="/auth/forgot-password" class="styled-link">
+					Mot de passe oublié ?
+				</RouterLink>
 			</div>
 			<div class="flex justify-center items-center gap-4 w-full">
 				<Button label="Se connecter" size="medium" submit />
@@ -123,6 +118,8 @@ useHead({
 	</Box>
 	<div class="flex justify-center items-center gap-2">
 		<span class="text-muted max-sm:hidden">Pas de compte ?</span>
-		<Button label="S'inscrire" variant="link" handler="/auth/signup" />
+		<RouterLink to="/auth/signup" class="styled-link">
+			Créer un compte
+		</RouterLink>
 	</div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PageForm from "~/components/blog/PageForm.vue";
+import PageForm from "~/components/elements/blog/PageForm.vue";
 
 definePageMeta({
 	title: "Modifier la page | Ademyst",

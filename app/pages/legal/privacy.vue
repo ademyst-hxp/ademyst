@@ -7,6 +7,9 @@ import {
 	TrashIcon,
 } from "@heroicons/vue/24/outline";
 
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
+
 import Table from "~/components/base/Table.vue";
 
 definePageMeta({
@@ -36,6 +39,25 @@ useHead({
 		{
 			name: "viewport",
 			content: "width=device-width, initial-scale=1.0",
+		},
+	],
+});
+
+usePage({
+	title: "Confidentialité",
+	section: "legal",
+	breadcrumb: [
+		{
+			label: "Accueil",
+			href: "/",
+		},
+		{
+			label: "Mentions légales",
+			href: "/legal/mentions",
+		},
+		{
+			label: "Confidentialité",
+			href: "/legal/privacy",
 		},
 	],
 });
@@ -112,34 +134,24 @@ const retentions: Retention[] = [
 	{ data: "Sanctions", duration: "5 ans", start: "leur expiration" },
 ];
 </script>
-
 <template>
-	<Teleport to="#header">
-		<h1 class="text-3xl font-bold text-center font-title">
-			Confidentialité
-		</h1>
-	</Teleport>
-
-	<header
-		class="flex flex-col gap-3 rounded-3xl bg-surface text-surface-text border border-surface-border p-6 md:p-8"
-	>
-		<div class="flex items-center gap-3 text-secondary">
-			<ShieldCheckIcon class="w-7 h-7" />
-			<span class="font-semibold">Ademyst</span>
-		</div>
-
+	<Header>
 		<h2 class="text-3xl font-bold font-title">
 			Politique de confidentialité
 		</h2>
 
-		<p class="text-surface-text-muted">Dernière mise à jour: 14 novembre 2026</p>
-		<p class="text-surface-text-muted">Entrée en vigueur: 16 novembre 2026</p>
-	</header>
+		<div class="flex flex-col gap-1">
+			<p class="text-surface-text-muted">
+				Dernière mise à jour: 14 novembre 2026
+			</p>
+			<p class="text-surface-text-muted">
+				Entrée en vigueur: 16 novembre 2026
+			</p>
+		</div>
+	</Header>
 
-	<article
-		class="rounded-3xl bg-surface text-surface-text border border-surface-border p-6 md:p-8"
-	>
-		<div class="prose prose-surface max-w-none post-content -mx-2 md:-mx-4">
+	<article class="prose prose-surface max-w-none post-content">
+		<Section>
 			<h2 class="font-title">1. Responsable du traitement</h2>
 
 			<p>
@@ -155,7 +167,8 @@ const retentions: Retention[] = [
 					<p class="text-surface-text-muted">contact@ejnalo.com</p>
 				</div>
 			</div>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">2. Données collectées</h2>
 
 			<h3 class="font-title">Informations de compte</h3>
@@ -210,7 +223,8 @@ const retentions: Retention[] = [
 				<li>journaux techniques ;</li>
 				<li>informations relatives aux erreurs.</li>
 			</ul>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">3. Utilisation des données</h2>
 
 			<p>Les données peuvent notamment être utilisées pour :</p>
@@ -247,7 +261,8 @@ const retentions: Retention[] = [
 					personnelles de ses utilisateurs.
 				</p>
 			</div>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">4. Bases légales</h2>
 
 			<p>
@@ -268,7 +283,8 @@ const retentions: Retention[] = [
 				<li>du respect d'une obligation légale ;</li>
 				<li>du consentement lorsque celui-ci est requis.</li>
 			</ul>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">5. Prestataires techniques</h2>
 
 			<h3 class="font-title">Cloudflare</h3>
@@ -308,9 +324,12 @@ const retentions: Retention[] = [
 					<span class="font-semibold"> Région Supabase </span>
 				</div>
 
-				<p class="text-surface-text-muted m-0!">West EU (Londres) — eu-west-2</p>
+				<p class="text-surface-text-muted m-0!">
+					West EU (Londres) — eu-west-2
+				</p>
 			</div>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">6. Transferts de données</h2>
 
 			<p>
@@ -328,7 +347,8 @@ const retentions: Retention[] = [
 				Les mécanismes prévus par la réglementation applicable sont
 				utilisés lorsque des transferts internationaux sont nécessaires.
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">7. Contenus publics</h2>
 
 			<p>
@@ -341,7 +361,8 @@ const retentions: Retention[] = [
 				Nous vous recommandons de ne pas publier d'informations
 				personnelles que vous ne souhaitez pas rendre publiques.
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">8. Conservation et purge automatique</h2>
 
 			<p>
@@ -399,10 +420,7 @@ const retentions: Retention[] = [
 					</tr>
 				</template>
 				<template #body>
-					<tr
-						v-for="row in retentions"
-						:key="row.data"
-					>
+					<tr v-for="row in retentions" :key="row.data">
 						<th class="px-4 py-3">{{ row.data }}</th>
 						<td class="px-4 py-3 whitespace-nowrap">
 							{{ row.duration }}
@@ -435,7 +453,8 @@ const retentions: Retention[] = [
 					générales ci-dessus.
 				</li>
 			</ul>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">9. Suppression du compte</h2>
 
 			<p>L'utilisateur peut demander la suppression de son compte.</p>
@@ -445,7 +464,8 @@ const retentions: Retention[] = [
 				supprimées ou anonymisées, sous réserve des obligations légales
 				et des nécessités de sécurité.
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">10. Sécurité</h2>
 
 			<p>
@@ -454,7 +474,8 @@ const retentions: Retention[] = [
 				contre les accès, modifications, divulgations ou destructions
 				non autorisés.
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">11. Cookies et traceurs</h2>
 
 			<p>
@@ -473,7 +494,8 @@ const retentions: Retention[] = [
 				ultérieurement, ils feront l'objet d'un mécanisme de
 				consentement approprié.
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">12. Vos droits</h2>
 
 			<p>
@@ -503,7 +525,7 @@ const retentions: Retention[] = [
 				vos
 				<RouterLink
 					to="/settings/privacy"
-					class="text-primary hover:underline"
+					class="styled-link"
 					>paramètres de confidentialité</RouterLink
 				>, rubrique "Exporter mes données".
 			</p>
@@ -512,7 +534,8 @@ const retentions: Retention[] = [
 				Pour exercer vos droits :
 				<strong>contact@ejnalo.com</strong>
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">13. Réclamation auprès de la CNIL</h2>
 
 			<p>
@@ -526,7 +549,8 @@ const retentions: Retention[] = [
 				75007 Paris<br />
 				France
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">14. Modification de la politique</h2>
 
 			<p>
@@ -534,7 +558,8 @@ const retentions: Retention[] = [
 				l'évolution d'Ademyst, de son infrastructure ou de la
 				réglementation applicable.
 			</p>
-
+		</Section>
+		<Section>
 			<h2 class="font-title">15. Contact</h2>
 
 			<div
@@ -544,9 +569,11 @@ const retentions: Retention[] = [
 
 				<div class="-space-y-1 m-0!">
 					<span class="block font-semibold">Loan JEAN</span>
-					<span class="block text-surface-text-muted">contact@ejnalo.com</span>
+					<span class="block text-surface-text-muted"
+						>contact@ejnalo.com</span
+					>
 				</div>
 			</div>
-		</div>
+		</Section>
 	</article>
 </template>

@@ -5,12 +5,15 @@ import { LEVELS } from "~~/shared/consts/labels";
 import type { Post } from "~~/shared/models/interactions";
 import type { PostReport } from "~~/shared/models/reports";
 
-import { ExclamationCircleIcon } from "@heroicons/vue/24/outline";
+import { ExclamationCircleIcon, ChevronLeftIcon } from "@heroicons/vue/24/outline";
+
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
 
 import Box from "~/components/base/Box.vue";
 import Table from "~/components/base/Table.vue";
-import InfoBox from "~/components/boxes/Info.vue";
-import PostBox from "~/components/interactions/Post.vue";
+import InfoBox from "~/components/banners/Info.vue";
+import PostBox from "~/components/elements/posts/Post.vue";
 
 const error = ref<string | null>(null);
 
@@ -46,38 +49,6 @@ if (!session.value) {
 	navigateTo("/auth/login");
 }
 
-definePageMeta({
-	title: "Statistiques de la publication | Ademyst",
-	description: "Consultez les statistiques d'une publication sur Ademyst.",
-	layout: "default",
-	middleware: ["auth"],
-});
-
-useHead({
-	title: `Statistiques de la publication | Ademyst`,
-	meta: [
-		{
-			name: "description",
-			content: `Consultez les statistiques de la publication de ${post.value?.profile?.displayName || "@" + post.value?.profile?.name || "@ghost"} sur Ademyst.`,
-		},
-		{
-			name: "keywords",
-			content: "Beam, Ademyst, Discover, Stats",
-		},
-		{
-			name: "author",
-			content:
-				post.value?.profile?.displayName ||
-				"@" + post.value?.profile?.name ||
-				"@ghost",
-		},
-		{
-			name: "viewport",
-			content: "width=device-width, initial-scale=1.0",
-		},
-	],
-});
-
 const { data: reports } = await useAsyncData(
 	`reports-${postId ?? "missing"}`,
 	async () => {
@@ -93,11 +64,11 @@ const { data: reports } = await useAsyncData(
 
 const tab = ref<"hit" | "details" | "flags">("hit");
 
-const tabs = computed<{ name: string; value: string }[]>(() => {
+const tabs = computed<{ label: string; value: string }[]>(() => {
 	let _tabs = [
-		{ name: "Hit Beam", value: "hit" },
-		{ name: "Détails", value: "details" },
-		{ name: "Flags", value: "flags" },
+		{ label: "Hit Beam", value: "hit" },
+		{ label: "Détails", value: "details" },
+		{ label: "Flags", value: "flags" },
 	];
 
 	return _tabs;
@@ -114,6 +85,7 @@ const details = computed(() => {
 			flagMultiplier: 1,
 			reactionScore: 0,
 			repostScore: 0,
+			linksMultiplier: 0.5,
 		};
 
 	return ratingScoreDetails(
@@ -169,12 +141,60 @@ const getGradeLabel = (level: number | null): string => {
 		? LEVELS[level as keyof typeof LEVELS].label
 		: "Inconnu";
 };
+
+definePageMeta({
+	title: "Statistiques de la publication | Ademyst",
+	description: "Consultez les statistiques d'une publication sur Ademyst.",
+	layout: "default",
+	middleware: ["auth"],
+});
+
+useHead({
+	title: `Statistiques de la publication | Ademyst`,
+	meta: [
+		{
+			name: "description",
+			content: `Consultez les statistiques de la publication de ${post.value?.profile?.displayName || "@" + post.value?.profile?.name || "@ghost"} sur Ademyst.`,
+		},
+		{
+			name: "keywords",
+			content: "Beam, Ademyst, Discover, Stats",
+		},
+		{
+			name: "author",
+			content:
+				post.value?.profile?.displayName ||
+				"@" + post.value?.profile?.name ||
+				"@ghost",
+		},
+		{
+			name: "viewport",
+			content: "width=device-width, initial-scale=1.0",
+		},
+	],
+});
+
+usePage({
+	title: "Statistiques de la publication",
+	tabbar: {
+		tabs: tabs.value,
+		modelValue: tab.value,
+		onUpdate: (value: string) => {
+			tab.value = value as "hit" | "details" | "flags";
+		},
+	},
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			navigateTo(`/posts/${postId}`);
+		},
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<h1 class="text-3xl font-bold text-center font-title">
-			Statistiques de la publication
-		</h1>
+	<Header v-if="tab === 'hit'" class="py-4">
 		<PostBox v-if="post" :data="post" />
 		<div class="flex flex-col items-center justify-center py-16">
 			<span class="text-sm text-muted">Score de recommandation</span>
@@ -182,11 +202,9 @@ const getGradeLabel = (level: number | null): string => {
 				post?.stats.score ?? 0
 			}}</span>
 		</div>
-	</Teleport>
+	</Header>
 
-	<TabBar v-model="tab" :tabs="tabs" />
-
-	<section v-if="tab === 'hit'" class="flex flex-col gap-2">
+	<Section v-if="tab === 'hit'">
 		<Box>
 			<h3
 				v-if="(post?.stats?.score ?? 0) >= 100"
@@ -224,10 +242,10 @@ const getGradeLabel = (level: number | null): string => {
 			la hausse ou à la baisse selon l'évolution de la plateforme et des
 			retours de la communauté.
 		</InfoBox>
-	</section>
+	</Section>
 
-	<section v-if="tab === 'details'" class="flex flex-col gap-2">
-		<h2 class="text-2xl font-semibold">Détails de la publication</h2>
+	<Section v-if="tab === 'details'">
+		<h2 class="text-2xl font-semibold font-title">Détails de la publication</h2>
 		<div class="overflow-x-auto">
 			<Table
 				class="table-auto w-full border-collapse border border-surface-border"
@@ -300,9 +318,9 @@ const getGradeLabel = (level: number | null): string => {
 						<th class="col-span-2">Liens</th>
 						<td>
 							{{
-								post?.attachments
-									.filter((file) => file.type === "link")
-									.length || 0
+								post?.attachments.filter(
+									(file) => file.type === "link",
+								).length || 0
 							}}
 						</td>
 						<td>
@@ -312,10 +330,10 @@ const getGradeLabel = (level: number | null): string => {
 				</template>
 			</Table>
 		</div>
-	</section>
+	</Section>
 
-	<section v-if="tab === 'flags'" class="flex flex-col gap-2">
-		<h2 class="text-2xl font-semibold">Flags de la publication</h2>
+	<Section v-if="tab === 'flags'">
+		<h2 class="text-2xl font-semibold font-title">Flags de la publication</h2>
 		<p>
 			Les flags sont des indicateurs qui signalent des problèmes ou des
 			caractéristiques spécifiques d'une publication. Certains d'entre eux
@@ -420,5 +438,5 @@ const getGradeLabel = (level: number | null): string => {
 				</tr>
 			</template>
 		</Table>
-	</section>
+	</Section>
 </template>

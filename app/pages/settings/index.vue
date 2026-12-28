@@ -1,10 +1,27 @@
 <script setup lang="ts">
-import { BellSnoozeIcon, CheckBadgeIcon, ChevronRightIcon, EyeIcon, GlobeAltIcon, KeyIcon, LightBulbIcon, ShareIcon, ShieldCheckIcon, UserIcon } from "@heroicons/vue/24/outline";
+import {
+	ArrowRightStartOnRectangleIcon,
+	BellSnoozeIcon,
+	CheckBadgeIcon,
+	ChevronRightIcon,
+	DocumentTextIcon,
+	EyeIcon,
+	GlobeAltIcon,
+	KeyIcon,
+	LightBulbIcon,
+	ScaleIcon,
+	ShareIcon,
+	ShieldCheckIcon,
+	UserIcon,
+} from "@heroicons/vue/24/outline";
 
 import Actions from "~/components/base/Actions.vue";
 import Box from "~/components/base/Box.vue";
 
-const { session, refresh } = useAuthSession();
+import Header from "~/components/page/Header.vue";
+import Section from "~/components/page/Section.vue";
+
+const { session, refresh, logout } = useAuthSession();
 await refresh();
 
 if (!session.value) {
@@ -38,12 +55,14 @@ useHead({
 		},
 	],
 });
+
+usePage({
+	title: "Paramètres",
+	main: "session",
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<h1 class="text-3xl font-bold font-title text-center">Paramètres</h1>
-	</Teleport>
-	<section class="flex flex-col gap-2">
+	<Header>
 		<div class="flex gap-2 max-md:flex-col">
 			<Box
 				scale="sm"
@@ -72,8 +91,8 @@ useHead({
 				</div>
 			</Box>
 		</div>
-	</section>
-	<section class="flex flex-col gap-2">
+	</Header>
+	<Section>
 		<h2 class="text-xl font-semibold font-title px-8">Compte et profil</h2>
 		<Actions
 			scale="sm"
@@ -95,8 +114,8 @@ useHead({
 				},
 			]"
 		/>
-	</section>
-	<section class="flex flex-col gap-2">
+	</Section>
+	<Section>
 		<h2 class="text-xl font-semibold font-title px-8">Préférences</h2>
 		<Actions
 			scale="sm"
@@ -118,8 +137,8 @@ useHead({
 				},
 			]"
 		/>
-	</section>
-	<section class="flex flex-col gap-2">
+	</Section>
+	<Section>
 		<h2 class="text-xl font-semibold font-title px-8">Autres</h2>
 		<Actions
 			scale="sm"
@@ -131,5 +150,38 @@ useHead({
 				},
 			]"
 		/>
-	</section>
+		<Actions
+			scale="sm"
+			:actions="[
+				{
+					label: 'Mentions légales',
+					icon: ScaleIcon,
+					handler: '/legal/mentions',
+				},
+				{
+					label: 'Conditions Générales d\'Utilisation',
+					icon: DocumentTextIcon,
+					handler: '/legal/terms',
+				},
+				{
+					label: 'Politique de confidentialité',
+					icon: ShieldCheckIcon,
+					handler: '/legal/privacy',
+				},
+			]"
+		/>
+		<Actions
+			scale="sm"
+			:actions="[
+				{
+					label: 'Se déconnecter',
+					icon: ArrowRightStartOnRectangleIcon,
+					handler: () => {
+						logout();
+						navigateTo('/auth/login');
+					},
+				},
+			]"
+		/>
+	</Section>
 </template>
