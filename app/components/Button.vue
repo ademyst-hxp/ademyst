@@ -38,7 +38,7 @@ switch (props.size) {
 	case "small":
 		_class +=
 			props.variant === "link"
-				? "text-sm"
+				? " text-sm"
 				: " gap-1 text-sm rounded-tl-xl rounded-tr-md rounded-br-xl rounded-bl-md";
 
 		if (props.variant != "link") {
@@ -56,7 +56,7 @@ switch (props.size) {
 	case "large":
 		_class +=
 			props.variant === "link"
-				? "text-lg"
+				? " text-lg"
 				: " gap-2 text-lg rounded-tr-3xl rounded-tl-xl rounded-bl-3xl rounded-br-xl";
 
 		if (props.variant != "link") {
@@ -122,7 +122,7 @@ switch (props.variant) {
 		break;
 	case "link":
 		_class +=
-			" text-primary underline decoration-transparent underline-offset-2 hover:decoration-primary bg-transparent";
+			" styled-link bg-transparent";
 
 		break;
 	default:

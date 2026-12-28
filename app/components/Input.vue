@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Component } from "vue";
+import type { Component, ClassValue } from "vue";
 import {
 	ClipboardDocumentCheckIcon,
 	ClipboardDocumentIcon,
@@ -16,6 +16,9 @@ import InputFile from "~/components/forms/InputFile.vue";
 import RichTextarea from "~/components/forms/Textarea.vue";
 
 type InputValue = string | number | boolean | Date | File | null;
+
+// Les attributs sont répartis à la main : class/style sur la racine, le reste sur le contrôle
+defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(
 	defineProps<{
@@ -43,6 +46,10 @@ const props = withDefaults(
 		tools?: TextareaToolId[];
 		/** Copier dans le presse-papiers */
 		copy?: boolean;
+		/** Classes ajoutées à la boîte, au contrôle natif et au libellé */
+		fieldClass?: ClassValue;
+		inputClass?: ClassValue;
+		labelClass?: ClassValue;
 	}>(),
 	{
 		modelValue: "",
@@ -73,7 +80,17 @@ const emit = defineEmits<{
 }>();
 
 const slots = useSlots();
-const fieldId = useId();
+const generatedId = useId();
+const attrs = useAttrs();
+const fieldId = computed(() => (attrs.id as string | undefined) ?? generatedId);
+const rootAttrs = computed(() => ({
+	class: attrs.class,
+	style: attrs.style as string,
+}));
+const controlAttrs = computed(() => {
+	const { class: _class, style: _style, id: _id, ...rest } = attrs;
+	return rest;
+});
 
 /* -------------------------------------------------------------------------- */
 /*  État et validation                                                        */
@@ -95,6 +112,8 @@ const success = ref(false);
 const missing = ref(false);
 const rejectedFile = ref(false);
 const isPwdVisible = ref(false);
+/** Saisie que le navigateur ne sait pas lire (ex. "12e" dans un nombre) */
+const badInput = ref(false);
 
 const isTextarea = computed(() => props.type === "textarea");
 
@@ -106,7 +125,58 @@ const hasValue = computed(() => {
 });
 
 const textValue = computed(() =>
-	typeof props.modelValue === "string" ? props.modelValue : "",
+	typeof props.modelValue === "string" || typeof props.modelValue === "number"
+		? String(props.modelValue)
+		: "",
+);
+
+const DATE_TYPES = new Set(["date", "datetime-local", "month", "time"]);
+// Mémorise que le parent travaille avec des Date, même après avoir vidé le champ
+const usesDate = ref(props.modelValue instanceof Date);
+watch(
+	() => props.modelValue,
+	(value) => {
+		if (value instanceof Date) usesDate.value = true;
+		else if (typeof value === "string" && value) usesDate.value = false;
+	},
+);
+
+const formatDate = (date: Date) => {
+	if (isNaN(date.getTime())) return "";
+	const pad = (n: number, size = 2) => String(n).padStart(size, "0");
+	const month = `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}`;
+	const day = `${month}-${pad(date.getDate())}`;
+	const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+	if (props.type === "month") return month;
+	if (props.type === "time") return time;
+	return props.type === "datetime-local" ? `${day}T${time}` : day;
+};
+
+const parseDate = (text: string): Date | null => {
+	if (!text) return null;
+	if (props.type === "time") {
+		const [h = 0, m = 0] = text.split(":").map(Number);
+		const date =
+			props.modelValue instanceof Date
+				? new Date(props.modelValue)
+				: new Date();
+		date.setHours(h, m, 0, 0);
+		return date;
+	}
+	// Heure locale (new Date("2026-01-01") serait interprétée en UTC)
+	if (props.type === "date") return new Date(`${text}T00:00`);
+	if (props.type === "month") return new Date(`${text}-01T00:00`);
+	return new Date(text);
+};
+
+const inputValue = computed(() => {
+	const value = props.modelValue;
+	if (value instanceof Date) return formatDate(value);
+	return typeof value === "string" || typeof value === "number" ? value : "";
+});
+
+const isNumeric = computed(
+	() => props.type === "number" || props.type === "range",
 );
 
 const hasLimits = computed(
@@ -141,11 +211,14 @@ const rangeMessage = computed(() => {
 
 const isValid = computed(() => {
 	if (props.invalid) return false;
+	if (badInput.value) return false;
 	if (props.required && !hasValue.value) return false;
 	if (!hasValue.value) return true;
 
-	if (props.validate && !props.validate.test(String(props.modelValue))) {
-		return false;
+	if (props.validate) {
+		// Une RegExp avec le drapeau g ou y garde sa position d'un appel à l'autre
+		props.validate.lastIndex = 0;
+		if (!props.validate.test(String(inputValue.value))) return false;
 	}
 
 	if (props.type === "number") {
@@ -160,9 +233,18 @@ const isValid = computed(() => {
 });
 
 const validateNow = () => {
-	valid.value = !hasValue.value || isValid.value;
-	missing.value = props.required && !hasValue.value;
+	valid.value = (!hasValue.value && !badInput.value) || isValid.value;
+	missing.value = props.required && !hasValue.value && !badInput.value;
 };
+
+// Une valeur changée par le parent doit mettre à jour une erreur déjà affichée
+watch(
+	() => props.modelValue,
+	() => {
+		if (!focused.value && (!valid.value || missing.value)) validateNow();
+	},
+	{ flush: "post" },
+);
 
 const messages = computed(() => {
 	const list: string[] = [];
@@ -200,24 +282,42 @@ const hasError = computed(
 /* -------------------------------------------------------------------------- */
 
 const SIZE_CLASSES = {
-	small: "px-3 py-2 text-sm rounded-lg",
-	medium: "px-4 py-3 text-base rounded-xl",
-	large: "px-6 py-3 text-lg rounded-full",
+	small: "px-3 pt-2 pb-3.5 text-sm rounded-lg",
+	medium: "px-4 pt-2.5 pb-4 text-base rounded-xl",
+	large: "px-5 pt-3 pb-5 text-lg rounded-2xl",
 } as const;
 
-// Priorité du contour : erreur > succès (copie) > focus > aucun
-const fieldClass = computed(() => [
-	"flex w-full gap-1 bg-input font-medium text-input-text outline-2 transition",
-	SIZE_CLASSES[props.size],
-	isTextarea.value ? "min-h-24 flex-1 items-stretch" : "items-center",
-	props.disabled ? "cursor-not-allowed opacity-50" : "cursor-text",
+const LABEL_SIZE_CLASSES_SMALL = {
+	small: "text-xs",
+	medium: "text-xs",
+	large: "text-sm",
+} as const;
+
+const LABEL_SIZE_CLASSES = {
+	small: "text-sm",
+	medium: "text-base",
+	large: "text-lg",
+} as const;
+
+// Barre du bas. Priorité: erreur > succès (copie) > focus > état normal
+const barClass = computed(() =>
 	hasError.value
-		? "outline-danger"
+		? "bg-danger"
 		: success.value
-			? "outline-success"
+			? "bg-success"
 			: focused.value
-				? "outline-input-focus-ring"
-				: "outline-transparent",
+				? "bg-gradient-to-r from-primary to-secondary"
+				: "bg-input",
+);
+
+const boxClass = computed(() => [
+	"flex w-full min-w-0 gap-2 bg-input/20 font-medium text-input-text border border-input/50 transition-colors",
+	"relative",
+	SIZE_CLASSES[props.size],
+	"items-center",
+	isTextarea.value && "min-h-24",
+	props.disabled ? "cursor-not-allowed opacity-50" : "cursor-text",
+	props.fieldClass,
 ]);
 
 /* -------------------------------------------------------------------------- */
@@ -227,18 +327,19 @@ const fieldClass = computed(() => [
 const onInput = (event: Event) => {
 	const target = event.target as HTMLInputElement;
 
-	switch (props.type) {
-		case "number":
-			emit(
-				"update:modelValue",
-				target.value === "" ? null : Number(target.value),
-			);
-			break;
-		case "checkbox":
-			emit("update:modelValue", target.checked);
-			break;
-		default:
-			emit("update:modelValue", target.value);
+	// Ne pas émettre pendant une saisie incomplète ("-", "1e") : cela viderait le champ
+	badInput.value = !!target.validity?.badInput;
+	if (badInput.value) return;
+
+	if (isNumeric.value) {
+		emit(
+			"update:modelValue",
+			target.value === "" ? null : Number(target.value),
+		);
+	} else if (DATE_TYPES.has(props.type) && usesDate.value) {
+		emit("update:modelValue", parseDate(target.value));
+	} else {
+		emit("update:modelValue", target.value);
 	}
 };
 
@@ -283,9 +384,11 @@ const onTextareaKeydown = (event: KeyboardEvent) => {
 };
 
 const toggleSwitch = () => {
-	if (props.disabled) return;
+	if (props.disabled || props.readonly) return;
 
 	const next = !props.modelValue;
+	valid.value = true;
+	missing.value = props.required && !next;
 	emit("update:modelValue", next);
 	emit("enter", next.toString());
 };
@@ -318,7 +421,7 @@ const copyToClipboard = async () => {
 	const value = props.modelValue;
 	if (value === null || value === undefined || value === "") return;
 
-	const text = String(value);
+	const text = String(inputValue.value);
 
 	try {
 		await writeToClipboard(text);
@@ -342,30 +445,66 @@ onUnmounted(() => {
 
 <template>
 	<!-- Interrupteur -->
-	<div
+	<FieldWrapper
 		v-if="type === 'checkbox'"
-		role="switch"
-		tabindex="0"
-		:aria-checked="!!modelValue"
-		:aria-disabled="disabled"
-		class="flex cursor-pointer select-none items-center gap-2 outline-none"
-		:class="{ 'cursor-not-allowed opacity-50': disabled }"
-		@click="toggleSwitch"
-		@keydown.space.prevent="toggleSwitch"
-		@keydown.enter.prevent="toggleSwitch"
+		v-bind="rootAttrs"
+		:size="size"
+		flush
+		:messages="messages"
+		:show-error="invalid"
 	>
-		<span class="relative h-4 w-10 shrink-0 rounded-lg bg-surface">
+		<div
+			v-bind="controlAttrs"
+			:id="fieldId"
+			role="switch"
+			:tabindex="disabled ? -1 : 0"
+			:aria-checked="!!modelValue"
+			:aria-disabled="disabled"
+			:aria-readonly="readonly"
+			:aria-required="required"
+			:aria-invalid="hasError"
+			class="group relative flex select-none items-center gap-2 pb-1 outline-none"
+			:class="[
+				disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+				fieldClass,
+			]"
+			@click="toggleSwitch"
+			@keydown.space.prevent="toggleSwitch"
+			@keydown.enter.prevent="toggleSwitch"
+		>
 			<span
-				class="absolute -top-1 left-0 h-6 w-6 rounded-full bg-primary transition-transform duration-200"
-				:class="modelValue ? 'translate-x-4' : 'translate-x-0'"
+				aria-hidden="true"
+				class="pointer-events-none absolute inset-x-0 bottom-2 h-1 mx-2 bg-linear-to-r from-primary to-secondary opacity-0 group-focus-visible:opacity-100"
 			/>
-		</span>
-		<span v-if="label" class="font-semibold text-muted">{{ label }}</span>
-	</div>
+			<span class="relative h-4 w-10 shrink-0 rounded-lg bg-surface">
+				<span
+					class="absolute -top-1 left-0 h-6 w-6 rounded-full bg-primary transition-transform duration-200"
+					:class="modelValue ? 'translate-x-4' : 'translate-x-0'"
+				/>
+			</span>
+			<span
+				v-if="label"
+				class="font-semibold text-muted"
+				:class="[LABEL_SIZE_CLASSES[size], labelClass]"
+			>
+				{{ label }}
+				<span v-if="required" class="text-danger">*</span>
+			</span>
+		</div>
+
+		<template v-if="slots.error" #error>
+			<slot name="error" />
+		</template>
+		<template v-if="slots.indications" #indications>
+			<slot name="indications" />
+		</template>
+	</FieldWrapper>
 
 	<!-- Zone de texte enrichie -->
 	<RichTextarea
 		v-else-if="isTextarea && rich"
+		v-bind="attrs"
+		:size="size"
 		:model-value="textValue"
 		:value="textValue"
 		:label="label"
@@ -386,105 +525,145 @@ onUnmounted(() => {
 	<!-- Champs standards : texte, zone de texte simple, fichier -->
 	<FieldWrapper
 		v-else
-		:label="label"
-		:required="required"
-		:for-id="fieldId"
+		v-bind="rootAttrs"
+		:size="size"
 		:messages="messages"
 		:show-error="showError"
 	>
-		<InputFile
-			v-if="type === 'file'"
-			:model-value="modelValue as File | null"
-			:input-id="fieldId"
-			:accept="accept"
-			:disabled="disabled"
-			:invalid="hasError"
-			:placeholder="placeholder || undefined"
-			@update:model-value="onFile"
-			@reject="rejectedFile = true"
-		/>
-
-		<div v-else-if="isTextarea" :class="fieldClass">
-			<textarea
-				:id="fieldId"
-				class="h-full min-w-0 w-full grow resize-none bg-transparent outline-none"
-				:value="textValue"
-				:placeholder="placeholder"
-				:disabled="disabled"
-				@input="onInput"
-				@focus="onFocus"
-				@blur="onBlur"
-				@keydown="onTextareaKeydown"
+		<div :class="boxClass" class="h-full">
+			<span
+				aria-hidden="true"
+				class="pointer-events-none absolute inset-x-0 bottom-2 h-1 mx-2 rounded-full transition-colors duration-200"
+				:class="barClass"
 			/>
-		</div>
-
-		<div v-else :class="fieldClass">
 			<component
 				:is="icon"
 				v-if="icon"
-				class="h-5 w-5 shrink-0 text-muted"
+				class="h-6 w-6 shrink-0 text-muted"
 			/>
-			<input
-				:id="fieldId"
-				:type="
-					type === 'password'
-						? isPwdVisible
-							? 'text'
-							: 'password'
-						: type
-				"
-				class="min-w-0 grow bg-transparent outline-none"
-				:value="modelValue as string | number"
-				:placeholder="placeholder"
-				:disabled="disabled"
-				:readonly="readonly"
-				:accept="accept"
-				:min="type === 'number' ? min : undefined"
-				:max="type === 'number' ? max : undefined"
-				@input="onInput"
-				@focus="onFocus"
-				@blur="onBlur"
-				@keydown.enter="onEnter"
-			/>
-			<button
-				v-if="copy && type !== 'password'"
-				type="button"
-				class="shrink-0 transition-colors cursor-pointer"
-				:class="success ? 'text-success' : 'text-muted'"
-				:aria-label="
-					success
-						? 'Copié !'
-						: 'Copier le texte dans le presse-papiers'
-				"
-				:disabled="disabled || !hasValue"
-				@click="copyToClipboard"
+			<div
+				class="flex min-w-0 flex-1 flex-col"
+				:class="{ 'self-stretch': isTextarea }"
 			>
-				<ClipboardDocumentCheckIcon v-if="success" class="h-5 w-5" />
-				<ClipboardDocumentIcon v-else class="h-5 w-5" />
-			</button>
-			<!-- Annonce la copie aux lecteurs d'écran -->
-			<span
-				v-if="copy && type !== 'password'"
-				class="sr-only"
-				role="status"
-				aria-live="polite"
-			>
-				{{ success ? "Copié dans le presse-papiers" : "" }}
-			</span>
-			<button
-				v-if="type === 'password'"
-				type="button"
-				class="shrink-0 text-muted"
-				:aria-label="
-					isPwdVisible
-						? 'Masquer le mot de passe'
-						: 'Afficher le mot de passe'
-				"
-				@click="isPwdVisible = !isPwdVisible"
-			>
-				<EyeIcon v-if="isPwdVisible" class="h-5 w-5" />
-				<EyeSlashIcon v-else class="h-5 w-5" />
-			</button>
+				<label
+					v-if="label"
+					:for="fieldId"
+					class="text-muted"
+					:class="[LABEL_SIZE_CLASSES_SMALL[size], labelClass]"
+				>
+					{{ label }}
+					<span v-if="required" class="text-danger">*</span>
+				</label>
+
+				<InputFile
+					v-bind="controlAttrs"
+					v-if="type === 'file'"
+					:class="inputClass"
+					:model-value="modelValue as File | null"
+					:input-id="fieldId"
+					:accept="accept"
+					:disabled="disabled"
+					:invalid="hasError"
+					:placeholder="placeholder || undefined"
+					@update:model-value="onFile"
+					@reject="rejectedFile = true"
+				/>
+				<textarea
+					v-else-if="isTextarea"
+					v-bind="controlAttrs"
+					:id="fieldId"
+					class="min-w-0 w-full h-full grow resize-none bg-transparent outline-none"
+					:class="inputClass"
+					:aria-invalid="hasError"
+					:required="required"
+					:readonly="readonly"
+					:value="textValue"
+					:placeholder="placeholder"
+					:disabled="disabled"
+					@input="onInput"
+					@focus="onFocus"
+					@blur="onBlur"
+					@keydown="onTextareaKeydown"
+				/>
+
+				<template v-else>
+					<input
+						v-bind="controlAttrs"
+						:id="fieldId"
+						:type="
+							type === 'password'
+								? isPwdVisible
+									? 'text'
+									: 'password'
+								: type
+						"
+						class="w-full min-w-0 grow bg-transparent outline-none"
+						:class="[
+							{
+								'h-6 cursor-pointer':
+									type === 'color' || type === 'range',
+							},
+							inputClass,
+						]"
+						:aria-invalid="hasError"
+						:required="required"
+						:value="inputValue"
+						:placeholder="placeholder"
+						:disabled="disabled"
+						:readonly="readonly"
+						:min="min"
+						:max="max"
+						@input="onInput"
+						@focus="onFocus"
+						@blur="onBlur"
+						@keydown.enter="onEnter"
+					/>
+				</template>
+			</div>
+			<template v-if="type !== 'file' && !isTextarea">
+				<button
+					v-if="copy && type !== 'password'"
+					type="button"
+					class="shrink-0 transition-colors cursor-pointer"
+					:class="success ? 'text-success' : 'text-muted'"
+					:aria-label="
+						success
+							? 'Copié !'
+							: 'Copier le texte dans le presse-papiers'
+					"
+					:disabled="disabled || !hasValue"
+					@click="copyToClipboard"
+				>
+					<ClipboardDocumentCheckIcon
+						v-if="success"
+						class="h-5 w-5"
+					/>
+					<ClipboardDocumentIcon v-else class="h-5 w-5" />
+				</button>
+				<!-- Annonce la copie aux lecteurs d'écran -->
+				<span
+					v-if="copy && type !== 'password'"
+					class="sr-only"
+					role="status"
+					aria-live="polite"
+				>
+					{{ success ? "Copié dans le presse-papiers" : "" }}
+				</span>
+				<button
+					v-if="type === 'password'"
+					type="button"
+					class="shrink-0 text-muted cursor-pointer"
+					:aria-label="
+						isPwdVisible
+							? 'Masquer le mot de passe'
+							: 'Afficher le mot de passe'
+					"
+					@click="isPwdVisible = !isPwdVisible"
+				>
+					<EyeIcon v-if="isPwdVisible" class="h-5 w-5" />
+					<EyeSlashIcon v-else class="h-5 w-5" />
+				</button>
+			</template>
 		</div>
 
 		<template v-if="slots.error" #error>
