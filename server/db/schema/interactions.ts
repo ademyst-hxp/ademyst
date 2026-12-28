@@ -22,6 +22,9 @@ export const posts = pgTable(
 
 		parentId: varchar("parent_id", { length: 10 }),
 		quoteId: varchar("quote_id", { length: 10 }),
+		rootId: varchar("root_id", { length: 10 }),
+
+		depth: integer("depth").notNull().default(0),
 
 		content: text("content").notNull(),
 
@@ -45,7 +48,7 @@ export const posts = pgTable(
 		index("posts_created_at_idx").on(table.createdAt),
 		index("posts_profile_id_idx").on(table.profileId),
 		index("posts_parent_id_idx").on(table.parentId),
-
+		index("posts_root_id_idx").on(table.rootId),
 		// Recherche partielle (ILIKE '%…%') : nécessite l'extension pg_trgm
 		index("posts_content_trgm_idx").using(
 			"gin",
