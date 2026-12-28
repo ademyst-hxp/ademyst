@@ -69,6 +69,18 @@
 	--color-input-text: var(--clr-input-text);
 	--color-input-focus-ring: var(--clr-input-focus-ring);
 
+	--color-like: var(--clr-like);
+	--color-like-hover: var(--clr-like-hover);
+	--color-on-like: var(--clr-on-like);
+
+	--color-friendship: var(--clr-friendship);
+	--color-friendship-hover: var(--clr-friendship-hover);
+	--color-on-friendship: var(--clr-on-friendship);
+
+	--color-ai: var(--clr-ai);
+	--color-ai-hover: var(--clr-ai-hover);
+	--color-on-ai: var(--clr-on-ai);
+
 	--font-sans: var(--font-sans);
 	--font-title: var(--font-title);
 	--font-serif: var(--font-serif);

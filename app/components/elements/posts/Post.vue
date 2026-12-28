@@ -10,16 +10,16 @@ import PostList from "./PostList.vue";
 
 import {
 	ArrowPathRoundedSquareIcon,
-	BookmarkIcon,
+	ArrowTrendingUpIcon,
 	ChartBarIcon,
 	ChatBubbleLeftRightIcon,
 	ChatBubbleOvalLeftEllipsisIcon,
 	ChevronRightIcon,
 	ClipboardDocumentIcon,
+	EyeIcon,
 	FlagIcon,
 	HeartIcon,
 	LinkIcon,
-	PaperAirplaneIcon,
 	PencilIcon,
 	ScaleIcon,
 	ShareIcon,
@@ -318,6 +318,8 @@ const actions = computed(() => {
 const isMenuOpen = ref(false);
 const isDeleteMenuOpen = ref(false);
 const isFriendOnlyPopupOpen = ref(false);
+const isAiPopupOpen = ref(false);
+const isStatsPopupOpen = ref(false);
 const isWarningDismissed = ref(false);
 
 // Médias (images, vidéos, GIFs) sous le texte ; le reste en bannières sous le post
@@ -352,14 +354,6 @@ const rendered = computed(() => {
 		<div class="flex items-center gap-2">
 			<ProfileRow :data="post.profile" />
 			<div class="grow" />
-			<div
-				v-if="post.visibility === 'friends'"
-				class="cursor-pointer flex items-center gap-1 bg-tertiary rounded-full px-3 py-2 text-sm text-white font-semibold"
-				tabindex="0"
-				@click="isFriendOnlyPopupOpen = true"
-			>
-				<HeartSolidIcon class="h-5 w-5" />
-			</div>
 			<span
 				class="text-surface-text-muted"
 				:class="post.updatedAt ? 'italic' : ''"
@@ -378,7 +372,7 @@ const rendered = computed(() => {
 		</div>
 		<template v-if="post.flags.NFE && !isWarningDismissed">
 			<div
-				class="flex flex-col justify-center items-center gap-2 bg-warning/15 border border-warning rounded-xl text-center p-8 md:p-16 pl-14"
+				class="flex flex-col justify-center items-center gap-2 bg-warning/15 border border-warning rounded-xl text-center p-8 ml-12 -mr-2 md:p-16 sm:ml-10 sm:-mr-4"
 			>
 				<ExclamationTriangleIcon class="text-warning h-12 w-12" />
 				<h2
@@ -404,6 +398,31 @@ const rendered = computed(() => {
 		</template>
 		<template v-else>
 			<div
+				v-if="post.flags.AI || post.visibility === 'friends'"
+				class="flex flex-wrap items-center gap-1 pl-14"
+			>
+				<FlagLabel
+					v-if="post.flags.AI"
+					label="IA"
+					:icon="SparklesIcon"
+					variant="ai"
+					class="cursor-pointer"
+					@click="isAiPopupOpen = true"
+					tabindex="0"
+					aria-label="Cette publication a été générée par une intelligence artificielle. Cliquez pour plus d'informations."
+				/>
+				<FlagLabel
+					v-if="post.visibility === 'friends'"
+					label="Amis"
+					:icon="HeartSolidIcon"
+					variant="friendship"
+					class="cursor-pointer"
+					@click="isFriendOnlyPopupOpen = true"
+					tabindex="0"
+					aria-label="Cette publication est réservée aux amis du créateur. Cliquez pour plus d'informations."
+				/>
+			</div>
+			<div
 				v-if="post.parentId"
 				class="flex items-center gap-1 text-surface-text-muted pl-14 -mb-2"
 			>
@@ -421,16 +440,6 @@ const rendered = computed(() => {
 						}}
 					</RouterLink>
 				</p>
-			</div>
-			<div
-				v-if="post.flags.AI"
-				class="flex items-center gap-2 text-surface-text-muted pl-14 -mb-2"
-			>
-				<FlagLabel
-					v-if="post.flags.AI"
-					label="Contenu généré par IA"
-					:icon="SparklesIcon"
-				/>
 			</div>
 			<div
 				v-if="medias.length"
@@ -509,6 +518,19 @@ const rendered = computed(() => {
 				class="ml-12 -mr-2 sm:ml-10 sm:-mr-4"
 			/>
 		</template>
+		<Button
+			v-if="post.flags.NFE && isWarningDismissed"
+			:icon="EyeSlashIcon"
+			label="Masquer"
+			variant="warning"
+			size="small"
+			class="ml-14"
+			:handler="
+				() => {
+					isWarningDismissed = false;
+				}
+			"
+		/>
 
 		<hr
 			class="bg-surface-border/50 border-transparent max-w-64 h-px ml-14"
@@ -518,19 +540,27 @@ const rendered = computed(() => {
 			class="flex items-center gap-4 pl-14"
 			:class="disabled ? 'cursor-disabled opacity-50' : ''"
 		>
-			<div class="flex items-center gap-1" @click="toggleLike">
+			<button
+				type="button"
+				class="flex items-center gap-1 cursor-pointer"
+				@click="toggleLike"
+			>
 				<HeartSolidIcon
-					class="text-red-500 h-6 w-6 cursor-pointer"
+					class="text-like h-6 w-6 duration-200 hover:text-like-hover"
 					v-if="post.interaction.liked"
 				/>
 				<HeartIcon class="h-6 w-6 cursor-pointer" v-else />
 				<span class="text-lg">{{
 					toLitteral(post.stats.reactions.like || 0)
 				}}</span>
-			</div>
-			<div class="flex items-center gap-1" @click="goToWrite">
+			</button>
+			<button
+				type="button"
+				class="flex items-center gap-1 cursor-pointer"
+				@click="goToWrite"
+			>
 				<ArrowPathRoundedSquareIcon
-					class="h-6 w-6 cursor-pointer"
+					class="h-6 w-6"
 					:class="{
 						'text-success': post.interaction.quoted,
 					}"
@@ -538,47 +568,34 @@ const rendered = computed(() => {
 				<span class="text-lg">{{
 					toLitteral(post.stats.quotes || 0)
 				}}</span>
-			</div>
-			<div
-				class="flex items-center gap-1"
+			</button>
+			<button
+				type="button"
+				class="flex items-center gap-1 cursor-pointer"
 				@click="
 					disabled ? null : $router.push(`/posts/${post.id}#compose`)
 				"
 			>
-				<ChatBubbleOvalLeftEllipsisIcon
-					class="h-6 w-6 cursor-pointer"
-				/>
+				<ChatBubbleOvalLeftEllipsisIcon class="h-6 w-6" />
 				<span class="text-lg">{{
 					toLitteral(post.stats.answers || 0)
 				}}</span>
-			</div>
-			<div
-				class="flex items-center gap-1"
-				v-if="post.flags.NFE && isWarningDismissed"
-				@click="isWarningDismissed = false"
-			>
-				<EyeSlashIcon class="h-6 w-6 cursor-pointer" />
-				<span class="text-lg">Masquer</span>
-			</div>
+			</button>
 			<div class="grow" />
-			<div class="flex items-center gap-1">
+			<button
+				type="button"
+				class="flex items-center gap-1 cursor-pointer"
+				@click="
+					disabled
+						? null
+						: isStatsPopupOpen = true
+				"
+			>
 				<ChartBarIcon class="h-6 w-6 cursor-pointer" />
 				<span class="text-lg">{{
 					toLitteral(post.stats.visits || 0)
 				}}</span>
-			</div>
-			<button
-				type="button"
-				class="flex items-center gap-1"
-				aria-label="Partager la publication"
-				:disabled="disabled"
-				@click="isShareOpen = true"
-			>
-				<PaperAirplaneIcon class="h-6 w-6 cursor-pointer" />
 			</button>
-			<!--div class="flex items-center gap-1">
-				<BookmarkIcon class="h-6 w-6 cursor-pointer" />
-			</div-->
 		</div>
 		<PostList
 			v-if="
@@ -590,7 +607,7 @@ const rendered = computed(() => {
 			:triggerPostVisit="triggerPostVisit"
 			class="-mr-4 sm:-mr-8"
 			:class="{
-				'ml-10 sm:ml-6': true, // En préparation pour les threads, qui ne seront pas indentés
+				'-ml-4 sm:ml-6': true, // En préparation pour les threads, qui ne seront pas indentés
 			}"
 			@post-click="$router.push(`/posts/${post.id}#compose`)"
 		/>
@@ -656,7 +673,7 @@ const rendered = computed(() => {
 
 	<Popup v-if="isFriendOnlyPopupOpen" @close="isFriendOnlyPopupOpen = false">
 		<Box class="w-full sm:w-lg">
-			<h2 class="text-2xl text-tertiary font-semibold font-title">
+			<h2 class="text-2xl text-friendship font-semibold font-title">
 				Publication "amis uniquement"
 			</h2>
 			<p>
@@ -678,6 +695,117 @@ const rendered = computed(() => {
 				:handler="
 					() => {
 						isFriendOnlyPopupOpen = false;
+					}
+				"
+			/>
+		</Box>
+	</Popup>
+
+	<Popup v-if="isAiPopupOpen" @close="isAiPopupOpen = false">
+		<Box class="w-full sm:w-lg">
+			<h2 class="text-2xl text-ai font-semibold font-title">
+				Contenu IA
+			</h2>
+			<p>
+				Ademyst oblige les utilisateurs à signaler les publications
+				générées partiellement ou totalement par une intelligence
+				artificielle. Cela permet aux autres utilisateurs de savoir
+				lorsque le contenu qu'ils lisent n'a pas été entièrement créé
+				par un humain.
+			</p>
+			<p>
+				<RouterLink
+					to="/legal/terms"
+					class="styled-link text-text font-medium"
+				>
+					Article 7 des CGU sur les contenus IA
+				</RouterLink>
+				.
+			</p>
+			<Warning title="Changements prévus">
+				La politique concernant les contenus IA va bientôt changer. Voir
+				la publicaton explicative pour en savoir plus.
+				<Button
+					label="Voir la publication"
+					variant="link"
+					:handler="
+						() => {
+							navigateTo('/posts/0005e853b6');
+						}
+					"
+				/>
+			</Warning>
+			<Button
+				label="Fermer"
+				variant="link"
+				:handler="
+					() => {
+						isAiPopupOpen = false;
+					}
+				"
+			/>
+		</Box>
+	</Popup>
+
+	<Popup v-if="isStatsPopupOpen" @close="isStatsPopupOpen = false">
+		<Box class="w-full sm:w-lg">
+			<h2 class="text-2xl font-semibold font-title">
+				Statistiques de la publication
+			</h2>
+			<div class="flex flex-col">
+				<div class="flex items-center gap-1">
+					<EyeIcon class="h-6 w-6" />
+					<p class="text-lg">
+						{{ toLitteral(post.stats.visits || 0) }}
+					</p>
+					<span class="text-surface-text-muted">
+						visite{{ post.stats.visits > 1 ? "s" : "" }}
+					</span>
+				</div>
+				<div class="flex items-center gap-1">
+					<HeartIcon class="h-6 w-6" />
+					<p class="text-lg">
+						{{ toLitteral(post.stats.reactions.like || 0) }}
+					</p>
+					<span class="text-surface-text-muted">
+						réactions "j'aime"
+					</span>
+				</div>
+				<div class="flex items-center gap-1">
+					<ArrowPathRoundedSquareIcon class="h-6 w-6" />
+					<p class="text-lg">
+						{{ toLitteral(post.stats.quotes || 0) }}
+					</p>
+					<span class="text-surface-text-muted">
+						citation{{ post.stats.quotes > 1 ? "s" : "" }}
+					</span>
+				</div>
+				<div class="flex items-center gap-1">
+					<ChatBubbleOvalLeftEllipsisIcon class="h-6 w-6" />
+					<p class="text-lg">
+						{{ toLitteral(post.stats.answers || 0) }}
+					</p>
+					<span class="text-surface-text-muted">
+						réponses{{ post.stats.answers > 1 ? "s" : "" }}
+					</span>
+				</div>
+				<hr class="bg-surface-border/50 border-transparent max-w-64 h-px my-2" />
+				<div class="flex items-center gap-1">
+					<ArrowTrendingUpIcon class="h-6 w-6" />
+					<p class="text-lg">
+						{{ toLitteral(post.stats.score || 0) }}
+					</p>
+					<span class="text-surface-text-muted">
+						score de recommandation
+					</span>
+				</div>
+			</div>
+			<Button
+				label="Fermer"
+				variant="link"
+				:handler="
+					() => {
+						isStatsPopupOpen = false;
 					}
 				"
 			/>

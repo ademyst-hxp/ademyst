@@ -80,6 +80,19 @@
 	--clr-input: #00000006;
 	--clr-input-text: #102030;
 	--clr-input-focus-ring: var(--clr-accent);
+
+	/* OTHER */
+	--clr-like: #ff0741;
+	--clr-like-hover: #df0034;
+	--clr-on-like: white;
+
+	--clr-friendship: #07ff88;
+	--clr-friendship-hover: #00df74;
+	--clr-on-friendship: white;
+
+	--clr-ai: #07d0ff;
+	--clr-ai-hover: #00b5df;
+	--clr-on-ai: white;
 }
 
 .scheme-dark {
