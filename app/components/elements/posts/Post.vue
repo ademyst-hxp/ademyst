@@ -672,17 +672,15 @@ const rendered = computed(() => {
 				utilisateurs voient votre réponse sans voir la publication
 				d'origine, et inversement.
 			</Warning>
-			<a
-				href="#"
-				class="styled-link"
-				@click="
+			<Button
+				label="Fermer"
+				variant="link"
+				:handler="
 					() => {
 						isFriendOnlyPopupOpen = false;
 					}
 				"
-			>
-				Fermer
-			</a>
+			/>
 		</Box>
 	</Popup>
 </template>

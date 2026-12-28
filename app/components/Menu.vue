@@ -71,12 +71,11 @@ const handleSelect = (handler: string | (() => void | Promise<void>)) => {
 						</p>
 					</div>
 				</a>
-				<a
-					class="flex items-center self-center gap-2 font-medium transition-colors duration-200 hover:underline cursor-pointer"
-					@click="close()"
-				>
-					Fermer
-				</a>
+				<Button
+					label="Fermer"
+					variant="link"
+					:handler="close"
+				/>
 			</div>
 		</Box>
 	</Popup>
