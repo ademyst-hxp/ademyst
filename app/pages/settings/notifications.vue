@@ -181,7 +181,6 @@ usePage({
 		icon: ChevronLeftIcon,
 		label: "Retour",
 		onClick: () => {
-			console.log("Back clicked");
 			navigateTo("/settings");
 		},
 	},

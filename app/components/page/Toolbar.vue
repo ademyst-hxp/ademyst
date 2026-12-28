@@ -57,7 +57,7 @@ const isBackAvailable = computed(
 		v-if="back || isBackAvailable"
 		:is="back?.icon || ChevronLeftIcon"
 		class="opacity-75 w-8 h-8 mr-2 cursor-pointer duration-150 hover:opacity-100"
-		@click="back?.onClick || $router.back"
+		@click="() => (back?.onClick || useRouter().back)()"
 	/>
 	<h1 v-if="title && main === null" class="text-2xl font-bold font-title">
 		{{ title }}
