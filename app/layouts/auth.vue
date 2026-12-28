@@ -43,7 +43,7 @@ const randomQuote = quotes[Math.floor(Math.random() * quotes.length)]!;
 				<div
 					class="flex flex-col justify-end gap-2 bg-black/50 backdrop-grayscale h-80 p-8"
 				>
-					<h2 class="text-xl font-bold font-serif">
+					<h2 class="text-xl! font-bold! font-serif!">
 						{{ randomQuote.text }}
 					</h2>
 					<p class="font-serif italic opacity-75">
