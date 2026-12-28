@@ -584,7 +584,7 @@ const rendered = computed(() => {
 			v-if="
 				props.answersPreview?.channel !== null &&
 				answers &&
-				answers.length > 0
+				(answers?.length ?? 0) > 0
 			"
 			:posts="answers"
 			:triggerPostVisit="triggerPostVisit"
@@ -598,7 +598,7 @@ const rendered = computed(() => {
 			v-if="
 				props.answersPreview?.channel !== null &&
 				answers &&
-				answers.length > 0 &&
+				(answers?.length ?? 0) > 0 &&
 				props.answersPreview?.showSeeMore
 			"
 			class="flex items-center gap-1 text-sm text-surface-text-muted font-medium pl-14 cursor-pointer hover:text-surface-text"
