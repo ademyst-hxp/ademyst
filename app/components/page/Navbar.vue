@@ -19,7 +19,6 @@ import Icon from "~/assets/icon.svg";
 
 import Menu from "../Menu.vue";
 import Avatar from "../elements/profile/Avatar.vue";
-import SwitchAccountMenu from "./SwitchAccountMenu.vue";
 
 const { refresh, logout, session } = useAuthSession();
 refresh();

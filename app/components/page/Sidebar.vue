@@ -35,7 +35,7 @@ type AccountResponse = {
 	data: Account;
 };
 
-const { data: account, refresh: refreshAccount } = await useAsyncData(
+const { data: account } = await useAsyncData(
 	"settings-account",
 	async () => {
 		return (await $api<AccountResponse>(`/account`)).data;
@@ -47,11 +47,6 @@ const hasWarnings = computed(() => {
 		return account.value?.email && !account.value?.confirmedAt;
 	}
 });
-
-const isMenuOpen = ref(false);
-const isSwitchAccountMenuOpen = ref(false);
-
-const path = computed(() => useRoute().path);
 
 const sidebarItems = [
 	{
