@@ -1,19 +1,28 @@
 <script setup lang="ts">
-defineProps<{
-	modelValue: string;
-	tabs: {
-		name: string;
-		value: string;
-		icon?: Component;
-	}[];
-}>();
+withDefaults(
+	defineProps<{
+		modelValue: string;
+		tabs: {
+			label: string;
+			value: string;
+			icon?: Component;
+		}[];
+		removePadding?: boolean;
+	}>(),
+	{
+		removePadding: false,
+	},
+);
 
 const emit = defineEmits<{
 	(e: "update:modelValue", value: string): void;
 }>();
 </script>
 <template>
-	<nav class="w-full overflow-x-auto max-md:px-8 md:w-fit md:mx-auto">
+	<nav
+		class="min-h-10 w-full overflow-x-auto"
+		:class="{ 'px-4 sm:px-8': !removePadding }"
+	>
 		<ul class="flex justify-start gap-4 min-w-full w-max">
 			<li
 				class="cursor-pointer flex flex-col items-center gap-1 group"
@@ -25,17 +34,17 @@ const emit = defineEmits<{
 				<div
 					class="text-lg text-center font-medium"
 					:class="
-						modelValue == tab.value ? 'text-primary' : 'text-muted'
+						modelValue == tab.value ? 'text-text' : 'text-muted'
 					"
 				>
 					<component :is="tab.icon" v-if="tab.icon" class="w-5 h-5" />
-					<span>{{ tab.name }}</span>
+					<span>{{ tab.label }}</span>
 				</div>
 				<div
 					class="h-1 rounded-full transition-all duration-300"
 					:class="
 						modelValue == tab.value
-							? 'bg-primary w-3/3'
+							? 'bg-linear-to-r from-primary to-secondary w-3/3'
 							: 'bg-muted w-0 group-hover:w-1/4'
 					"
 				></div>

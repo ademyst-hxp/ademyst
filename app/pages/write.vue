@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {
 	AdjustmentsHorizontalIcon,
+	ArrowsPointingOutIcon,
 	LinkIcon,
 	PhotoIcon,
 	XMarkIcon,
+	HandThumbUpIcon,
 } from "@heroicons/vue/24/outline";
 
 import type { Attachment } from "~~/shared/models/drive";
@@ -20,31 +22,26 @@ import {
 } from "~~/shared/utils/attachments";
 import { getPostSpecs } from "~~/shared/utils/interactions";
 
-import AttachmentBanner from "~/components/interactions/AttachmentBanner.vue";
-import Media from "~/components/interactions/Media.vue";
-import PostBox from "~/components/interactions/Post.vue";
-import SocialIcon from "~/components/profile/SocialIcon.vue";
+import AttachmentBanner from "~/components/elements/posts/AttachmentBanner.vue";
+import Media from "~/components/elements/posts/Media.vue";
+import PostBox from "~/components/elements/posts/Post.vue";
+import SocialIcon from "~/components/elements/profile/SocialIcon.vue";
 
-import InfoBox from "~/components/boxes/Info.vue";
-import WarningBox from "~/components/boxes/Warning.vue";
+import InfoBox from "~/components/banners/Info.vue";
+import WarningBox from "~/components/banners/Warning.vue";
+
+import Popup from "~/components/base/Popup.vue";
+import Box from "~/components/base/Box.vue";
+
+import Section from "~/components/page/Section.vue";
 
 /* -------------------------------------------------------------------------- */
 /*  Constantes                                                                */
 /* -------------------------------------------------------------------------- */
 
-type Tab = "write" | "visibility" | "preview";
+
 type Visibility = Post["visibility"];
 type EditableFlag = "NFE" | "AI" | "joke" | "suicide";
-
-const PAGE_TITLE = "Écrire un post | Ademyst";
-const PAGE_DESCRIPTION =
-	"Exprimez-vous et partagez vos idées avec la communauté Ademyst en écrivant un post.";
-
-const TABS: { name: string; value: Tab }[] = [
-	{ name: "Écrire", value: "write" },
-	{ name: "Visibilité", value: "visibility" },
-	{ name: "Aperçu", value: "preview" },
-];
 
 const EDITABLE_FLAGS: { key: EditableFlag; label: string; hint: string }[] = [
 	{
@@ -90,22 +87,6 @@ await refresh();
 if (!session.value) {
 	navigateTo("/auth/login");
 }
-
-definePageMeta({
-	title: PAGE_TITLE,
-	description: PAGE_DESCRIPTION,
-	middleware: ["auth"],
-});
-
-useHead({
-	title: PAGE_TITLE,
-	meta: [
-		{ name: "description", content: PAGE_DESCRIPTION },
-		{ name: "keywords", content: "Beam, Ademyst, Discover" },
-		{ name: "author", content: "Ejnalo" },
-		{ name: "viewport", content: "width=device-width, initial-scale=1.0" },
-	],
-});
 
 const route = useRoute();
 const { quote: quotePostId, edit: editPostId } = route.query as {
@@ -241,6 +222,7 @@ const hasAttachments = computed(
 // État de l'interface
 const showLinkForm = ref(false);
 const showOptions = ref(false);
+const showInfos = ref(false);
 const editingAltId = ref<string | null>(null);
 const editingTitleId = ref<string | null>(null);
 const linkPayload = ref("");
@@ -447,25 +429,350 @@ const handlePublish = async () => {
 				: "Erreur lors de la création de la publication.");
 	}
 };
+
+
+type Tab = "write" | "visibility" | "preview";
+
+const PAGE_TITLE = "Écrire une publication | Ademyst";
+const PAGE_DESCRIPTION =
+	"Exprimez-vous et partagez vos idées avec la communauté Ademyst en postant une publication.";
+
+const TABS: { label: string; value: Tab }[] = [
+	{ label: "Écrire", value: "write" },
+	{ label: "Visibilité", value: "visibility" },
+	{ label: "Aperçu", value: "preview" },
+];
+
+definePageMeta({
+	title: PAGE_TITLE,
+	description: PAGE_DESCRIPTION,
+	middleware: ["auth"],
+});
+
+useHead({
+	title: PAGE_TITLE,
+	meta: [
+		{ name: "description", content: PAGE_DESCRIPTION },
+		{ name: "keywords", content: "Ademyst, Discover" },
+		{ name: "author", content: "EjNalo" },
+		{ name: "viewport", content: "width=device-width, initial-scale=1.0" },
+	],
+});
+
+usePage({
+	title: "Écrire une publication",
+	actions: [
+		{
+			label: "Bonnes pratiques",
+			icon: HandThumbUpIcon,
+			onClick: () => {
+				showInfos.value = true;
+			},
+		},
+	],
+	tabbar: {
+		tabs: TABS,
+		modelValue: tab,
+		onUpdate: (value: string) => {
+			tab.value = value as Tab;
+		},
+	},
+});
 </script>
 <template>
-	<!-- En-tête : titre + onglets -->
-	<Teleport to="#header">
-		<h1 class="text-2xl font-bold font-title text-center">
-			{{
-				isEditing ? "Modifier la publication" : "Écrire une publication"
-			}}
-		</h1>
-		<TabBar class="mx-auto mt-4" :tabs="TABS" v-model="tab" />
-	</Teleport>
+	<!-- ================================================================ -->
+	<!--  Écrire                                                          -->
+	<!-- ================================================================ -->
+	<Section v-if="tab === 'write'">
+		<!-- Texte -->
+		<Input
+			v-model="preparingPost.content"
+			type="textarea"
+			placeholder="Exprimez-vous..."
+			class="h-72 sm:h-96"
+			minlength="1"
+			:maxlength="limit"
+			rich
+			required
+			:actions="[
+				{
+					label: 'Agrandir',
+					icon: ArrowsPointingOutIcon,
+					handler: () => {
+						// Agrandir le textarea
+					},
+				},
+			]"
+		/>
 
-	<div class="flex flex-col gap-4 px-4">
-		<!-- ================================================================ -->
-		<!--  Écrire                                                          -->
-		<!-- ================================================================ -->
-		<template v-if="tab === 'write'">
+		<!-- Pièces jointes (uniquement s'il y en a) -->
+		<div v-if="hasAttachments" class="flex flex-col gap-3">
+			<!-- Images -->
+			<div v-if="mediaCount" class="flex flex-col gap-2">
+				<p class="text-sm text-muted">
+					Images · {{ mediaCount }} / {{ specs.max_images }}
+				</p>
+				<div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+					<div
+						v-for="media in groups.media"
+						:key="media.id"
+						class="flex flex-col gap-1"
+					>
+						<Media
+							:data="media"
+							preview
+							@remove="removeAttachment(media)"
+						/>
+
+						<Input
+							v-if="editingTitleId === media.id"
+							:model-value="media.title ?? ''"
+							size="small"
+							placeholder="Titre du fichier..."
+							@update:model-value="setTitle(media, $event)"
+							@enter="saveTitle(media)"
+							@blur="saveTitle(media)"
+						/>
+						<button
+							v-else
+							type="button"
+							class="text-xs text-left truncate text-muted hover:underline"
+							@click="editingTitleId = media.id"
+						>
+							{{ media.title || "+ Ajouter un titre" }}
+						</button>
+						<Input
+							v-if="editingAltId === media.id"
+							:model-value="media.altText ?? ''"
+							size="small"
+							placeholder="Décrivez l'image..."
+							@update:model-value="setAltText(media, $event)"
+							@enter="saveAltText(media)"
+							@blur="saveAltText(media)"
+						/>
+						<button
+							v-else
+							type="button"
+							class="text-xs text-left truncate text-muted hover:underline"
+							@click="editingAltId = media.id"
+						>
+							{{ media.altText || "+ Ajouter une description" }}
+						</button>
+					</div>
+
+					<Media
+						v-for="upload in uploads"
+						:key="upload.id"
+						:data="upload"
+						loading
+						preview
+					/>
+				</div>
+			</div>
+
+			<!-- Liens -->
+			<ul v-if="groups.links.length" class="flex flex-col gap-2">
+				<li
+					v-for="link in groups.links"
+					:key="link.id"
+					class="flex items-center gap-3 rounded-xl border border-surface-border px-3 py-2"
+				>
+					<SocialIcon
+						:icon="link.linkType ?? getLinkInfo(link.link).hostname"
+						class="w-5 h-5 shrink-0"
+					/>
+					<div class="min-w-0 grow">
+						<Input
+							v-if="editingTitleId === link.id"
+							:model-value="link.title ?? ''"
+							size="small"
+							placeholder="Titre du lien..."
+							@update:model-value="setTitle(link, $event)"
+							@enter="saveTitle(link)"
+							@blur="saveTitle(link)"
+						/>
+						<button
+							v-else
+							type="button"
+							class="block max-w-full truncate text-left font-medium hover:underline"
+							@click="editingTitleId = link.id"
+						>
+							{{ link.title || getLinkInfo(link.link).title }}
+						</button>
+						<p class="truncate text-xs text-surface-text-muted">
+							{{ link.link }}
+						</p>
+					</div>
+					<button
+						type="button"
+						aria-label="Retirer le lien"
+						class="text-surface-text-muted hover:text-danger"
+						@click="removeAttachment(link)"
+					>
+						<XMarkIcon class="h-5 w-5" />
+					</button>
+				</li>
+			</ul>
+
+			<!-- Autres pièces jointes -->
+			<AttachmentBanner
+				v-for="other in groups.others"
+				:key="other.id"
+				:data="other"
+				preview
+				@remove="removeAttachment(other)"
+			/>
+		</div>
+
+		<!-- Ajout d'un lien (déplié à la demande) -->
+		<div
+			v-if="showLinkForm && remaining.link > 0"
+			class="flex gap-2 items-end max-sm:flex-col max-sm:items-stretch"
+		>
+			<Input
+				v-model="linkPayload"
+				label="URL du lien"
+				placeholder="https://"
+				class="sm:grow"
+				@enter="addLink"
+			/>
+			<Input
+				v-model="linkTitlePayload"
+				label="Titre (optionnel)"
+				placeholder="Titre du lien"
+				class="sm:grow"
+				@enter="addLink"
+			/>
+			<Button label="Ajouter" :handler="addLink" class="h-fit" />
+		</div>
+
+		<!-- Options de contenu (dépliées à la demande) -->
+		<div
+			v-if="showOptions"
+			class="flex flex-col gap-3 rounded-xl border border-surface-border p-4"
+		>
+			<h2 class="font-semibold font-title">Options de contenu</h2>
+			<label
+				v-for="flag in EDITABLE_FLAGS"
+				:key="flag.key"
+				class="flex items-start gap-3 cursor-pointer"
+			>
+				<Input
+					type="checkbox"
+					v-model="preparingPost.flags[flag.key]"
+				/>
+				<span class="flex flex-col">
+					<span class="font-medium">{{ flag.label }}</span>
+					<span class="text-sm text-muted">{{ flag.hint }}</span>
+				</span>
+			</label>
+		</div>
+
+		<WarningBox v-if="error" title="Une erreur est survenue">
+			{{ error }}
+		</WarningBox>
+
+		<!-- Barre d'actions -->
+		<div class="flex items-center gap-1">
+			<input
+				ref="mediaInput"
+				type="file"
+				class="hidden"
+				:accept="acceptedMimeTypes"
+				@change="onMediaPicked"
+			/>
+
+			<Button
+				:icon="PhotoIcon"
+				variant="white"
+				:disabled="remaining.image <= 0"
+				:title="
+					remaining.image > 0
+						? `Ajouter une image (max ${formatBytes(ATTACHMENT_MAX_FILE_SIZE)})`
+						: 'Limite d\'images atteinte'
+				"
+				:handler="pickMedia"
+			/>
+
+			<Button
+				:icon="LinkIcon"
+				variant="white"
+				:disabled="remaining.link <= 0"
+				:title="
+					remaining.link > 0
+						? 'Ajouter un lien'
+						: 'Limite de liens atteinte'
+				"
+				:handler="() => (showLinkForm = !showLinkForm)"
+			/>
+
+			<Button
+				:icon="AdjustmentsHorizontalIcon"
+				variant="white"
+				title="Options de contenu"
+				:handler="() => (showOptions = !showOptions)"
+			/>
+
+			<p
+				class="ml-auto mr-3 text-sm tabular-nums"
+				:class="isInLimit ? 'text-muted' : 'text-danger'"
+			>
+				{{ preparingPost.content.length }} / {{ limit }}
+			</p>
+		</div>
+
+		<!-- Visibilité -->
+		<div class="flex flex-col items-start gap-1">
+			<InlineSelect
+				label="Visibilité"
+				v-model="preparingPost.visibility"
+				:options="visibilityFullOptions"
+				class="max-md:hidden"
+			/>
+			<InlineSelect
+				label="Visibilité"
+				v-model="preparingPost.visibility"
+				:options="visibilityIconOptions"
+				class="md:hidden"
+			/>
+			<p class="text-sm text-muted">
+				{{ VISIBILITY_DESCRIPTIONS[preparingPost.visibility] }}
+			</p>
+		</div>
+
+		<!-- Mise en avant -->
+		<div class="flex flex-col gap-1">
+			<Input
+				type="checkbox"
+				v-if="(session?.profile?.level ?? 0) >= 3"
+				v-model="preparingPost.curated"
+				label="Mettre en avant cette publication"
+			/>
+			<p v-else class="text-sm text-muted">
+				Cette publication ne peut pas être mise en avant.
+			</p>
+		</div>
+
+		<Button
+			:label="isEditing ? 'Enregistrer' : 'Publier'"
+			variant="primary"
+			:disabled="!isGood"
+			:handler="handlePublish"
+		/>
+	</Section>
+
+	<Section v-else-if="tab === 'visibility'">
+		<div class="flex flex-col gap-4">
+			<h2 class="text-2xl font-bold font-title">
+				Visibilité de la publication
+			</h2>
+			<p class="text-sm text-muted">
+				Choisissez qui pourra voir votre publication. Vous pourrez
+				changer d'avis dans le futur.
+			</p>
+
 			<!-- Visibilité -->
-			<div class="flex flex-col items-center gap-1">
+			<div class="flex flex-col gap-1">
 				<InlineSelect
 					label="Visibilité"
 					v-model="preparingPost.visibility"
@@ -478,21 +785,18 @@ const handlePublish = async () => {
 					:options="visibilityIconOptions"
 					class="md:hidden"
 				/>
-				<p class="text-sm text-muted text-center">
-					{{ VISIBILITY_DESCRIPTIONS[preparingPost.visibility] }}
-				</p>
 			</div>
 
-			<!-- Texte -->
-			<Input
-				v-model="preparingPost.content"
-				type="textarea"
-				placeholder="Exprimez-vous..."
-				class="h-72 -mx-4"
-				minlength="1"
-				:maxlength="limit"
-				rich
-			/>
+			<InfoBox :title="`Visibilité: ${visibilityLabel}`">
+				{{ VISIBILITY_DESCRIPTIONS[preparingPost.visibility] }}
+				Vous pourrez la modifier dans le futur.
+			</InfoBox>
+		</div>
+
+		<div class="flex flex-col gap-4">
+			<h2 class="text-2xl font-bold font-title">
+				Mettre en avant la publication
+			</h2>
 
 			<!-- Mise en avant -->
 			<div class="flex flex-col gap-1">
@@ -502,344 +806,77 @@ const handlePublish = async () => {
 					v-model="preparingPost.curated"
 					label="Mettre en avant cette publication"
 				/>
-				<p v-else class="text-sm text-muted text-center">
+				<p v-else class="text-sm text-muted">
 					Cette publication ne peut pas être mise en avant.
 				</p>
 			</div>
 
-			<!-- Pièces jointes (uniquement s'il y en a) -->
-			<section v-if="hasAttachments" class="flex flex-col gap-3">
-				<!-- Images -->
-				<div v-if="mediaCount" class="flex flex-col gap-2">
-					<p class="text-sm text-muted">
-						Images · {{ mediaCount }} / {{ specs.max_images }}
-					</p>
-					<div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-						<div
-							v-for="media in groups.media"
-							:key="media.id"
-							class="flex flex-col gap-1"
-						>
-							<Media
-								:data="media"
-								preview
-								@remove="removeAttachment(media)"
-							/>
-
-							<Input
-								v-if="editingTitleId === media.id"
-								:model-value="media.title ?? ''"
-								size="small"
-								placeholder="Titre du fichier..."
-								@update:model-value="setTitle(media, $event)"
-								@enter="saveTitle(media)"
-								@blur="saveTitle(media)"
-							/>
-							<button
-								v-else
-								type="button"
-								class="text-xs text-left truncate text-muted hover:underline"
-								@click="editingTitleId = media.id"
-							>
-								{{ media.title || "+ Ajouter un titre" }}
-							</button>
-							<Input
-								v-if="editingAltId === media.id"
-								:model-value="media.altText ?? ''"
-								size="small"
-								placeholder="Décrivez l'image..."
-								@update:model-value="setAltText(media, $event)"
-								@enter="saveAltText(media)"
-								@blur="saveAltText(media)"
-							/>
-							<button
-								v-else
-								type="button"
-								class="text-xs text-left truncate text-muted hover:underline"
-								@click="editingAltId = media.id"
-							>
-								{{
-									media.altText || "+ Ajouter une description"
-								}}
-							</button>
-						</div>
-
-						<Media
-							v-for="upload in uploads"
-							:key="upload.id"
-							:data="upload"
-							loading
-							preview
-						/>
-					</div>
-				</div>
-
-				<!-- Liens -->
-				<ul v-if="groups.links.length" class="flex flex-col gap-2">
-					<li
-						v-for="link in groups.links"
-						:key="link.id"
-						class="flex items-center gap-3 rounded-xl border border-surface-border px-3 py-2"
-					>
-						<SocialIcon
-							:icon="
-								link.linkType ?? getLinkInfo(link.link).hostname
-							"
-							class="w-5 h-5 shrink-0"
-						/>
-						<div class="min-w-0 grow">
-							<Input
-								v-if="editingTitleId === link.id"
-								:model-value="link.title ?? ''"
-								size="small"
-								placeholder="Titre du lien..."
-								@update:model-value="setTitle(link, $event)"
-								@enter="saveTitle(link)"
-								@blur="saveTitle(link)"
-							/>
-							<button
-								v-else
-								type="button"
-								class="block max-w-full truncate text-left font-medium hover:underline"
-								@click="editingTitleId = link.id"
-							>
-								{{ link.title || getLinkInfo(link.link).title }}
-							</button>
-							<p class="truncate text-xs text-surface-text-muted">
-								{{ link.link }}
-							</p>
-						</div>
-						<button
-							type="button"
-							aria-label="Retirer le lien"
-							class="text-surface-text-muted hover:text-danger"
-							@click="removeAttachment(link)"
-						>
-							<XMarkIcon class="h-5 w-5" />
-						</button>
+			<h3 class="text-lg font-semibold font-title">
+				Espaces où votre publication sera affichée
+			</h3>
+			<template v-if="preparingPost.curated">
+				<ul class="list-disc list-inside">
+					<li>Réponses aux publications</li>
+					<li>Résultats de recherche et page de hashtag</li>
+					<li>Classement Hits</li>
+					<li>Feeds Discover (Suggestions, Abonnements)</li>
+					<li>Votre page de profil</li>
+					<li>Moteurs de recherche*</li>
+				</ul>
+				<p class="text-sm text-muted">
+					*L'indexation par les moteurs de recherche ne présente pas
+					de garantie. Si elle est référencée et que vous souhaitez la
+					déréférencer, vous devrez contacter directement les moteurs
+					de recherche ou l'équipe Ademyst.
+				</p>
+			</template>
+			<template v-else>
+				<ul class="list-disc list-inside">
+					<li>Réponses aux publications</li>
+					<li>Résultats de recherche et page de hashtag</li>
+					<li>Classement Hits</li>
+					<li class="line-through opacity-50">
+						Feeds Discover (Suggestions, Abonnements)
+					</li>
+					<li class="line-through opacity-50">
+						Votre page de profil
+					</li>
+					<li class="line-through opacity-50">
+						Moteurs de recherche*
 					</li>
 				</ul>
+			</template>
+		</div>
+	</Section>
 
-				<!-- Autres pièces jointes -->
-				<AttachmentBanner
-					v-for="other in groups.others"
-					:key="other.id"
-					:data="other"
-					preview
-					@remove="removeAttachment(other)"
-				/>
-			</section>
+	<!-- ================================================================ -->
+	<!--  Aperçu                                                          -->
+	<!-- ================================================================ -->
+	<Section v-else>
+		<PostBox :data="preparingPost" disabled />
 
-			<!-- Ajout d'un lien (déplié à la demande) -->
-			<div
-				v-if="showLinkForm && remaining.link > 0"
-				class="flex gap-2 items-end max-sm:flex-col max-sm:items-stretch"
-			>
-				<Input
-					v-model="linkPayload"
-					label="URL du lien"
-					placeholder="https://"
-					class="sm:grow"
-					@enter="addLink"
-				/>
-				<Input
-					v-model="linkTitlePayload"
-					label="Titre (optionnel)"
-					placeholder="Titre du lien"
-					class="sm:grow"
-					@enter="addLink"
-				/>
-				<Button label="Ajouter" :handler="addLink" class="h-fit" />
-			</div>
+		<WarningBox v-if="error" title="Une erreur est survenue">
+			{{ error }}
+		</WarningBox>
 
-			<!-- Options de contenu (dépliées à la demande) -->
-			<section
-				v-if="showOptions"
-				class="flex flex-col gap-3 rounded-xl border border-surface-border p-4"
-			>
-				<h2 class="font-semibold font-title">Options de contenu</h2>
-				<label
-					v-for="flag in EDITABLE_FLAGS"
-					:key="flag.key"
-					class="flex items-start gap-3 cursor-pointer"
-				>
-					<Input
-						type="checkbox"
-						v-model="preparingPost.flags[flag.key]"
-					/>
-					<span class="flex flex-col">
-						<span class="font-medium">{{ flag.label }}</span>
-						<span class="text-sm text-muted">{{ flag.hint }}</span>
-					</span>
-				</label>
-			</section>
+		<div class="flex justify-center gap-2">
+			<Button
+				label="Retour"
+				variant="white"
+				:handler="() => (tab = 'write')"
+			/>
+			<Button
+				:label="isEditing ? 'Enregistrer' : 'Publier'"
+				variant="primary"
+				:disabled="!isGood"
+				:handler="handlePublish"
+			/>
+		</div>
+	</Section>
 
-			<WarningBox v-if="error" title="Une erreur est survenue">
-				{{ error }}
-			</WarningBox>
-
-			<!-- Barre d'actions -->
-			<div class="flex items-center gap-1">
-				<input
-					ref="mediaInput"
-					type="file"
-					class="hidden"
-					:accept="acceptedMimeTypes"
-					@change="onMediaPicked"
-				/>
-
-				<Button
-					:icon="PhotoIcon"
-					variant="white"
-					:disabled="remaining.image <= 0"
-					:title="
-						remaining.image > 0
-							? `Ajouter une image (max ${formatBytes(ATTACHMENT_MAX_FILE_SIZE)})`
-							: 'Limite d\'images atteinte'
-					"
-					:handler="pickMedia"
-				/>
-
-				<Button
-					:icon="LinkIcon"
-					variant="white"
-					:disabled="remaining.link <= 0"
-					:title="
-						remaining.link > 0
-							? 'Ajouter un lien'
-							: 'Limite de liens atteinte'
-					"
-					:handler="() => (showLinkForm = !showLinkForm)"
-				/>
-
-				<Button
-					:icon="AdjustmentsHorizontalIcon"
-					variant="white"
-					title="Options de contenu"
-					:handler="() => (showOptions = !showOptions)"
-				/>
-
-				<p
-					class="ml-auto mr-3 text-sm tabular-nums"
-					:class="isInLimit ? 'text-muted' : 'text-danger'"
-				>
-					{{ preparingPost.content.length }} / {{ limit }}
-				</p>
-
-				<Button
-					:label="isEditing ? 'Enregistrer' : 'Publier'"
-					variant="primary"
-					:disabled="!isGood"
-					:handler="handlePublish"
-				/>
-			</div>
-		</template>
-
-		<template v-else-if="tab === 'visibility'">
-			<section class="flex flex-col gap-4">
-				<h2 class="text-2xl font-bold font-title">
-					Visibilité de la publication
-				</h2>
-				<p class="text-sm text-muted">
-					Choisissez qui pourra voir votre publication. Vous pourrez
-					changer d'avis dans le futur.
-				</p>
-
-				<!-- Visibilité -->
-				<div class="flex flex-col gap-1">
-					<InlineSelect
-						label="Visibilité"
-						v-model="preparingPost.visibility"
-						:options="visibilityFullOptions"
-						class="max-md:hidden"
-					/>
-					<InlineSelect
-						label="Visibilité"
-						v-model="preparingPost.visibility"
-						:options="visibilityIconOptions"
-						class="md:hidden"
-					/>
-				</div>
-
-				<InfoBox :title="`Visibilité: ${visibilityLabel}`">
-					{{ VISIBILITY_DESCRIPTIONS[preparingPost.visibility] }}
-					Vous pourrez la modifier après la publication.
-				</InfoBox>
-			</section>
-
-			<section class="flex flex-col gap-4">
-				<h2 class="text-2xl font-bold font-title">
-					Mettre en avant la publication
-				</h2>
-
-				<!-- Mise en avant -->
-				<div class="flex flex-col gap-1">
-					<Input
-						type="checkbox"
-						v-if="(session?.profile?.level ?? 0) >= 3"
-						v-model="preparingPost.curated"
-						label="Mettre en avant cette publication"
-					/>
-					<p v-else class="text-sm text-muted text-center">
-						Cette publication ne peut pas être mise en avant.
-					</p>
-				</div>
-
-				<h3 class="text-lg font-semibold font-title">Espaces où votre publication sera affichée</h3>
-				<template v-if="preparingPost.curated">
-					<ul class="list-disc list-inside">
-						<li>Réponses aux publications</li>
-						<li>Résultats de recherche et page de hashtag</li>
-						<li>Classement Hits</li>
-						<li>Feeds Discover (Suggestions, Abonnements)</li>
-						<li>Votre page de profil</li>
-						<li>Moteurs de recherche*</li>
-					</ul>
-					<p class="text-sm text-muted">
-						*L'indexation par les moteurs de recherche ne présente pas de garantie. Si elle est référencée et que vous souhaitez la déréférencer, vous devrez contacter directement les moteurs de recherche ou l'équipe Ademyst.
-					</p>
-				</template>
-				<template v-else>
-					<ul class="list-disc list-inside">
-						<li>Réponses aux publications</li>
-						<li>Résultats de recherche et page de hashtag</li>
-						<li>Classement Hits</li>
-						<li class="line-through opacity-50">Feeds Discover (Suggestions, Abonnements)</li>
-						<li class="line-through opacity-50">Votre page de profil</li>
-						<li class="line-through opacity-50">Moteurs de recherche*</li>
-					</ul>
-				</template>
-			</section>
-		</template>
-
-		<!-- ================================================================ -->
-		<!--  Aperçu                                                          -->
-		<!-- ================================================================ -->
-		<template v-else>
-			<PostBox :data="preparingPost" disabled class="-mx-4" />
-
-			<InfoBox :title="`Visibilité: ${visibilityLabel}`">
-				{{ VISIBILITY_DESCRIPTIONS[preparingPost.visibility] }}
-				Vous pourrez la modifier dans le futur.
-			</InfoBox>
-
-			<WarningBox v-if="error" title="Une erreur est survenue">
-				{{ error }}
-			</WarningBox>
-
-			<div class="flex justify-center gap-2">
-				<Button
-					label="Retour"
-					variant="white"
-					:handler="() => (tab = 'write')"
-				/>
-				<Button
-					:label="isEditing ? 'Enregistrer' : 'Publier'"
-					variant="primary"
-					:disabled="!isGood"
-					:handler="handlePublish"
-				/>
-			</div>
-		</template>
-	</div>
+	<Popup v-if="showInfos">
+		<Box>
+			<h2 class="text-xl font-semibold">Bonnes pratiques</h2>
+		</Box>
+	</Popup>
 </template>

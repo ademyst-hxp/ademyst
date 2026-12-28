@@ -2,12 +2,16 @@
 import type { Post } from "~~/shared/models/interactions";
 import type { PostReport } from "~~/shared/models/reports";
 
-import Box from "~/components/base/Box.vue";
-import FilterSelect from "~/components/base/FilterSelect.vue";
-import EmptyData from "~/components/layout/EmptyData.vue";
+import Section from "~/components/page/Section.vue";
 
-import PostBox from "~/components/interactions/Post.vue";
-import PostReportView from "~/components/moderation/PostReport.vue";
+import Box from "~/components/base/Box.vue";
+import FilterSelect from "~/components/forms/FilterSelect.vue";
+import EmptyData from "~/components/page/EmptyData.vue";
+
+import PostBox from "~/components/elements/posts/Post.vue";
+import PostReportView from "~/components/elements/moderation/PostReport.vue";
+
+import { ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
 const error = ref<string | null>(null);
 
@@ -42,38 +46,6 @@ const { data: post, pending: postPending } = postAsyncData;
 if (!session.value) {
 	navigateTo("/auth/login");
 }
-
-definePageMeta({
-	title: "Modérer une publication | Ademyst",
-	description: "Modérez une publication sur Ademyst.",
-	layout: "default",
-	middleware: ["auth", "moderation"],
-});
-
-useHead({
-	title: `Modérer une publication | Ademyst`,
-	meta: [
-		{
-			name: "description",
-			content: `Signaler la publication de ${post.value?.profile?.displayName || "@" + post.value?.profile?.name || "@ghost"} sur Ademyst.`,
-		},
-		{
-			name: "keywords",
-			content: "Beam, Ademyst, Discover",
-		},
-		{
-			name: "author",
-			content:
-				post.value?.profile?.displayName ||
-				"@" + post.value?.profile?.name ||
-				"@ghost",
-		},
-		{
-			name: "viewport",
-			content: "width=device-width, initial-scale=1.0",
-		},
-	],
-});
 
 const { data: reports } = await useAsyncData(
 	`reports-${postId ?? "missing"}`,
@@ -119,12 +91,13 @@ const visibleReports = computed(() =>
 	reportStatus.value ? (filteredReports.value ?? []) : (reports.value ?? []),
 );
 
-const tab = ref<"reports" | "flags">("reports");
+const tab = ref<"post" | "reports" | "flags">("post");
 
-const tabs = computed<{ name: string; value: string }[]>(() => {
+const tabs = computed<{ label: string; value: string }[]>(() => {
 	let _tabs = [
-		{ name: "Signalements", value: "reports" },
-		{ name: "Flags", value: "flags" },
+		{ label: "Publication", value: "post" },
+		{ label: "Signalements", value: "reports" },
+		{ label: "Flags", value: "flags" },
 	];
 
 	return _tabs;
@@ -140,8 +113,14 @@ const flagsPayload = ref({
 	suspicious: post.value?.flags.suspicious || false,
 });
 
+const flagsPending = ref(false);
+const flagsError = ref<string | null>(null);
+
 const submitFlags = async () => {
 	if (!postId) return;
+
+	flagsPending.value = true;
+	flagsError.value = null;
 
 	try {
 		const response = await $fetch(
@@ -157,15 +136,66 @@ const submitFlags = async () => {
 			alert("Flags mis à jour avec succès !");
 		}
 	} catch (error: any) {
-		alert(
-			error?.message ||
-				"Une erreur est survenue lors de la mise à jour des flags.",
-		);
+		flagsError.value = error?.message || "Erreur lors de la mise à jour des flags.";
+	} finally {
+		flagsPending.value = false;
 	}
 };
+
+definePageMeta({
+	title: "Modérer une publication | Ademyst",
+	description: "Modérez une publication sur Ademyst.",
+	layout: "default",
+	middleware: ["auth", "moderation"],
+});
+
+useHead({
+	title: `Modérer une publication | Ademyst`,
+	meta: [
+		{
+			name: "description",
+			content: `Signaler la publication de ${post.value?.profile?.displayName || "@" + post.value?.profile?.name || "@ghost"} sur Ademyst.`,
+		},
+		{
+			name: "keywords",
+			content: "Beam, Ademyst, Discover",
+		},
+		{
+			name: "author",
+			content:
+				post.value?.profile?.displayName ||
+				"@" + post.value?.profile?.name ||
+				"@ghost",
+		},
+		{
+			name: "viewport",
+			content: "width=device-width, initial-scale=1.0",
+		},
+	],
+});
+
+usePage({
+	title: "Modérer une publication",
+	tabbar: {
+		tabs: tabs.value,
+		modelValue: tab,
+		onUpdate: (value: string) => {
+			tab.value = value as "post" | "reports" | "flags";
+		},
+	},
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => {
+			navigateTo(`/posts/${postId}`);
+		},
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
+	<Section v-if="tab === 'post'" class="py-4">
+		<PostBox v-if="post" :data="post" />
 		<div
 			v-if="post?.flags.reported"
 			class="flex items-center gap-2 bg-danger/15 text-danger border border-danger/40 rounded-xl p-4"
@@ -226,13 +256,9 @@ const submitFlags = async () => {
 				<span class="text-muted">Flags</span>
 			</Box>
 		</div>
-	</Teleport>
+	</Section>
 
-	<PostBox v-if="post" :data="post" />
-
-	<TabBar v-model="tab" :tabs="tabs" />
-
-	<section v-if="tab === 'reports'" class="flex flex-col gap-2">
+	<Section v-if="tab === 'reports'" class="py-4">
 		<FilterSelect
 			id="report-status"
 			v-model="reportStatus"
@@ -243,6 +269,7 @@ const submitFlags = async () => {
 			v-if="visibleReports.length === 0 && !filteredReportsPending"
 			title="Aucun signalement"
 			message="Il n'y a aucun signalement à traiter pour le moment."
+			class="py-12"
 		/>
 		<PostReportView
 			v-for="report in visibleReports"
@@ -251,39 +278,41 @@ const submitFlags = async () => {
 			:editable="false"
 			:handlable="true"
 		/>
-	</section>
+	</Section>
 
-	<section v-if="tab === 'flags'" class="flex flex-col gap-2 px-8">
+	<Section v-if="tab === 'flags'" class="py-4">
 		<Input
 			v-model="flagsPayload.NFE"
 			label="Nudité, violence, contenu explicite ou choquant"
 			type="checkbox"
+			@enter="submitFlags"
 		/>
 		<Input
 			v-model="flagsPayload.AI"
 			label="Contenu généré partiellement ou totalement par une intelligence artificielle"
 			type="checkbox"
+			@enter="submitFlags"
 		/>
 		<Input v-model="flagsPayload.spam" label="Spam" type="checkbox" />
 		<Input
 			v-model="flagsPayload.misinformation"
 			label="Désinformation"
 			type="checkbox"
+			@enter="submitFlags"
 		/>
 		<Input
 			v-model="flagsPayload.joke"
 			label="Blague ou contenu humoristique"
 			type="checkbox"
+			@enter="submitFlags"
 		/>
 		<Input
 			v-model="flagsPayload.suspicious"
 			label="Contenu suspect ou douteux"
 			type="checkbox"
+			@enter="submitFlags"
 		/>
-		<Button
-			label="Mettre à jour les flags"
-			variant="primary"
-			:handler="submitFlags"
-		/>
-	</section>
+		<span v-if="flagsError" class="text-danger text-sm font-semibold">{{ flagsError }}</span>
+		<span v-if="flagsPending">Mise à jour en cours...</span>
+	</Section>
 </template>

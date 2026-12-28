@@ -79,14 +79,11 @@ useHead({
 });
 </script>
 <template>
-	<div class="flex justify-center items-center w-full px-8">
-		<Button
-			:icon="HomeIcon"
-			label="Retourner sur la page d'accueil"
-			variant="link"
-			size="medium"
-			handler="/"
-		/>
+	<div class="flex justify-center items-center w-full">
+		<RouterLink to="/" class="styled-link flex items-center gap-2">
+			<HomeIcon class="w-5 h-5" />
+			Retour à l'accueil
+		</RouterLink>
 	</div>
 	<Box v-if="confirmEmailResponse?.ok" class="w-full md:max-w-lg">
 		<AtSymbolIcon class="w-12 h-12 text-primary mx-auto md:w-16 md:h-16" />
@@ -134,32 +131,23 @@ useHead({
 			<template v-if="errorMessage?.includes('Invalid token')">
 				Le lien de confirmation est invalide. Veuillez en demander un
 				nouveau dans vos
-				<Button
-					label="paramètres de compte"
-					variant="link"
-					handler="/settings/account"
-					class="inline"
-				/>
+				<RouterLink to="/settings/account" class="styled-link">
+					paramètres de compte
+				</RouterLink>
 			</template>
 			<template v-else-if="errorMessage?.includes('Token revoked')">
 				Le lien de confirmation a été révoqué. Veuillez en demander un
 				nouveau dans vos
-				<Button
-					label="paramètres de compte"
-					variant="link"
-					handler="/settings/account"
-					class="inline"
-				/>
+				<RouterLink to="/settings/account" class="styled-link">
+					paramètres de compte
+				</RouterLink>
 			</template>
 			<template v-else-if="errorMessage?.includes('Token already used')">
 				Le lien de confirmation a déjà été utilisé. Veuillez en demander
 				un nouveau dans vos
-				<Button
-					label="paramètres de compte"
-					variant="link"
-					handler="/settings/account"
-					class="inline"
-				/>
+				<RouterLink to="/settings/account" class="styled-link">
+					paramètres de compte
+				</RouterLink>
 			</template>
 			<template v-else>
 				Une erreur est survenue lors de la confirmation de votre adresse

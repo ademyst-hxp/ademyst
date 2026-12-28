@@ -8,7 +8,10 @@ import type { EntitlementForm } from "~/composables/useEntitlements";
 
 import { LEVELS } from "~~/shared/consts/labels";
 
-import EntitlementGroup from "~/components/subscription/EntitlementGroup.vue";
+import Section from "~/components/page/Section.vue";
+import EntitlementGroup from "~/components/elements/subscription/EntitlementGroup.vue";
+
+import { ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
 type ProfileResponse = {
 	status: "ok";
@@ -29,7 +32,7 @@ const {
 } = useEntitlements();
 
 definePageMeta({
-	layout: "profile",
+	layout: "default",
 	middleware: ["auth", "team"],
 });
 
@@ -148,67 +151,26 @@ useHead({
 		},
 	],
 });
+
+usePage({
+	title: profile.value
+		? `Abonnement de ${profile.value.displayName || profile.value.name}`
+		: "Profil introuvable",
+	canGoBack: true,
+	back: {
+		label: "Retour au profil",
+		icon: ChevronLeftIcon,
+		onClick: () => navigateTo(`/@${profile.value?.name ?? ""}`),
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<section class="flex gap-4 items-center">
-			<img
-				:src="`/api/v1/users/${profile?.name}/avatar.webp`"
-				class="w-24 h-24 rounded-full"
-			/>
+	<Section v-if="!canManageTarget" class="px-8 text-warning">
+		Ce membre fait partie de l'équipe Ademyst: seul un fondateur peut
+		modifier ses accès.
+	</Section>
 
-			<div class="-space-y-2">
-				<div
-					v-if="pending"
-					class="bg-muted rounded-full h-3 w-32 animate-pulse"
-				/>
-
-				<h1 v-else class="flex items-center gap-2 text-3xl font-bold">
-					{{
-						profile?.displayName ??
-						(profile?.name ? `@${profile.name}` : "Ghost")
-					}}
-					<img
-						v-if="profile?.badge"
-						:src="`/api/v1/badges/${profile?.badge?.id}/icon.png`"
-						:alt="profile?.badge?.name"
-						class="h-6 w-6"
-					/>
-				</h1>
-
-				<span class="text-muted text-lg font-semibold">
-					{{ `@${profile?.name ?? "ghost"}` }}
-				</span>
-			</div>
-		</section>
-
-		<section class="flex flex-col -space-y-1 px-4">
-			<span class="text-2xl font-bold">{{ levelLabel }}</span>
-			<span class="text-muted">Niveau actuel</span>
-		</section>
-
-		<section class="flex flex-col gap-2">
-			<ul>
-				<li>
-					<RouterLink :to="`/@${profile?.name}`" class="text-primary font-medium hover:underline">
-						Voir le profil
-					</RouterLink>
-				</li>
-				<li>
-					<RouterLink :to="`/@${profile?.name}/moderate`" class="text-primary font-medium hover:underline">
-						Modérer
-					</RouterLink>
-				</li>
-			</ul>
-		</section>
-	</Teleport>
-
-	<p v-if="!canManageTarget" class="px-8 text-warning">
-		Ce membre fait partie de l'équipe : seul un grade 9 peut modifier ses
-		accès.
-	</p>
-
-	<section class="space-y-2">
+	<Section>
 		<h2 class="px-8 text-2xl font-bold">Premium</h2>
 		<EntitlementGroup
 			title="Abonnement Premium"
@@ -220,9 +182,9 @@ useHead({
 			:toggle="toggleLevel"
 			:revoke="revokeLevel"
 		/>
-	</section>
+	</Section>
 
-	<section class="space-y-2">
+	<Section>
 		<h2 class="px-8 text-2xl font-bold">Certifications</h2>
 		<EntitlementGroup
 			title="Certification"
@@ -235,7 +197,10 @@ useHead({
 			:revoke="revokeLevel"
 		/>
 		<h3 class="px-8 text-2xl font-bold">Badges de certification</h3>
-		<div v-if="verifiedItems.length > 0" class="grid grid-cols-1 gap-2 md:grid-cols-2">
+		<div
+			v-if="verifiedItems.length > 0"
+			class="grid grid-cols-1 gap-2 md:grid-cols-2"
+		>
 			<EntitlementGroup
 				v-for="badge in VERIFIED_BADGES"
 				:key="badge.id"
@@ -251,9 +216,9 @@ useHead({
 				:revoke="revokeBadge"
 			/>
 		</div>
-	</section>
+	</Section>
 
-	<section class="space-y-2">
+	<Section>
 		<h2 class="px-8 text-2xl font-bold">Modération</h2>
 		<EntitlementGroup
 			title="Grades de modération"
@@ -267,5 +232,5 @@ useHead({
 			:toggle="toggleLevel"
 			:revoke="revokeLevel"
 		/>
-	</section>
+	</Section>
 </template>

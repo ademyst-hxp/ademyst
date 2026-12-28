@@ -17,12 +17,15 @@ const props = withDefaults(
 		size?: "small" | "medium" | "large";
 		disabled?: boolean;
 		submit?: boolean;
+		/** Bouton rond w-16 h-16, icône seule */
+		round?: boolean;
 	}>(),
 	{
 		variant: "primary",
 		size: "medium",
 		disabled: false,
 		submit: false,
+		round: false,
 		handler: () => {},
 	},
 );
@@ -35,7 +38,7 @@ switch (props.size) {
 	case "small":
 		_class +=
 			props.variant === "link"
-				? "text-sm"
+				? " text-sm"
 				: " gap-1 text-sm rounded-tl-xl rounded-tr-md rounded-br-xl rounded-bl-md";
 
 		if (props.variant != "link") {
@@ -53,7 +56,7 @@ switch (props.size) {
 	case "large":
 		_class +=
 			props.variant === "link"
-				? "text-lg"
+				? " text-lg"
 				: " gap-2 text-lg rounded-tr-3xl rounded-tl-xl rounded-bl-3xl rounded-br-xl";
 
 		if (props.variant != "link") {
@@ -88,6 +91,13 @@ switch (props.size) {
 		_iconclass += " w-5 h-5";
 }
 
+// La forme ronde remplace les dimensions et les rayons liés à la taille
+if (props.round) {
+	_class =
+		"flex shrink-0 items-center justify-center w-16 h-16 rounded-full font-medium transition-colors duration-200";
+	_iconclass = " w-7 h-7";
+}
+
 switch (props.variant) {
 	case undefined:
 	case "primary":
@@ -112,7 +122,7 @@ switch (props.variant) {
 		break;
 	case "link":
 		_class +=
-			" text-primary underline decoration-transparent underline-offset-2 hover:decoration-primary bg-transparent";
+			" styled-link bg-transparent";
 
 		break;
 	default:

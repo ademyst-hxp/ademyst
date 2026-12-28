@@ -80,8 +80,22 @@ useHead({
 					</li>
 				</ul>
 			</nav>
-			<p class="justify-self-end italic max-w-xl sm:text-center">
-				Aucune IA n'a été maltraitée durant la création de ce site.
+			<p class="sm:text-center">
+				En vous inscrivant, vous acceptez nos
+				<RouterLink
+					to="/legal/terms"
+					class="styled-link"
+				>
+					conditions d'utilisation
+				</RouterLink>
+				et notre
+				<RouterLink
+					to="/legal/privacy"
+					class="styled-link"
+				>
+					politique de confidentialité
+				</RouterLink>
+				.
 			</p>
 		</section>
 	</header>

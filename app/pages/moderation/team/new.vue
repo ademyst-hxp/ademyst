@@ -1,28 +1,12 @@
 <script setup lang="ts">
 import type { Profile } from "~~/shared/models/profiles";
 
+import Section from "~/components/page/Section.vue";
+
 import Box from "~/components/base/Box.vue";
-import ProfileRow from "~/components/profile/ProfileRow.vue";
+import ProfileRow from "~/components/elements/profile/ProfileRow.vue";
 
-definePageMeta({
-	title: "Ademyst: Gérer un membre de l'équipe",
-	description: "Attribuer ou modifier le grade d'un membre de l'équipe.",
-	middleware: ["auth", "moderation"],
-});
-
-useHead({
-	title: "Ademyst: Gérer un membre de l'équipe",
-	meta: [
-		{
-			name: "viewport",
-			content: "width=device-width, initial-scale=1.0",
-		},
-		{
-			name: "robots",
-			content: "noindex, nofollow",
-		},
-	],
-});
+import { ChevronLeftIcon } from "@heroicons/vue/24/outline";
 
 const route = useRoute();
 const { session } = useAuthSession();
@@ -90,25 +74,48 @@ const submit = async () => {
 		throw err;
 	}
 };
+
+definePageMeta({
+	title: "Ademyst: Gérer un membre de l'équipe",
+	description: "Attribuer ou modifier le grade d'un membre de l'équipe.",
+	middleware: ["auth", "moderation"],
+});
+
+useHead({
+	title: "Ademyst: Gérer un membre de l'équipe",
+	meta: [
+		{
+			name: "viewport",
+			content: "width=device-width, initial-scale=1.0",
+		},
+		{
+			name: "robots",
+			content: "noindex, nofollow",
+		},
+	],
+});
+
+usePage({
+	title: "Gérer un membre",
+	canGoBack: true,
+	back: {
+		icon: ChevronLeftIcon,
+		label: "Retour",
+		onClick: () => navigateTo("/moderation/team"),
+	},
+});
 </script>
 <template>
-	<Teleport to="#header">
-		<h1 class="text-3xl font-bold text-center font-title">
-			Gérer un membre
-		</h1>
-	</Teleport>
-
-	<section class="space-y-2">
-		<div class="flex items-center px-8">
-			<h2 class="grow text-2xl font-bold">Attribuer un grade</h2>
-			<Button
-				label="Retour"
-				variant="secondary"
-				size="small"
-				:handler="'/moderation/team'"
-			/>
-		</div>
-
+	<Section mode="ghost">
+		<h2 class="grow text-2xl font-bold">Attribuer un grade</h2>
+		<Button
+			label="Retour"
+			variant="secondary"
+			size="small"
+			:handler="'/moderation/team'"
+		/>
+	</Section>
+	<Section>
 		<Box>
 			<div class="flex items-end gap-2">
 				<div class="grow">
@@ -159,14 +166,10 @@ const submit = async () => {
 
 				<p v-if="error" class="text-danger">{{ error }}</p>
 
-				<Button
-					label="Enregistrer"
-					size="medium"
-					:handler="submit"
-				/>
+				<Button label="Enregistrer" size="medium" :handler="submit" />
 			</form>
 		</Box>
 
 		<p v-else-if="error" class="px-8 text-danger">{{ error }}</p>
-	</section>
+	</Section>
 </template>

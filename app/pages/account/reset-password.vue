@@ -54,14 +54,11 @@ useHead({
 });
 </script>
 <template>
-	<div class="flex justify-center items-center w-full px-8">
-		<Button
-			:icon="HomeIcon"
-			label="Retourner sur la page d'accueil"
-			variant="link"
-			size="medium"
-			handler="/"
-		/>
+	<div class="flex justify-center items-center w-full">
+		<RouterLink to="/" class="styled-link flex items-center gap-2">
+			<HomeIcon class="w-5 h-5" />
+			Retour à l'accueil
+		</RouterLink>
 	</div>
 	<Box class="w-full md:max-w-lg">
 		<h1 class="text-2xl text-center font-bold font-title">
@@ -161,10 +158,8 @@ useHead({
 	</Box>
 	<div class="flex justify-center items-center gap-2">
 		<span class="text-muted max-sm:hidden">Lien invalide ?</span>
-		<Button
-			label="Nouveau lien"
-			variant="link"
-			handler="/auth/forgot-password"
-		/>
+		<RouterLink to="/auth/forgot-password" class="styled-link">
+			Demander un nouveau lien
+		</RouterLink>
 	</div>
 </template>

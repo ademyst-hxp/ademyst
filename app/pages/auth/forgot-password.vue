@@ -52,12 +52,10 @@ useHead({
 </script>
 <template>
 	<div class="flex justify-center items-center w-full px-8">
-		<Button
-			label="Retourner sur la page de connexion"
-			variant="link"
-			size="medium"
-			handler="/auth/login"
-		/>
+		<RouterLink to="/" class="flex items-center gap-2">
+			<HomeIcon class="w-5 h-5" />
+			Retour à l'accueil
+		</RouterLink>
 	</div>
 	<Box class="w-full md:max-w-lg">
 		<h1 class="text-2xl text-center font-bold font-title">

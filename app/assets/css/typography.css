@@ -1,0 +1,57 @@
+h2 {
+	@apply text-2xl font-bold font-title;
+}
+
+h3 {
+	@apply text-xl font-semibold font-title;
+}
+
+h4 {
+	@apply text-base font-semibold;
+}
+
+h5 {
+	@apply text-sm font-semibold;
+}
+
+a.styled-link {
+	@apply relative font-medium no-underline;
+}
+
+@property --post-a-stop1 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #888;
+}
+
+@property --post-a-stop2 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #888;
+}
+
+a.styled-link::after {
+	content: "";
+	@apply absolute -bottom-[2px] left-0 h-[2px] w-full opacity-50;
+
+	--post-a-stop1: var(--color-ghost-text-muted);
+	--post-a-stop2: var(--color-ghost-text-muted);
+
+	background: linear-gradient(
+		to right,
+		var(--post-a-stop1),
+		var(--post-a-stop2)
+	);
+
+	transition:
+		--post-a-stop1 0.1s ease,
+		--post-a-stop2 0.1s ease,
+		opacity 0.1s ease;
+}
+
+a.styled-link:hover::after {
+	--post-a-stop1: var(--color-primary);
+	--post-a-stop2: var(--color-secondary);
+
+	@apply opacity-100;
+}
