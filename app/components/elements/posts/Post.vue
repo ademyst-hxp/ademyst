@@ -6,6 +6,7 @@ import { smoothMarkdownSlice } from "~~/shared/utils/markdown";
 
 import type { Post } from "~~/shared/models/interactions";
 import PostCard from "./PostCard.vue";
+import PostList from "./PostList.vue";
 
 import {
 	ArrowPathRoundedSquareIcon,
@@ -48,11 +49,21 @@ const props = withDefaults(
 		triggerPostVisit?: boolean;
 		disabled?: boolean;
 		deployed?: boolean;
+		answersPreview?: {
+			channel?: "all" | "following" | null;
+			max?: number;
+			showSeeMore?: boolean;
+		};
 	}>(),
 	{
 		triggerPostVisit: false,
 		disabled: false,
 		deployed: false,
+		answersPreview: () => ({
+			channel: null,
+			max: 3,
+			showSeeMore: true,
+		}),
 	},
 );
 
@@ -114,6 +125,23 @@ const { data: quotePost } = useAsyncData(
 			return response.data;
 		}
 		return null;
+	},
+);
+
+const { data: answers } = useAsyncData(
+	computed(() => `post-${post.value.id}-answers`),
+	async () => {
+		const response = await $api<{ data: Post[] }>(
+			"/posts/" + post.value.id + "/answers",
+			{
+				method: "GET",
+				query: {
+					channel: props.answersPreview?.channel ?? null,
+					limit: props.answersPreview?.max ?? 3,
+				},
+			},
+		);
+		return response.data;
 	},
 );
 
@@ -438,7 +466,10 @@ const rendered = computed(() => {
 				<ChevronRightIcon class="h-4 w-4 stroke-2" />
 			</p>
 			<template v-if="banners.length > 0">
-				<div class="flex flex-col gap-2 ml-12 -mr-2 sm:ml-10" v-if="deployed">
+				<div
+					class="flex flex-col gap-2 ml-12 -mr-2 sm:ml-10"
+					v-if="deployed"
+				>
 					<AttachmentBanner
 						v-for="banner in banners"
 						:key="banner.id"
@@ -548,6 +579,35 @@ const rendered = computed(() => {
 			<!--div class="flex items-center gap-1">
 				<BookmarkIcon class="h-6 w-6 cursor-pointer" />
 			</div-->
+		</div>
+		<PostList
+			v-if="
+				props.answersPreview?.channel !== null &&
+				answers &&
+				answers.length > 0
+			"
+			:posts="answers"
+			:triggerPostVisit="triggerPostVisit"
+			class="-mr-4 sm:-mr-8"
+			:class="{
+				'ml-10 sm:ml-6': true, // En préparation pour les threads, qui ne seront pas indentés
+			}"
+			@post-click="$router.push(`/posts/${post.id}#compose`)"
+		/>
+		<div
+			v-if="
+				props.answersPreview?.channel !== null &&
+				answers &&
+				answers.length > 0 &&
+				props.answersPreview?.showSeeMore
+			"
+			class="flex items-center gap-1 text-sm text-surface-text-muted font-medium pl-14 cursor-pointer hover:text-surface-text"
+			@click="$router.push(`/posts/${post.id}#compose`)"
+		>
+			Afficher {{ post.stats.answers || 0 }} réponse{{
+				post.stats.answers <= 1 ? "" : "s"
+			}}
+			<ChevronRightIcon class="h-4 w-4 stroke-2" />
 		</div>
 	</article>
 

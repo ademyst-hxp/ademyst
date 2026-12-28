@@ -2,10 +2,24 @@
 import type { Post } from "~~/shared/models/interactions";
 import PostBox from "./Post.vue";
 
-const props = defineProps<{
-	posts: Post[];
-	triggerPostVisit?: boolean;
-}>();
+const props = withDefaults(
+	defineProps<{
+		posts: Post[];
+		triggerPostVisit?: boolean;
+		answersPreview?: {
+			channel?: "all" | "following" | null;
+			max?: number;
+			showSeeMore?: boolean;
+		};
+	}>(),
+	{
+		answersPreview: () => ({
+			channel: null,
+			max: 3,
+			showSeeMore: true,
+		}),
+	},
+);
 
 const emit = defineEmits<{
 	(event: "post-click", post: Post): void;
@@ -23,6 +37,7 @@ const handlePostClick = (post: Post) => {
 				:data="post"
 				class="p-4 duration-150 hover:bg-ghost sm:px-8 sm:py-6"
 				:triggerPostVisit="triggerPostVisit"
+				:answers-preview="answersPreview"
 				@post-click="handlePostClick(post)"
 			/>
 			<hr

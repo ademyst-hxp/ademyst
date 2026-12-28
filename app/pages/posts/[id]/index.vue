@@ -300,6 +300,11 @@ usePage({
 		<PostList
 			:posts="answers"
 			:triggerPostVisit="!!session"
+			:answers-preview="{
+				channel: 'all',
+				max: 1,
+				showSeeMore: true,
+			}"
 			@post-clicked="(post: any) => navigateTo(`/posts/${post.id}`)"
 		/>
 	</Section>

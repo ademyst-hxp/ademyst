@@ -302,6 +302,11 @@ usePage({
 		>
 			<PostList
 				:posts="following.slice((index - 1) * 25, index * 25)"
+				:answersPreview="{
+					channel: 'following',
+					max: 1,
+					showSeeMore: true,
+				}"
 				@post-click="(post) => navigateTo('/posts/' + post.id)"
 			/>
 
