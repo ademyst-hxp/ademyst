@@ -39,7 +39,6 @@ import Section from "~/components/page/Section.vue";
 /*  Constantes                                                                */
 /* -------------------------------------------------------------------------- */
 
-
 type Visibility = Post["visibility"];
 type EditableFlag = "NFE" | "AI" | "joke" | "suicide";
 
@@ -429,7 +428,6 @@ const handlePublish = async () => {
 				: "Erreur lors de la création de la publication.");
 	}
 };
-
 
 type Tab = "write" | "visibility" | "preview";
 
@@ -875,8 +873,51 @@ usePage({
 	</Section>
 
 	<Popup v-if="showInfos">
-		<Box>
+		<Box class="w-full sm:w-lg">
 			<h2 class="text-xl font-semibold">Bonnes pratiques</h2>
+			<p>
+				Conseils pour être mis en avant dans les suggestions Discover.
+			</p>
+			<section>
+				<h3>Confirmez votre compte</h3>
+				<p>
+					Les comptes dont l'adresse e-mail n'est pas confirmée
+					n'apparaissent pas dans les suggestions Discover. Vérifiez
+					votre boîte de réception pour confirmer votre compte.
+				</p>
+			</section>
+			<section>
+				<h3>Créez du contenu qualitatif et pertinent</h3>
+				<p>
+					Écrivez au moins 500 caractères et joignez des liens utiles
+					: un lien double le score par rapport à aucun, trois le
+					quadruplent. Ajoutez des hashtags pertinents pour que les
+					utilisateurs puissent trouver votre publication.
+				</p>
+			</section>
+			<section>
+				<h3>Soyez authentique et légitime</h3>
+				<p>
+					Les contenus IA, sensibles ou trompeurs sont exclus des
+					suggestions Discover. Ceux qui font l'objet de trop de
+					signalements ont une mise en avant réduite en attendant le
+					traitement de chacun.
+				</p>
+			</section>
+			<section>
+				<h3>Visez de l'engagement dès la publication</h3>
+				<p>
+					Une publication sans aucune réaction "J'aime" est
+					automatiquement classée parmi les dernières dans les
+					suggestions Discover, car ce facteur peut annuler les
+					autres. Réagissez "J'aime" à votre publication s'il le faut.
+				</p>
+			</section>
+			<Button
+				label="Fermer"
+				variant="link"
+				:handler="() => (showInfos = false)"
+			/>
 		</Box>
 	</Popup>
 </template>
